@@ -10,6 +10,7 @@
 // Says how long the house took – from the question to its answer, which is
 // the house's part of a turn (Emkay adds hearing and speaking, or the house
 // does with speech in it: tools/speak.py).
+import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,9 +18,17 @@ import { join } from "node:path";
 const [file, question = "what time is it", seconds = "90"] = process.argv.slice(2);
 const { link } = JSON.parse(readFileSync(file, "utf8"));
 
-const src = await (await fetch("https://raw.githubusercontent.com/emkay-voice/emkay/main/web/brains/hivemind.js")).text();
-const mod = join(mkdtempSync(join(tmpdir(), "emkay-")), "hivemind.mjs");
+const EMKAY = "https://raw.githubusercontent.com/emkay-voice/emkay/main";
+const src = await (await fetch(`${EMKAY}/web/brains/hivemind.js`)).text();
+const dir = mkdtempSync(join(tmpdir(), "emkay-"));
+const mod = join(dir, "hivemind.mjs");
 writeFileSync(mod, src);
+// In Node the client takes its Noise and HiveMind libraries from node_modules
+// (in the browser Emkay serves them): the versions Emkay itself pins.
+const pins = (await (await fetch(`${EMKAY}/package.json`)).json()).devDependencies;
+const want = ["hivemind-js", "@noble/ciphers", "@noble/hashes"].filter((p) => pins[p]);
+writeFileSync(join(dir, "package.json"), JSON.stringify({ type: "module", dependencies: Object.fromEntries(want.map((p) => [p, pins[p]])) }));
+execSync("npm install --silent --no-audit --no-fund", { cwd: dir, stdio: "inherit" });
 const { HiveMindClient } = await import(mod);
 
 const hm = new HiveMindClient({ ...link, lang: link.lang || "en-us" });
