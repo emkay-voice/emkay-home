@@ -42,6 +42,9 @@ RUN pip install --pre "ovos-control-panel>=0.0.1a98" \
 COPY pyproject.toml README.md LICENSE /src/
 COPY emkay_home /src/emkay_home
 RUN pip install --no-deps /src && rm -rf /src
+# the home (emkay_home/home.py), for its page "Home": only its controlpanel.json
+# is read here; the page talks to the home over the bus
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3"
 COPY panel/system.conf /opt/emkay/system.conf
 COPY panel/emkay-logo.svg /opt/emkay/emkay-logo.svg
 ENV MYCROFT_SYSTEM_CONFIG=/opt/emkay/system.conf

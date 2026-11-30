@@ -1,6 +1,6 @@
 # Emkay's skills, for the house (ovos_core installs these at start).
 # Made by tools/sync_profile.py from emkay-voice/emkay/main/requirements/browser.txt
-# – edit Emkay's list, not this one. Left out here: ovos-skill-kiosk (browser-only). Added: ovos-network-log.
+# – edit Emkay's list, not this one. Left out here: ovos-skill-kiosk (browser-only). Added: ovos-network-log, ovos-skill-home.
 ovos-core[skills-essential,skills-internet,skills-audio]
 ovos-skill-calculator
 ovos-skill-geography
@@ -17,3 +17,4 @@ ovos-skill-about-emkay
 ovos-skill-guardian
 ovos-skill-store
 ovos-network-log
+ovos-skill-home

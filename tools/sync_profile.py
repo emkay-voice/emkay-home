@@ -28,8 +28,9 @@ KEEP = re.compile(r"^(ovos-core\[skills|ovos-skill-|ovos-media-provider-|ovos-co
 BROWSER_ONLY = {"ovos-skill-kiosk"}
 #: what the house adds: Emkay's network log for an ordinary OVOS, so
 #: ovos-skill-guardian can say what the house's OVOS reached on the internet
-#: (in the browser, the page keeps that log itself)
-HOUSE_ONLY = ["ovos-network-log"]
+#: (in the browser, the page keeps that log itself); and the home's voice –
+#: the home itself (ovos-PHAL-plugin-home) runs in the house, not in a browser
+HOUSE_ONLY = ["ovos-network-log", "ovos-skill-home"]
 
 
 def main():

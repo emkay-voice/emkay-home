@@ -11,3 +11,10 @@ segno>=1.6
 # the house and its Emkays in Home Assistant (emkay_home/ha.py); it brings
 # ovos-bus-client and ovos-plugin-manager
 ovos-phal-plugin-ha-link>=0.1.0a4
+
+# every brand in the house in one home (emkay_home/home.py): the manager and
+# the brands that come with the house – Home Assistant with the house's own
+# login, IKEA DIRIGERA paired on the control panel's page "Home"
+ovos-PHAL-plugin-home>=0.1.0a3
+ovos-home-plugin-homeassistant>=0.1.0a1
+ovos-home-plugin-dirigera>=0.1.0a1

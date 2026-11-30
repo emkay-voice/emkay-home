@@ -1,0 +1,81 @@
+"""The home: every brand in the house in one home, in the house's OVOS.
+
+ovos-PHAL-plugin-home (the manager) runs here, in emkay_home, on the house's
+bus – like ovos-phal-plugin-ha-link (ha.py). The brands installed with the
+house (image/requirements.txt) come along by themselves: IKEA DIRIGERA,
+Philips Hue and Shelly are found on the network and paired on the control
+panel's page *Home*; Home Assistant uses the house's own Home Assistant login
+(DATA/ha.json), so there is nothing to set up twice. The voice is
+ovos-skill-home, in the house's OVOS (skills.list), so every Emkay can say
+"turn off the light" – and the light in the room that Emkay stands in goes
+off.
+
+What the manager keeps – the user's names and rooms, where each Emkay
+stands, the brands' keys – is in DATA/home, only readable here.
+"""
+import asyncio
+import logging
+
+from . import house, settings
+
+LOG = logging.getLogger("emkay-home")
+SKILL = "ovos-skill-home"
+_home = {"plugin": None, "bus": None}
+
+
+def config() -> dict:
+    return {
+        "data_dir": str(settings.DATA / "home"),
+        "brands": {
+            # the house's own Home Assistant login (ha.py): one login for the house
+            "homeassistant": {"credentials_file": str(settings.DATA / "ha.json")},
+        },
+    }
+
+
+def ensure_skill() -> None:
+    """ovos-skill-home in the house's OVOS – also in a house set up before it
+    existed (skills.list is seeded only once). ovos_core is restarted if it
+    was added."""
+    lst = settings.OVOS_CONFIG / "skills.list"
+    try:
+        lines = lst.read_text().splitlines() if lst.exists() else []
+        if SKILL not in (line.strip() for line in lines):
+            lst.write_text("\n".join([*lines, SKILL]) + "\n")
+            house.restart_ovos()
+    except OSError as e:
+        LOG.warning("could not add the home's skill to the house's OVOS: %s", e)
+
+
+def _start_now() -> None:
+    from ovos_bus_client import MessageBusClient
+    from ovos_phal_plugin_home import HomePlugin
+    bus = MessageBusClient(host="127.0.0.1", port=8181)
+    bus.run_in_thread()
+    bus.connected_event.wait(30)
+    plugin = HomePlugin(bus=bus, config=config())
+    _home.update(plugin=plugin, bus=bus)
+
+
+async def start() -> None:
+    """The home, with every brand installed in the house."""
+    if _home["plugin"] is not None:
+        return
+    ensure_skill()
+    try:
+        await asyncio.get_running_loop().run_in_executor(None, _start_now)
+        LOG.info("the home is running: %s", ", ".join(_home["plugin"].brands) or "no brands")
+    except Exception as e:  # noqa: BLE001 - the house runs without it
+        LOG.warning("could not start the home: %s", e)
+
+
+async def restart() -> None:
+    """After Home Assistant is connected or disconnected: the brands start
+    again with the new login."""
+    plugin, bus = _home["plugin"], _home["bus"]
+    if plugin is not None:
+        await asyncio.get_running_loop().run_in_executor(None, plugin.shutdown)
+    if bus is not None:
+        bus.close()
+    _home.update(plugin=None, bus=None)
+    await start()
