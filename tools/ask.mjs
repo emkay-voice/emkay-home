@@ -38,7 +38,8 @@ const secs = (t) => ((performance.now() - t) / 1000).toFixed(2);
 console.log(`connected to ${link.host}:${link.port}${link.path} as node ${hm.nodeId} in ${secs(t0)} s`);
 const said = new Promise((resolve) => hm.addEventListener("message", (e) => {
   const m = e.message;
-  if (m.type === "speak") resolve(m.data.utterance);
+  // hivemind-core 5 / ovos-core say it as ovos.utterance.speak, 4 as speak
+  if ((m.type === "speak" || m.type === "ovos.utterance.speak") && m.data?.utterance) resolve(m.data.utterance);
   else console.log(`  ← ${m.type}`);
 }));
 const t1 = performance.now();
