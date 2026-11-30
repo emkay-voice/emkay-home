@@ -14,7 +14,10 @@ ovos-phal-plugin-ha-link>=0.1.0a4
 
 # every brand in the house in one home (emkay_home/home.py): the manager and
 # the brands that come with the house – Home Assistant with the house's own
-# login, IKEA DIRIGERA paired on the control panel's page "Home"
+# login; IKEA DIRIGERA, Philips Hue and Shelly found on the network and paired
+# on the control panel's page "Home"
 ovos-PHAL-plugin-home>=0.1.0a3
 ovos-home-plugin-homeassistant>=0.1.0a1
 ovos-home-plugin-dirigera>=0.1.0a1
+ovos-home-plugin-hue>=0.1.0a1
+ovos-home-plugin-shelly>=0.1.0a1

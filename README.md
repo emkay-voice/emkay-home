@@ -249,9 +249,9 @@ heat, blinds and what's happening – and all of it stays in the house.
 
 - **Home Assistant** joins by itself with the house's Home Assistant login
   above: what it exposes to voice assistants, its areas as rooms.
-- **IKEA DIRIGERA** – and Philips Hue and Shelly, as they come – is found
-  on the network: **Find and pair** on the control panel's page **Home**,
-  then press the button on the hub.
+- **IKEA DIRIGERA, Philips Hue and Shelly** are found on the network:
+  **Find and pair** on the control panel's page **Home**, then press the
+  button on the hub (Shelly has none – they are just added).
 - On the same page: every device by room, names you use when you speak,
   which room each Emkay stands in (so "turn off the light" means that
   room), and what is said out loud. Water and smoke are always said, on
