@@ -21,6 +21,10 @@ from . import house, settings
 LOG = logging.getLogger("emkay-home")
 SKILL = "ovos-skill-home"
 _home = {"plugin": None, "bus": None}
+#: what happens in the home (ovos.home.event, ovos.home.changed), for whoever
+#: follows it from outside the house's bus: /api/home/events (Emkay Blocks' dev Emkay)
+EVENTS = ("ovos.home.event", "ovos.home.changed")
+_followers = set()      # (loop, asyncio.Queue)
 
 
 def config() -> dict:
@@ -54,7 +58,27 @@ def _start_now() -> None:
     bus.run_in_thread()
     bus.connected_event.wait(30)
     plugin = HomePlugin(bus=bus, config=config())
+    for kind in EVENTS:
+        bus.on(kind, lambda m, kind=kind: _tell(kind, m.data))
     _home.update(plugin=plugin, bus=bus)
+
+
+def _tell(kind, data):
+    for loop, q in list(_followers):
+        loop.call_soon_threadsafe(q.put_nowait, {"type": kind, "data": data})
+
+
+def follow():
+    """A queue that gets what happens in the home, until unfollow()."""
+    q = asyncio.Queue(maxsize=200)
+    _followers.add((asyncio.get_running_loop(), q))
+    return q
+
+
+def unfollow(q):
+    for f in list(_followers):
+        if f[1] is q:
+            _followers.discard(f)
 
 
 async def start() -> None:

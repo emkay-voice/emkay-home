@@ -21,6 +21,7 @@ import secrets
 import time
 from pathlib import Path
 
+import tornado.iostream
 import tornado.web
 
 from . import guardian, ha, hive, home, house, panel, settings, site, skills, speech
@@ -322,6 +323,32 @@ class HomeBus(Base):
         self.write(await home.ask(ask, data))
 
 
+class HomeEvents(Base):
+    """What happens in the home, as it happens (server-sent events): for the
+    dev Emkay of Emkay Blocks served from the house, whose "when the door
+    opens" blocks then hear the house's doors. The house page's login."""
+    async def get(self):
+        self.need_login()
+        self.set_header("Content-Type", "text/event-stream")
+        self.set_header("Cache-Control", "no-store")
+        self.set_header("X-Accel-Buffering", "no")
+        q = home.follow()
+        try:
+            self.write(": the home\n\n")
+            await self.flush()
+            while True:
+                try:
+                    ev = await asyncio.wait_for(q.get(), timeout=25)
+                    self.write(f"data: {json.dumps(ev)}\n\n")
+                except asyncio.TimeoutError:
+                    self.write(": still here\n\n")
+                await self.flush()
+        except tornado.iostream.StreamClosedError:
+            pass
+        finally:
+            home.unfollow(q)
+
+
 class HomeSummary(Base):
     """For the house page: the home's brands and how much it has."""
     def get(self):
@@ -551,6 +578,7 @@ def make_app():
         (r"/api/home", HomeNames),
         (r"/api/home/summary", HomeSummary),
         (r"/api/home/bus", HomeBus),
+        (r"/api/home/events", HomeEvents),
         (r"/api/guardian", Guardian),
         (r"/api/skills", Skills),
         (r"/api/skills/add", SkillUpload),

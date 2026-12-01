@@ -19,3 +19,6 @@ ovos-home-plugin-homeassistant>=0.1.0a1
 ovos-home-plugin-dirigera>=0.1.0a1
 ovos-home-plugin-hue>=0.1.0a1
 ovos-home-plugin-shelly>=0.1.0a1
+# what the house itself sends out and fetches (Emkay, Blocks, the brands'
+# clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
+ovos-network-log>=0.1.0a2

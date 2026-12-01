@@ -143,7 +143,9 @@ gets the house's names from `/api/home` (the login, or a paired Emkay's key),
 and the dev Emkay next to the blocks asks the house's home through
 `/api/home/bus` – only what a skill asks (get, find, set, scene.activate,
 device.get, room.get) – so a home block tried in Blocks really switches the
-light.
+light – and hears what happens in the home from `/api/home/events`
+(server-sent events: ovos.home.event, ovos.home.changed), so a *when the door
+opens* block tried there hears the house's door.
 
 **The house's own skills.** *Skills* lists the skills made in Emkay Blocks and
 sent to the house (🏠 *To the house*, in Blocks served from the house) – or
@@ -159,8 +161,11 @@ put on OVOS' blacklist, as ovos_core never uninstalls (`emkay_home/skills.py`).
 makes with ovos-network-log (added to `skills.list` in houses set up before
 it) and sends it on the bus; the house keeps them for a week in
 `DATA/network.jsonl`, in Emkay's format – host, how much, who asked, the
-service in words, never a path, a query or a body. The page shows today by
-host, and marks a host the house hadn't talked to in the week before.
+service in words, never a path, a query or a body. What the house itself
+fetches and sends (Emkay and Blocks, the brands' clouds, Home Assistant …)
+goes in the same log: emkay_home runs ovos-network-log too. The page shows
+today by host, and marks a host the house hadn't talked to in the week
+before.
 
 ### Pairing, step by step
 
