@@ -64,7 +64,6 @@
 
       <nav class="more">
         <a href="#/settings" data-i18n="settings.title"></a>
-        <a href="#/advanced" data-i18n="advanced.title"></a>
       </nav>
     </section>
 
@@ -78,6 +77,7 @@
           <label for="add-name" data-i18n="add.name"></label>
           <input id="add-name" name="name" maxlength="40" data-i18n-placeholder="add.placeholder" autocomplete="off">
           <button type="submit" data-i18n="add.show"></button>
+          <p class="note"><a href="#/settings/ca" data-i18n="add.ca_hint"></a></p>
         </form>
         <div id="qr" class="qr hidden">
           <div id="qr-code"></div>
@@ -113,6 +113,10 @@
       <a class="card row-link" href="#/settings/speech"><span><b data-i18n="speech.title"></b><small id="speech-summary"></small></span><span class="chev">›</span></a>
       <a class="card row-link" href="#/settings/ha"><span><b data-i18n="ha.title"></b><small id="ha-summary"></small></span><span class="chev">›</span></a>
       <a class="card row-link" href="#/settings/lang"><span><b data-i18n="lang.title"></b><small id="lang-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/ca"><span><b data-i18n="ca.title"></b><small data-i18n="ca.row"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/emkay"><span><b data-i18n="emkay.row"></b><small id="emkay-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" id="panel-open" target="_blank" rel="noopener"><span><b data-i18n="panel.title"></b><small data-i18n="panel.lead"></small></span><span class="chev">↗</span></a>
+      <div class="row"><button id="logout" class="ghost" data-i18n="logout"></button></div>
     </section>
 
     <!-- the home: the brands, and the way on to naming things -->
@@ -185,33 +189,26 @@
       </section>
     </section>
 
-    <!-- ── advanced ─────────────────────────────────────────────────────── -->
-    <section data-view="advanced" class="view hidden">
-      <a class="back" href="#/" data-i18n="nav.back"></a>
-      <h2 class="view-title" data-i18n="advanced.title"></h2>
-
-      <section class="card">
-        <h2 data-i18n="panel.title"></h2>
-        <p class="note" data-i18n="panel.lead"></p>
-        <a class="button" id="panel-open" target="_blank" rel="noopener" data-i18n="panel.open"></a>
-      </section>
-
-      <!-- Emkay and Emkay Blocks, served from the house -->
+    <!-- Emkay and Emkay Blocks, served from the house -->
+    <section data-view="settings/emkay" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
       <section class="card" id="emkay-card">
-        <h2 data-i18n="emkay.title"></h2>
+        <h2 data-i18n="emkay.row"></h2>
         <p class="note" id="emkay-state"></p>
         <p class="note hidden" id="blocks-state"></p>
         <button class="ghost hidden" id="emkay-update" data-i18n="emkay.update"></button>
       </section>
+    </section>
 
+    <!-- the house's certificate: for a device that doesn't trust the house yet -->
+    <section data-view="settings/ca" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
       <section class="card">
         <h2 data-i18n="ca.title"></h2>
         <p class="note" data-i18n="ca.lead"></p>
         <p class="fp" id="ca-fp"></p>
         <a class="button ghost" href="/ca.crt" download="emkay-home.crt" data-i18n="ca.download"></a>
       </section>
-
-      <div class="row"><button id="logout" class="ghost" data-i18n="logout"></button></div>
     </section>
   </div>
 

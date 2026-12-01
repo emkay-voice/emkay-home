@@ -1,10 +1,10 @@
 // The house page (https): first start and log in; then the house at a glance
 // (its state, what it sent out today, the three things you do, the Emkays,
-// the home), settings a step further down and the rest under Advanced. The
+// the home) and settings a step further down, the control panel among them. The
 // control panel can do everything; this page does what you need, simply.
 //
 // Views are picked by the address's #/…: "" the front, add, guardian,
-// settings, settings/<topic>, advanced.
+// settings, settings/<topic>.
 import { apply, setLang, t, when } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -190,7 +190,7 @@ $("add").onsubmit = (e) => {
 $("qr-again").onclick = () => newCode($("add-name").value.trim() || $("add-name").placeholder);
 $("qr-close").onclick = () => { closeQr(); location.hash = "#/"; };
 
-// --- Emkay, served from the house ---------------------------------------------
+// --- Emkay and Blocks, served from the house ---------------------------------------------
 
 let emkayTimer = null;
 
@@ -209,6 +209,7 @@ async function emkay() {
   else text = t("emkay.none");
   if (s.state === "error") text += " " + t("emkay.error", { error: s.error });
   $("emkay-state").textContent = text;
+  $("emkay-summary").textContent = b ? t("emkay.summary", { build: b.build }) : text;
   state.emkay = s;
   status();
   $("emkay-open").href = s.serving ? s.house_url : s.url;

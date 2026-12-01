@@ -103,3 +103,5 @@ body.sub h1 small { font-size: 11px; }
 /* removing an Emkay is there, but quiet until you go for it */
 ul.emkays button.danger { color: var(--muted); }
 ul.emkays button.danger:hover { color: var(--bad); }
+[data-view="settings"] .row-link { margin-bottom: 10px; padding: 16px 22px; }
+#add p.note { margin-top: 16px; }
