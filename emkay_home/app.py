@@ -282,6 +282,17 @@ class HouseInfo(Base):
                     "panel": panel_url(host)})
 
 
+class HomeNames(HouseInfo):
+    """For a paired Emkay (Bearer: its HiveMind key): the house's home by
+    name – rooms, devices, scenes – so Emkay Blocks can offer them as
+    ready-made blocks while you make a skill for the house."""
+    def get(self):
+        self.need_https()
+        if not hive.has_key(_bearer(self)):
+            raise tornado.web.HTTPError(401)
+        self.write(home.names())
+
+
 class Clients(Base):
     def get(self):
         self.need_login()
@@ -448,6 +459,7 @@ def make_app():
         (r"/api/speech", Speech),
         (r"/api/speech-auth", SpeechAuth),
         (r"/api/house-info", HouseInfo),
+        (r"/api/home", HomeNames),
         (r"/api/ha", HomeAssistant),
         (r"/api/ha/disconnect", HomeAssistantDisconnect),
         (r"/ha-auth", HomeAssistantAuth),
