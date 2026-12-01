@@ -851,7 +851,13 @@ fetch_setup() {
   fi
 }
 
+# Caddy reads its Caddyfile when it starts, and a file mounted into a
+# container stays the old one once it is replaced: on an update that brings
+# a new Caddyfile, Caddy is started again after `up`
+CADDY_OLD="$( [ -f "$DIR/caddy/Caddyfile" ] && cksum < "$DIR/caddy/Caddyfile")"
 step files fetch_setup || die "$(say files)"
+CADDY_CHANGED=0
+[ -n "$CADDY_OLD" ] && [ "$(cksum < "$DIR/caddy/Caddyfile")" != "$CADDY_OLD" ] && CADDY_CHANGED=1
 # Emkay Home's own images (the house page, the control panel) come from
 # ghcr.io; when they can't be pulled (not published for this architecture,
 # not public, no access to ghcr.io), the installer builds them here from the
@@ -888,6 +894,7 @@ if [ -n "${EMKAY_HOME_BEFORE_START:-}" ]; then
   $EMKAY_HOME_BEFORE_START >> "$LOG" 2>&1 || true
 fi
 step start $DC up -d --no-build --remove-orphans || die "$(say start)"
+[ "$CADDY_CHANGED" = 1 ] && { $DC restart caddy >> "$LOG" 2>&1 || true; }
 
 # The house is up when Caddy serves its certificate and the page answers.
 wait_house() {
