@@ -23,7 +23,7 @@ from pathlib import Path
 
 import tornado.web
 
-from . import ha, hive, house, panel, settings, site, speech
+from . import ha, hive, home, house, panel, settings, site, speech
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -332,6 +332,7 @@ class HomeAssistantAuth(Base):
         try:
             await ha.finish_login(self.get_query_argument("code", ""), self.get_query_argument("state", ""),
                                   _house_base(self), f"https://{self.request.host_name}:{settings.PANEL_PORT}/")
+            await home.restart()            # Home Assistant joins the home, with this login
             result = "ok"
         except ha.HAError as e:
             LOG.warning("Home Assistant login: %s", e)
@@ -345,6 +346,7 @@ class HomeAssistantDisconnect(Base):
     async def post(self):
         self.need_login()
         await ha.disconnect()
+        await home.restart()                # and leaves the home
         self.write({"ok": True})
 
 

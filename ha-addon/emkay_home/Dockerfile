@@ -65,6 +65,7 @@ COPY panel/emkay-logo.svg /opt/emkay/emkay-logo.svg
 RUN python -m venv /opt/panel \
  && /opt/panel/bin/pip install --no-cache-dir --pre "ovos-control-panel>=0.0.1a98" -c /tmp/constraints.txt \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps /src \
+ && /opt/panel/bin/pip install --no-cache-dir --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3" \
  && rm -rf /src
 
 # speech in the house (speech/Dockerfile)
