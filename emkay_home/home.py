@@ -87,6 +87,17 @@ def names() -> dict:
     }
 
 
+def summary() -> dict | None:
+    """For the house page: the brands and how far each is, and how many
+    rooms, devices and scenes the home has. None while it isn't running."""
+    plugin = _home["plugin"]
+    if plugin is None:
+        return None
+    h = plugin.home.as_dict()
+    return {"brands": plugin._brands_list(), "rooms": len(h["rooms"]),
+            "devices": len(h["devices"]), "scenes": len(h["scenes"])}
+
+
 async def restart() -> None:
     """After Home Assistant is connected or disconnected: the brands start
     again with the new login."""

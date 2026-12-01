@@ -55,3 +55,51 @@ footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 4
 
 /* a button that looks like a link (Add an Emkay: copy the link) */
 button.link { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ── the house at a glance ─────────────────────────────────────────────── */
+a.card { display: block; color: inherit; text-decoration: none; }
+a.card:hover { border-color: #2f3b4b; }
+.status .status-line { font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 12px; }
+.status .status-line b { font-weight: 500; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 12px #3ccf8e88; }
+.dot.warn { background: #f5b942; box-shadow: 0 0 12px #f5b94288; }
+.guardian-line { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+.guardian-line::before { content: "🛡 "; }
+.guardian-line.new { color: #f5b942; }
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; }
+.action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+          background: var(--accent); color: #fff; text-decoration: none; border-radius: 18px; padding: 18px 8px;
+          font-size: 15px; line-height: 1.25; min-height: 104px; }
+.action:hover { background: var(--accent-strong); }
+.action + .action { background: #1b2430; }
+.action + .action:hover { background: #253142; }
+.action .glyph { font-size: 26px; letter-spacing: .1em; line-height: 1; }
+.row-link { display: flex !important; justify-content: space-between; align-items: center; gap: 12px; }
+.row-link small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.chev { color: var(--muted); font-size: 28px; line-height: 1; }
+nav.more { display: flex; justify-content: center; gap: 28px; margin: 26px 0 0; }
+nav.more a { color: var(--soft); text-decoration: none; font-size: 15px; }
+nav.more a:hover { color: var(--ink); }
+.back { display: inline-block; color: var(--soft); text-decoration: none; margin: 0 0 14px; font-size: 15px; }
+.back::before { content: "‹ "; }
+.view-title { margin: 0 0 14px 4px; }
+ul.hosts, ul.brands { list-style: none; margin: 12px 0 0; padding: 0; }
+ul.hosts li, ul.brands li { padding: 10px 0; border-top: 1px solid var(--line); }
+ul.hosts li:first-child, ul.brands li:first-child { border-top: 0; }
+ul.hosts small { display: block; color: var(--muted); font-size: 14px; }
+.badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 10px; font-size: 12px;
+         background: #3a2c0f; color: #f5b942; vertical-align: 2px; }
+ul.brands li { display: flex; justify-content: space-between; align-items: center; }
+.brand-state { color: var(--muted); font-size: 14px; }
+.brand-state.ok { color: var(--ok); }
+.brand-state.error { color: var(--bad); }
+@media (max-width: 420px) { .actions { gap: 8px; } .action { min-height: 92px; font-size: 14px; } }
+/* a step further down: a smaller head, the way back first */
+body.sub header { margin: 0 0 18px; }
+body.sub header img { width: 44px; height: 44px; }
+body.sub h1 { font-size: 22px; }
+body.sub h1 small { font-size: 11px; }
+/* removing an Emkay is there, but quiet until you go for it */
+ul.emkays button.danger { color: var(--muted); }
+ul.emkays button.danger:hover { color: var(--bad); }

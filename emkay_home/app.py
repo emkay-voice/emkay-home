@@ -23,7 +23,7 @@ from pathlib import Path
 
 import tornado.web
 
-from . import ha, hive, home, house, panel, settings, site, speech
+from . import guardian, ha, hive, home, house, panel, settings, site, speech
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -293,6 +293,20 @@ class HomeNames(HouseInfo):
         self.write(home.names())
 
 
+class HomeSummary(Base):
+    """For the house page: the home's brands and how much it has."""
+    def get(self):
+        self.need_login()
+        self.write({"home": home.summary()})
+
+
+class Guardian(Base):
+    """For the house page: what the house sent out today, by host."""
+    def get(self):
+        self.need_login()
+        self.write(guardian.today())
+
+
 class Clients(Base):
     def get(self):
         self.need_login()
@@ -460,6 +474,8 @@ def make_app():
         (r"/api/speech-auth", SpeechAuth),
         (r"/api/house-info", HouseInfo),
         (r"/api/home", HomeNames),
+        (r"/api/home/summary", HomeSummary),
+        (r"/api/guardian", Guardian),
         (r"/api/ha", HomeAssistant),
         (r"/api/ha/disconnect", HomeAssistantDisconnect),
         (r"/ha-auth", HomeAssistantAuth),

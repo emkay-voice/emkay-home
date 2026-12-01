@@ -122,6 +122,23 @@ Emkay Home is a profile and a page on top of stock OpenVoiceOS, not a fork:
 - **The pairing page** could well go upstream to HiveMind, which has no such
   thing yet.
 
+### The house page
+
+`https://<house>/` is the light way in; the control panel can do everything.
+On its front: how the house is (*Everything is running*, or the first thing
+that isn't), what it sent out today (Guardian), three things to do – **Add an
+Emkay**, **Open Emkay**, **Make a skill** (Blocks) –, the Emkays, and the
+home in a line. A step further down, **Settings** (the home's brands, speech,
+Home Assistant, language); below that, **Advanced** (the control panel,
+Emkay and Blocks from the house, the certificate).
+
+**Guardian for the house.** The house's OpenVoiceOS logs every request it
+makes with ovos-network-log (added to `skills.list` in houses set up before
+it) and sends it on the bus; the house keeps them for a week in
+`DATA/network.jsonl`, in Emkay's format – host, how much, who asked, the
+service in words, never a path, a query or a body. The page shows today by
+host, and marks a host the house hadn't talked to in the week before.
+
 ### Pairing, step by step
 
 1. On the house page (https, behind its password) "Add an Emkay" makes a
