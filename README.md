@@ -132,6 +132,12 @@ home in a line. A step further down, **Settings**: the home's brands, speech,
 Home Assistant, language, the house's certificate, Emkay and Blocks from the
 house – and the control panel, for everything else.
 
+**Where the house is.** OVOS says the time in its location's time zone, and
+without one it is in Kansas; the machine running the house often knows no
+better (an LXC or a VM on UTC). So the house page sends the browser's time
+zone the first time it is opened, and the house writes OVOS' location from it
+– with the main city, for the zones of Emkay's languages (`house.set_location`).
+
 **Blocks and the house.** Signed in on the house page, Blocks from the house
 gets the house's names from `/api/home` (the login, or a paired Emkay's key),
 and the dev Emkay next to the blocks asks the house's home through

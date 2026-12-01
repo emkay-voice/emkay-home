@@ -488,7 +488,10 @@ async function start() {
     show("login");
   } else {
     fillLangs($("lang"), info.langs, info.lang);
-    $("lang-summary").textContent = info.langs[info.lang] || info.lang;
+    // the house's time zone: the browser's, the first time (OVOS says the time by it)
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!info.timezone && tz) api("/api/location", { timezone: tz }).catch(() => {});
+    $("lang-summary").textContent = [info.langs[info.lang] || info.lang, info.timezone || tz].filter(Boolean).join(" · ");
     $("ca-fp").textContent = info.ca ? `SHA-256 ${info.ca.sha256}` : "";
     $("panel-open").href = `https://${location.hostname}:${info.panel_port}/`;
     $("home-panel").href = `https://${location.hostname}:${info.panel_port}/home`;

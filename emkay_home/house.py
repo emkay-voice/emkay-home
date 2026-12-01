@@ -1,4 +1,5 @@
 """The house: Emkay Home's own state, the OVOS profile, addresses and the CA."""
+import datetime
 import hashlib
 import ipaddress
 import json
@@ -93,6 +94,65 @@ def set_ovos_lang(lang):
     path.write_text(json.dumps(conf, indent=2))
     if changed:
         restart_ovos()
+
+
+# --- where the house is: its time zone -----------------------------------------
+# OVOS says the time in its location's time zone, and without one it is
+# Lawrence, Kansas. The machine running the house often knows no better (an
+# LXC or a VM on UTC), but the browser that opens the house page does: the
+# page sends its time zone once, and the house writes OVOS' location from it
+# (with the main city, for the zones of Emkay's languages).
+
+CITIES = {
+    "Europe/Copenhagen": ("Copenhagen", "København", "DK", "Danmark", 55.6761, 12.5683),
+    "Europe/Berlin": ("Berlin", "Berlin", "DE", "Deutschland", 52.52, 13.405),
+    "Europe/Vienna": ("Vienna", "Wien", "AT", "Österreich", 48.2082, 16.3738),
+    "Europe/Zurich": ("Zurich", "Zürich", "CH", "Schweiz", 47.3769, 8.5417),
+    "Europe/Amsterdam": ("Amsterdam", "Amsterdam", "NL", "Nederland", 52.3676, 4.9041),
+    "Europe/Brussels": ("Brussels", "Bruxelles", "BE", "Belgique", 50.8503, 4.3517),
+    "Europe/Paris": ("Paris", "Paris", "FR", "France", 48.8566, 2.3522),
+    "Europe/Madrid": ("Madrid", "Madrid", "ES", "España", 40.4168, -3.7038),
+    "Europe/Rome": ("Rome", "Roma", "IT", "Italia", 41.9028, 12.4964),
+    "Europe/Lisbon": ("Lisbon", "Lisboa", "PT", "Portugal", 38.7223, -9.1393),
+    "America/Sao_Paulo": ("Sao Paulo", "São Paulo", "BR", "Brasil", -23.5505, -46.6333),
+    "Europe/London": ("London", "London", "GB", "United Kingdom", 51.5072, -0.1276),
+    "Europe/Stockholm": ("Stockholm", "Stockholm", "SE", "Sverige", 59.3293, 18.0686),
+    "Europe/Oslo": ("Oslo", "Oslo", "NO", "Norge", 59.9139, 10.7522),
+    "America/New_York": ("New York", "New York", "US", "United States", 40.7128, -74.006),
+}
+
+
+def location_tz():
+    """The time zone in the house's OVOS config, or None when it has none of its own."""
+    try:
+        conf = json.loads((settings.OVOS_CONFIG / "mycroft.conf").read_text())
+    except (OSError, ValueError):
+        return None
+    return (conf.get("location") or {}).get("timezone", {}).get("code")
+
+
+def set_location(tz):
+    """OVOS' location from a time zone (and its main city, when known)."""
+    from zoneinfo import ZoneInfo, available_timezones
+    if tz not in available_timezones():
+        raise ValueError(tz)
+    now = datetime.datetime.now(ZoneInfo(tz))
+    offset = int(now.utcoffset().total_seconds() * 1000)
+    dst = int((now.dst() or datetime.timedelta()).total_seconds() * 1000)
+    loc = {"timezone": {"code": tz, "name": tz, "offset": offset - dst, "dstOffset": dst}}
+    if tz in CITIES:
+        code, name, cc, country, lat, lon = CITIES[tz]
+        loc["city"] = {"code": code, "name": name,
+                       "state": {"code": "", "name": "", "country": {"code": cc, "name": country}}}
+        loc["coordinate"] = {"latitude": lat, "longitude": lon}
+    path = settings.OVOS_CONFIG / "mycroft.conf"
+    try:
+        conf = json.loads(path.read_text())
+    except (OSError, ValueError):
+        conf = {}
+    conf["location"] = loc
+    path.write_text(json.dumps(conf, indent=2))
+    restart_ovos()
 
 
 # --- addresses ----------------------------------------------------------------

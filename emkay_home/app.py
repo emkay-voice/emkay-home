@@ -174,7 +174,20 @@ class Info(Base):
             "https_port": settings.HTTPS_PORT,
             "panel_port": settings.PANEL_PORT,
             "ca": {"sha256": house.ca_fingerprint(pem)} if pem else None,
+            # the time zone of the house's OVOS, None when it has none of its own
+            **({"timezone": house.location_tz()} if self.current_user else {}),
         })
+
+
+class Location(Base):
+    """The house's time zone (and main city), from the browser on the house page."""
+    def post(self):
+        self.need_login()
+        try:
+            house.set_location(str(self.body().get("timezone", "")))
+        except ValueError:
+            raise tornado.web.HTTPError(400)
+        self.write({"timezone": house.location_tz()})
 
 
 class Setup(Base):
@@ -525,6 +538,7 @@ def make_app():
         (r"/api/login", Login),
         (r"/api/logout", Logout),
         (r"/api/lang", Lang),
+        (r"/api/location", Location),
         (r"/api/clients", Clients),
         (r"/api/clients/remove", Remove),
         (r"/api/invite", Invite),
