@@ -61,7 +61,7 @@ RUN python -m venv /opt/emkay \
 # the control panel (panel/Dockerfile), with emkay_home for its page (the
 # Emkays in the house: only its controlpanel.json is read there)
 COPY panel/system.conf /opt/emkay/system.conf
-COPY panel/emkay-logo.svg /opt/emkay/emkay-logo.svg
+COPY panel/emkay-home-logo.svg /opt/emkay/emkay-home-logo.svg
 RUN python -m venv /opt/panel \
  && /opt/panel/bin/pip install --no-cache-dir --pre "ovos-control-panel>=0.0.1a98" -c /tmp/constraints.txt \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps /src \
