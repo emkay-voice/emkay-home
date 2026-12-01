@@ -94,7 +94,7 @@ a device with Emkay                             the house (docker compose, host 
 | Service | Image | What |
 |---|---|---|
 | `ovos_messagebus`, `ovos_core` | [ovos-docker](https://github.com/OpenVoiceOS/ovos-docker)'s own (`smartgic/ovos-*:alpha`) | stock OpenVoiceOS, as ovos-docker's "server" compose runs it – no microphone or speaker in the house; the Emkays are the ears and the voice |
-| `emkay_home` | this repo ([`image/`](image/Dockerfile)) | **hivemind-core**, pinned to versions that start, and **the house page** ([`emkay_home/`](emkay_home)) |
+| `emkay_home` | this repo ([`image/`](image/Dockerfile)) | **hivemind-core 5** (Noise), and **the house page** ([`emkay_home/`](emkay_home)) |
 | `emkay_home_panel` | this repo ([`panel/`](panel/Dockerfile)) | the stock [OpenVoiceOS control panel](https://github.com/OpenVoiceOS/ovos-control-panel) for the house's OVOS, on localhost |
 | `emkay_home_stt`, `emkay_home_tts` | this repo ([`speech/`](speech/Dockerfile)) | speech in the house, when chosen: the stock `ovos-stt-server` with OpenVoiceOS' onnx-asr plugin (a model per language) and `ovos-tts-server` with Piper. Until then they wait, doing nothing |
 | `emkay_home_restarter` | `docker:cli` | restarts `ovos_core` (a new language) and the speech servers (a new choice) when the house page asks; the only thing with the Docker socket, and no network |
@@ -136,8 +136,36 @@ Emkay Home is a profile and a page on top of stock OpenVoiceOS, not a fork:
 4. That page trades the code (once) for a new hivemind-core client of its
    own and opens Emkay – from the house, `https://<house>/emkay/` – with the
    pairing link `#hivemind=<base64 JSON>`: host, port 443, path `/hivemind`,
-   key, password, language. Emkay saves it and is a satellite of the house
-   from then on.
+   key, password, language – and the Noise PSK, worked out by the house (see
+   below). Emkay saves it and is a satellite of the house from then on.
+
+### HiveMind 5
+
+The house runs hivemind-core 5, where every connection is a Noise handshake
+(`Noise_XXpsk2`). Emkay speaks it since emkay-voice/emkay#121, and still
+speaks HiveMind 4 to an older hub. What Emkay Home does about it:
+
+- **The PSK in the pairing link.** hivemind-core 5 derives the Noise PSK from
+  the password with argon2id (64 MiB, seconds on an old phone), salted with
+  the house's node id. The house works it out once when it pairs an Emkay and
+  puts it in the link (`psk`, and `pskNode`, the node id it is for), so the
+  phone never has to. The password is still in the link: if the house ever
+  gets a new node id, Emkay derives the PSK from it itself.
+- **What an Emkay may send.** A new client in hivemind-core 5 may send nothing
+  it was not given. The house gives each Emkay what a satellite sends (the
+  defaults hivemind-core 4 had) and its answers about itself – `hive.ALLOWED`,
+  also for Emkays paired under 4.
+- **The house's own key** (its node id) is kept in a volume of its own
+  (`hivemind_identity`, `~/.config/hivemind/` – in `/data` for the Home
+  Assistant add-on). Emkays remember the key they met first, so a house that
+  lost it would have to pair them all again.
+- **Coming from 4.0.0:** nothing to do. Paired Emkays, their keys and
+  passwords and the client database carry over (an old JSON database stays
+  JSON); the Emkays just talk Noise the next time they connect. Checked
+  against a house paired under 4.0.0.
+
+hivemind-core 5 is still an alpha on PyPI, so `image/requirements.txt` pins
+one release that is tested with Emkay.
 
 ### The control panel
 
@@ -239,7 +267,7 @@ in Home Assistant:
 It runs [ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link)
 in `emkay_home` (`emkay_home/ha.py`), on the house's bus. The Emkays may put
 their answers about themselves (volume, microphone) on that bus –
-`hive.ANSWERS` in their hivemind-core permissions, also for Emkays paired
+`hive.ALLOWED` in their hivemind-core permissions, also for Emkays paired
 before – and nothing that makes the house do anything.
 
 ## Certificates

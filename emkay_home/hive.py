@@ -31,25 +31,36 @@ def client_id(api_key: str) -> str:
     return hashlib.sha256(api_key.encode()).hexdigest()[:16]
 
 
-#: What a paired Emkay may put on the house's bus besides hivemind-core's
-#: defaults (utterances, recording begin/end, …): its answers about itself,
-#: which Home Assistant asks for through the house (ha.py,
-#: andlo/ha-ovos-integration#12). Nothing that makes the house do anything.
-ANSWERS = ["mycroft.volume.get.response", "mycroft.mic.get_status.response"]
+#: What a paired Emkay may put on the house's bus. hivemind-core 5 lets a
+#: new client send nothing it was not given (4 had defaults), so the house
+#: gives each Emkay what a satellite sends – the defaults hivemind-core 4 had
+#: – and its answers about itself, which Home Assistant asks for through the
+#: house (ha.py, andlo/ha-ovos-integration#12). Nothing that makes the house
+#: do anything else.
+ALLOWED = ["recognizer_loop:utterance",
+           "recognizer_loop:record_begin",
+           "recognizer_loop:record_end",
+           "recognizer_loop:audio_output_start",
+           "recognizer_loop:audio_output_end",
+           "recognizer_loop:b64_transcribe",
+           "speak:b64_audio",
+           "ovos.common_play.SEI.get.response",
+           "mycroft.volume.get.response",
+           "mycroft.mic.get_status.response"]
 
 
-def allow_answers():
-    """Paired Emkays may answer (ANSWERS) – also those paired before this
-    existed. Run at start; a running hivemind-core sees it at the next
-    connection."""
+def allow_emkays():
+    """Paired Emkays may send ALLOWED – also those paired before a type was
+    added, or under hivemind-core 4. Run at start; a running hivemind-core
+    reads it at the next message."""
     try:
         with _db() as db:
             for c in list(db):
-                if _live(c) and not set(ANSWERS) <= set(c.allowed_types or []):
-                    db.add_client(c.name, c.api_key, admin=c.is_admin,
-                                  allowed_types=list(dict.fromkeys([*(c.allowed_types or []), *ANSWERS])))
+                if _live(c) and not set(ALLOWED) <= set(c.allowed_types or []):
+                    c.allowed_types = list(dict.fromkeys([*(c.allowed_types or []), *ALLOWED]))
+                    db.update_item(c)
     except Exception as e:  # noqa: BLE001 - the house runs without it
-        LOG.warning("could not let the Emkays answer: %s", e)
+        LOG.warning("could not let the Emkays talk: %s", e)
 
 
 def _live(c):
@@ -67,18 +78,42 @@ def list_clients():
 def add_client(name: str):
     """A new client; returns (access key, password).
 
-    The key is 36 hex characters: Emkay sends "Emkay:<key>" base64-encoded in
-    the address, and with 42 characters that base64 needs no "=" padding –
-    hivemind-websocket-protocol does not URL-decode it (%3D), and a padded one
-    is refused.
+    The key is 36 hex characters, so "Emkay:<key>" (42 bytes) base64-encodes
+    without "=" padding: hivemind-websocket-protocol before 1.0 did not
+    URL-decode it (%3D), and a padded one was refused.
     """
     key = secrets.token_hex(18)
     password = secrets.token_urlsafe(24)
     with _db() as db:
-        if not db.add_client(name, key, password=password):
+        if not db.add_client(name, key, password=password, allowed_types=list(ALLOWED)):
             raise RuntimeError("hivemind-core could not add the client")
-    allow_answers()     # hivemind-core's defaults, and the answers
     return key, password
+
+
+def node_id():
+    """The house's HiveMind node id: hivemind-core's public key, once it has
+    made one (at its first start). None before that."""
+    try:
+        from hivemind_bus_client.identity import NodeIdentity
+        return NodeIdentity(app_name="hivemind-core").public_key or None
+    except Exception as e:  # noqa: BLE001 - Emkay derives it itself then
+        LOG.warning("no node id yet: %s", e)
+        return None
+
+
+def psk(password: str):
+    """The Noise PSK an Emkay needs for this house, and the node id it is for.
+
+    hivemind-core 5 derives it from the password with argon2id (64 MiB,
+    seconds on an old phone), salted with the house's node id. The house
+    works it out once when it pairs an Emkay and puts it in the pairing
+    link, so the phone never has to. None when hivemind-core has no
+    identity yet – then Emkay derives it from the password itself."""
+    nid = node_id()
+    if not nid:
+        return None
+    from poorman_handshake.noise import derive_psk
+    return derive_psk(password, node_id=nid).hex(), nid
 
 
 def has_key(api_key: str) -> bool:

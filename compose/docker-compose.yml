@@ -30,6 +30,7 @@ volumes:
   ovos_persona:
   hivemind_data:    # the paired Emkays (hivemind-core's client database)
   hivemind_config:
+  hivemind_identity: # the house's own HiveMind key (its node id); Emkays check it
   emkay_home_data:  # the house page's password and language
   emkay_site:       # Emkay itself, served from the house at /emkay/
   emkay_home_requests:  # emkay_home's requests to the restarter
@@ -103,6 +104,7 @@ services:
       - ovos_config:/home/emkay/.config/mycroft:ro
       - hivemind_data:/home/emkay/.local/share/hivemind-core
       - hivemind_config:/home/emkay/.config/hivemind-core
+      - hivemind_identity:/home/emkay/.config/hivemind
 
   # Restarts a container when emkay_home asks: ovos_core (a new language is
   # loaded only when OVOS starts) and the speech servers (a new choice). It

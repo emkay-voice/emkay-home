@@ -379,7 +379,7 @@ class Invite(Base):
 
 class Redeem(Base):
     """The phone trades its code for a client of its own and the pairing link."""
-    def post(self):
+    async def post(self):
         self.need_https()
         _prune()
         inv = INVITES.get(str(self.body().get("code", "")))
@@ -397,6 +397,10 @@ class Redeem(Base):
             "password": password,
             "siteId": "".join(c if c.isalnum() else "-" for c in inv["name"].lower()).strip("-") or "emkay",
         }
+        # argon2id: a moment and 64 MiB – not on the page's own thread
+        noise = await asyncio.get_running_loop().run_in_executor(None, hive.psk, password)
+        if noise:
+            link["psk"], link["pskNode"] = noise
         if st.get("lang"):
             link["lang"] = st["lang"]
         sp = speech.for_emkay(self.request.host_name)
