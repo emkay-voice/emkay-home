@@ -12,6 +12,8 @@ from . import app, guardian, ha, hive, home, house, panel, panelpage, settings, 
 
 async def main(run_hivemind=True):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s emkay-home %(levelname)s %(message)s")
+    # the house's own requests in the house's network log, first: everything after is in it
+    guardian.log_this_process()
     house.seed_ovos_profile()
     hive.write_server_config()
     hive.allow_emkays()

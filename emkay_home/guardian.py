@@ -9,8 +9,11 @@ DATA/network.jsonl – seven days, the format Emkay keeps in the browser
 (emkay-voice/emkay docs/network-log.md), so Guardian reads the house the way
 it reads a phone.
 
-The house page shows today in a line, and the hosts a step further down;
-the control panel has it all.
+The house's own requests (Emkay and Blocks fetched for the house, the
+brands' clouds, Home Assistant …) go in the same file: emkay_home runs
+ovos-network-log too, writing straight there (log_this_process()).
+
+The house page shows today in a line, and the hosts a step further down.
 """
 import json
 import logging
@@ -26,6 +29,19 @@ DAYS = 7
 FILE = settings.DATA / "network.jsonl"
 _lock = threading.Lock()
 _bus = {"client": None}
+
+
+def log_this_process() -> None:
+    """The house's own requests in the house's log: ovos-network-log in this
+    process, writing to FILE (not on the bus – it is here already)."""
+    import os
+    os.environ["OVOS_NETWORK_LOG_FILE"] = str(FILE)
+    os.environ["OVOS_NETWORK_LOG_BUS"] = "0"
+    try:
+        import ovos_network_log
+        ovos_network_log.install()
+    except Exception as e:  # noqa: BLE001 - the house runs without it
+        LOG.warning("the house's own requests aren't logged: %s", e)
 
 
 def ensure_logged() -> None:
