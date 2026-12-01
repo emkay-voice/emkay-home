@@ -87,6 +87,23 @@ def names() -> dict:
     }
 
 
+#: what a skill asks the home (ovos-PHAL-plugin-home, SPEC.md) – for /api/home/bus
+ASKS = ("get", "find", "set", "scene.activate", "device.get", "room.get")
+
+
+async def ask(msg_type: str, data: dict) -> dict:
+    """Ask the home on the house's bus, as a skill there would: its answer."""
+    bus = _home["bus"]
+    if bus is None:
+        return {"ok": False, "error": "home_not_running"}
+    from ovos_bus_client.message import Message
+
+    def wait():
+        answer = bus.wait_for_response(Message(msg_type, data), f"{msg_type}.response", timeout=8)
+        return answer.data if answer else {"ok": False, "error": "no_answer"}
+    return await asyncio.get_running_loop().run_in_executor(None, wait)
+
+
 def summary() -> dict | None:
     """For the house page: the brands and how far each is, and how many
     rooms, devices and scenes the home has. None while it isn't running."""

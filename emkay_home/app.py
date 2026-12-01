@@ -283,14 +283,30 @@ class HouseInfo(Base):
 
 
 class HomeNames(HouseInfo):
-    """For a paired Emkay (Bearer: its HiveMind key): the house's home by
-    name – rooms, devices, scenes – so Emkay Blocks can offer them as
-    ready-made blocks while you make a skill for the house."""
+    """The house's home by name – rooms, devices, scenes – for a paired Emkay
+    (Bearer: its HiveMind key) or the house page's login: Emkay Blocks offers
+    them in its home blocks while you make a skill for the house."""
     def get(self):
         self.need_https()
-        if not hive.has_key(_bearer(self)):
+        if not (self.current_user or hive.has_key(_bearer(self))):
             raise tornado.web.HTTPError(401)
         self.write(home.names())
+
+
+class HomeBus(Base):
+    """The home's questions from a dev Emkay served from the house (Emkay
+    Blocks at /blocks/): asked on the house's bus, the plugin's answer back.
+    For the house page's login or a paired Emkay; only what a skill asks."""
+    async def post(self):
+        self.need_https()
+        if not (self.current_user or hive.has_key(_bearer(self))):
+            raise tornado.web.HTTPError(401)
+        b = self.body()
+        ask = str(b.get("type", ""))
+        if ask.removeprefix("ovos.home.") not in home.ASKS or not ask.startswith("ovos.home."):
+            raise tornado.web.HTTPError(403)
+        data = b.get("data") if isinstance(b.get("data"), dict) else {}
+        self.write(await home.ask(ask, data))
 
 
 class HomeSummary(Base):
@@ -520,6 +536,7 @@ def make_app():
         (r"/api/house-info", HouseInfo),
         (r"/api/home", HomeNames),
         (r"/api/home/summary", HomeSummary),
+        (r"/api/home/bus", HomeBus),
         (r"/api/guardian", Guardian),
         (r"/api/skills", Skills),
         (r"/api/skills/add", SkillUpload),

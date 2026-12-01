@@ -132,6 +132,13 @@ home in a line. A step further down, **Settings**: the home's brands, speech,
 Home Assistant, language, the house's certificate, Emkay and Blocks from the
 house – and the control panel, for everything else.
 
+**Blocks and the house.** Signed in on the house page, Blocks from the house
+gets the house's names from `/api/home` (the login, or a paired Emkay's key),
+and the dev Emkay next to the blocks asks the house's home through
+`/api/home/bus` – only what a skill asks (get, find, set, scene.activate,
+device.get, room.get) – so a home block tried in Blocks really switches the
+light.
+
 **The house's own skills.** *Skills* lists the skills made in Emkay Blocks and
 sent to the house (🏠 *To the house*, in Blocks served from the house) – or
 uploaded as a zip, or given as a link to GitHub (a `git+https://github.com/…`
