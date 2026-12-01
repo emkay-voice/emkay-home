@@ -95,6 +95,14 @@ async function newCode(name) {
   clearInterval(timer);
   const inv = await api("/api/invite", { name });
   $("qr-code").innerHTML = inv.qr;   // an SVG made by the house (segno)
+  // no camera at hand (a PC): the same link, opened here or copied to another browser
+  $("qr-link").href = inv.url;
+  $("qr-copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(inv.url); $("qr-copy").textContent = t("add.copied"); }
+    catch { prompt(t("add.copy"), inv.url); }
+  };
+  $("qr-copy").textContent = t("add.copy");
+  show("qr-here");
   show("qr-code"); show("qr-count"); show("qr-done", false); show("qr-again", false);
   show("add", false);
   show("qr");
@@ -103,13 +111,13 @@ async function newCode(name) {
   const step = async () => {
     const left = Math.max(0, Math.round((ends - Date.now()) / 1000));
     $("qr-count").textContent = left ? t("add.count", { m: Math.floor(left / 60), s: String(left % 60).padStart(2, "0") }) : t("add.expired");
-    if (!left) { clearInterval(timer); show("qr-code", false); show("qr-again"); return; }
+    if (!left) { clearInterval(timer); show("qr-code", false); show("qr-here", false); show("qr-again"); return; }
     if (++tick % 2) return;   // ask the house every other second
     try {
       const st = await api(`/api/invite?code=${encodeURIComponent(inv.code)}`);
       if (st.paired) {
         clearInterval(timer);
-        show("qr-code", false); show("qr-count", false);
+        show("qr-code", false); show("qr-count", false); show("qr-here", false);
         $("qr-done").textContent = t("add.paired", { name: name || "Emkay" });
         show("qr-done");
         refresh();
