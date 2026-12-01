@@ -23,7 +23,7 @@ from pathlib import Path
 
 import tornado.web
 
-from . import guardian, ha, hive, home, house, panel, settings, site, speech
+from . import guardian, ha, hive, home, house, panel, settings, site, skills, speech
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -307,6 +307,38 @@ class Guardian(Base):
         self.write(guardian.today())
 
 
+class Skills(Base):
+    """The house's own skills, from Emkay Blocks (skills.py): the list, and a
+    new one (or a new version) sent from Blocks served from the house."""
+    def get(self):
+        self.need_login()
+        self.write({"skills": skills.all_skills()})
+
+    def post(self):
+        self.need_login()
+        b = self.body()
+        try:
+            self.write(skills.put(b.get("name"), b.get("files")))
+        except skills.SkillError as e:
+            raise tornado.web.HTTPError(400, reason=f"not a skill ({e})")
+
+
+class Skill(Base):
+    """One of them: its files (to edit it in Blocks), or removed."""
+    def get(self, name):
+        self.need_login()
+        found = skills.get(name)
+        if found is None:
+            raise tornado.web.HTTPError(404)
+        self.write(found)
+
+    def post(self, name):
+        self.need_login()
+        if not skills.remove(name):
+            raise tornado.web.HTTPError(404)
+        self.write({"removed": name})
+
+
 class Clients(Base):
     def get(self):
         self.need_login()
@@ -476,6 +508,8 @@ def make_app():
         (r"/api/home", HomeNames),
         (r"/api/home/summary", HomeSummary),
         (r"/api/guardian", Guardian),
+        (r"/api/skills", Skills),
+        (r"/api/skills/([a-z0-9_-]+)", Skill),
         (r"/api/ha", HomeAssistant),
         (r"/api/ha/disconnect", HomeAssistantDisconnect),
         (r"/ha-auth", HomeAssistantAuth),

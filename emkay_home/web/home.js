@@ -40,6 +40,7 @@ function route() {
   document.body.classList.toggle("sub", found && view !== "");
   if (view === "guardian") guardian();
   if (view === "settings/home") homeSummary();
+  if (view === "skills") houseSkills();
   scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
@@ -350,6 +351,41 @@ async function homeSummary() {
     return li;
   }));
   if (!h || h.brands.some((b) => b.status === "starting")) homeTimer = setTimeout(homeSummary, 4000);
+}
+
+// --- the house's own skills, made in Emkay Blocks ---------------------------------
+
+async function houseSkills() {
+  let list;
+  try { ({ skills: list } = await api("/api/skills")); } catch { return; }
+  show("skills-empty", list.length === 0);
+  $("skills").replaceChildren(...list.map((sk) => {
+    const li = document.createElement("li");
+    const who = document.createElement("span");
+    const name = document.createElement("b");
+    name.textContent = sk.title;
+    const more = document.createElement("small");
+    more.textContent = [sk.description, t("skills.saved", { when: when(sk.saved) })].filter(Boolean).join(" · ");
+    who.append(name, more);
+    const edit = document.createElement("a");
+    edit.className = "button ghost small";
+    edit.href = `/blocks/?house=${encodeURIComponent(sk.name)}`;
+    edit.target = "emkay-blocks";   // Blocks' own window, as Blocks names it
+    edit.textContent = t("skills.edit");
+    const rm = document.createElement("button");
+    rm.className = "danger";
+    rm.textContent = t("list.remove");
+    rm.onclick = async () => {
+      if (!confirm(t("skills.confirm", { name: sk.title }))) return;
+      await api(`/api/skills/${encodeURIComponent(sk.name)}`, {});
+      houseSkills();
+    };
+    const acts = document.createElement("span");
+    acts.className = "acts";
+    acts.append(edit, rm);
+    li.append(who, acts);
+    return li;
+  }));
 }
 
 // --- Guardian: what the house sent out today ----------------------------------------

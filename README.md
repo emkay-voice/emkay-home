@@ -132,6 +132,14 @@ home in a line. A step further down, **Settings**: the home's brands, speech,
 Home Assistant, language, the house's certificate, Emkay and Blocks from the
 house – and the control panel, for everything else.
 
+**The house's own skills.** *Skills* lists the skills made in Emkay Blocks and
+sent to the house (🏠 *To the house*, in Blocks served from the house), with
+*Edit* – back into Blocks, from the blocks they were made from – *Remove*
+(after a warning: they are deleted) and *New skill*. The house keeps them in
+its OVOS config volume (`emkay-skills/<package>/<revision>/`) with a line in
+`skills.list`, so ovos_core installs them when it starts; a removed one is
+put on OVOS' blacklist, as ovos_core never uninstalls (`emkay_home/skills.py`).
+
 **Guardian for the house.** The house's OpenVoiceOS logs every request it
 makes with ovos-network-log (added to `skills.list` in houses set up before
 it) and sends it on the bus; the house keeps them for a week in

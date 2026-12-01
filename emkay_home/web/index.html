@@ -49,7 +49,7 @@
       <div class="actions">
         <a class="action" href="#/add"><span class="glyph">＋</span><span data-i18n="add.title"></span></a>
         <a class="action" id="emkay-open" target="_blank" rel="noopener"><span class="glyph">◉◉</span><span data-i18n="action.open"></span></a>
-        <a class="action" id="blocks-open" href="/blocks/" target="_blank" rel="noopener"><span class="glyph">▦</span><span data-i18n="action.blocks"></span></a>
+        <a class="action" id="blocks-open" href="#/skills"><span class="glyph">▦</span><span data-i18n="action.blocks"></span></a>
       </div>
 
       <section class="card">
@@ -102,6 +102,18 @@
         <p class="note" data-i18n="guardian.lead"></p>
         <p class="note hidden" id="guardian-off" data-i18n="guardian.off"></p>
         <ul id="guardian-hosts" class="hosts"></ul>
+      </section>
+    </section>
+
+    <!-- ── the house's own skills, made in Emkay Blocks (skills.py) ────────── -->
+    <section data-view="skills" class="view hidden">
+      <a class="back" href="#/" data-i18n="nav.back"></a>
+      <section class="card">
+        <h2 data-i18n="skills.title"></h2>
+        <p class="note" data-i18n="skills.lead"></p>
+        <a class="button" href="/blocks/?new" target="emkay-blocks" data-i18n="skills.new"></a>
+        <p class="note hidden" id="skills-empty" data-i18n="skills.empty"></p>
+        <ul id="skills" class="skills"></ul>
       </section>
     </section>
 
