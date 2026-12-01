@@ -58,6 +58,8 @@ SITE_DIR = Path(os.environ.get("EMKAY_HOME_SITE", "/emkay-site"))
 #: build of app.emkay.ai.
 SITE_URL = os.environ.get("EMKAY_SITE_URL", "https://github.com/emkay-voice/emkay/releases/download/site/")
 #: How often to look for a newer Emkay.
+#: Where the house fetches Emkay Blocks from (blocks-site.json / .tar.gz / .sha256), served at /blocks/.
+BLOCKS_SITE_URL = os.environ.get("EMKAY_BLOCKS_SITE_URL", "https://github.com/emkay-voice/blocks/releases/download/site/")
 SITE_CHECK_HOURS = _int("EMKAY_SITE_CHECK_HOURS", 24)
 
 #: Extra names the house may get a certificate for, besides LAN addresses,

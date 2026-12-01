@@ -98,7 +98,7 @@ a device with Emkay                             the house (docker compose, host 
 | `emkay_home_panel` | this repo ([`panel/`](panel/Dockerfile)) | the stock [OpenVoiceOS control panel](https://github.com/OpenVoiceOS/ovos-control-panel) for the house's OVOS, on localhost |
 | `emkay_home_stt`, `emkay_home_tts` | this repo ([`speech/`](speech/Dockerfile)) | speech in the house, when chosen: the stock `ovos-stt-server` with OpenVoiceOS' onnx-asr plugin (a model per language) and `ovos-tts-server` with Piper. Until then they wait, doing nothing |
 | `emkay_home_restarter` | `docker:cli` | restarts `ovos_core` (a new language) and the speech servers (a new choice) when the house page asks; the only thing with the Docker socket, and no network |
-| `caddy` | `caddy:2` | one https address for everything, with the house's own certificate ([`caddy/Caddyfile`](caddy/Caddyfile)): the house page at `/`, hivemind-core at `/hivemind`, Emkay at `/emkay/`, the control panel on port 8500 |
+| `caddy` | `caddy:2` | one https address for everything, with the house's own certificate ([`caddy/Caddyfile`](caddy/Caddyfile)): the house page at `/`, hivemind-core at `/hivemind`, Emkay at `/emkay/`, Emkay Blocks at `/blocks/`, the control panel on port 8500 |
 
 Emkay Home is a profile and a page on top of stock OpenVoiceOS, not a fork:
 
@@ -229,6 +229,14 @@ serves it at `/emkay/`. The house page shows which build it serves, with
 "Look for a newer one". Until it has been fetched, a paired device opens
 app.emkay.ai, which talks to the house the same way. `EMKAY_URL` in `.env`
 can point the Emkays at another Emkay instead.
+
+Emkay Blocks comes along the same way (the release
+[`site`](https://github.com/emkay-voice/blocks/releases/tag/site) of
+emkay-voice/blocks) and is served at `/blocks/`, with a button on the house
+page. On the house's own address, Blocks and the Emkay it runs share the
+pairing of the Emkay you use there – so Blocks shows the house's rooms,
+devices and scenes (`/api/home`), ready to make a skill for the house. From
+blocks.emkay.ai a browser keeps that pairing apart.
 
 ### Languages
 

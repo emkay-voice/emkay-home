@@ -3,6 +3,7 @@
 #   https://<house>/            the house page (set up, "Add an Emkay")
 #   https://<house>/hivemind    hivemind-core (wss://) for the Emkays
 #   https://<house>/emkay/      Emkay itself, served from the house
+#   https://<house>/blocks/     Emkay Blocks, beside it (sharing its pairing)
 #   https://<house>/speech/     speech in the house (Whisper, Piper) for the
 #                               paired Emkays, when the house page says so
 #   http://<house>/             the welcome page: trust the house's certificate
@@ -91,6 +92,13 @@ https:// {
 		file_server
 	}
 
+	# Emkay Blocks, on the same address as the Emkay it was paired with
+	redir /blocks /blocks/ 308
+	handle_path /blocks/* {
+		root * /emkay-site/blocks/current
+		file_server
+	}
+
 	handle {
 		import page
 	}
@@ -100,6 +108,7 @@ http:// {
 	import ca
 	# Emkay needs https (the microphone); the welcome page helps get there
 	redir /emkay* https://{host}:{$HTTPS_PORT:443}{uri} 308
+	redir /blocks* https://{host}:{$HTTPS_PORT:443}{uri} 308
 	handle {
 		import page
 	}
