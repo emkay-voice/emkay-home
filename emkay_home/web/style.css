@@ -52,3 +52,6 @@ ol { padding-left: 22px; color: var(--soft); }
 ol li { margin: 4px 0; }
 .big { font-size: 46px; text-align: center; margin: 8px 0; }
 footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 40px; }
+
+/* a button that looks like a link (Add an Emkay: copy the link) */
+button.link { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
