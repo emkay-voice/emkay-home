@@ -7,7 +7,7 @@ import argparse
 import asyncio
 import logging
 
-from . import app, ha, hive, home, house, panel, panelpage, settings, site, speech
+from . import app, guardian, ha, hive, home, house, panel, panelpage, settings, site, speech
 
 
 async def main(run_hivemind=True):
@@ -26,6 +26,8 @@ async def main(run_hivemind=True):
     tasks.append(asyncio.create_task(ha.start()))
     # every brand in the house in one home, and its voice (home.py)
     tasks.append(asyncio.create_task(home.start()))
+    # what the house sends out and fetches (guardian.py)
+    tasks.append(asyncio.create_task(guardian.start()))
     # the Emkays in the house, as a page of the house's control panel
     panelpage.start()
     await asyncio.Event().wait()

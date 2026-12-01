@@ -1,5 +1,10 @@
-// The house page (https): first start, log in, add an Emkay, the paired
-// Emkays, the language and the certificate.
+// The house page (https): first start and log in; then the house at a glance
+// (its state, what it sent out today, the three things you do, the Emkays,
+// the home) and settings a step further down, the control panel among them. The
+// control panel can do everything; this page does what you need, simply.
+//
+// Views are picked by the address's #/…: "" the front, add, guardian,
+// settings, settings/<topic>.
 import { apply, setLang, t, when } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +24,55 @@ function fillLangs(select, langs, current) {
     o.selected = code === current;
     return o;
   }));
+}
+
+// --- views ------------------------------------------------------------------
+
+function route() {
+  const view = location.hash.replace(/^#\/?/, "");
+  let found = false;
+  for (const el of document.querySelectorAll("[data-view]")) {
+    const on = el.dataset.view === view;
+    el.classList.toggle("hidden", !on);
+    found ||= on;
+  }
+  if (!found) document.querySelector('[data-view=""]').classList.remove("hidden");
+  document.body.classList.toggle("sub", found && view !== "");
+  if (view === "guardian") guardian();
+  if (view === "settings/home") homeSummary();
+  if (view === "skills") houseSkills();
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+
+// what the status card says, gathered from the parts below
+const state = { clients: null, speech: null, ha: null, guardian: null, home: null, emkay: null };
+
+function status() {
+  const problems = [];
+  if (state.speech?.status?.state === "error") problems.push(t("status.speech_error"));
+  if (state.ha?.connected && state.ha.state !== "ready") problems.push(t("status.ha_waiting"));
+  for (const b of state.home?.brands || []) if (b.status === "error") problems.push(t("status.brand_error", { brand: b.display_name }));
+  if (state.emkay?.state === "error" || state.emkay?.blocks?.state === "error") problems.push(t("status.emkay_error"));
+  $("status-main").textContent = problems[0] || t("status.ok");
+  $("status-dot").className = "dot " + (problems.length ? "warn" : "ok");
+  const more = [];
+  if (state.clients) {
+    const n = state.clients.length;
+    more.push(n === 0 ? t("status.no_emkays") : n === 1 ? t("status.one_emkay") : t("status.emkays", { n }));
+  }
+  if (state.speech) more.push(t(state.speech.where === "house" ? "status.speech_house" : "status.speech_devices"));
+  if (state.ha?.connected) more.push(t("status.ha"));
+  $("status-more").textContent = [...problems.slice(1), ...more].join(" · ");
+  const g = state.guardian;
+  let line = "";
+  if (g) {
+    if (g.new.length) line = t("guardian.new", { hosts: g.new.slice(0, 3).join(", ") });
+    else if (g.requests) line = t("guardian.line", { n: g.requests, hosts: g.hosts.length });
+    else line = t("guardian.quiet");
+  }
+  $("guardian-line").textContent = line;
+  $("guardian-line").parentElement.classList.toggle("new", !!g?.new.length);
 }
 
 // --- first start and log in -----------------------------------------------
@@ -58,6 +112,8 @@ $("logout").onclick = async () => { await api("/api/logout", {}); location.reloa
 
 async function refresh() {
   const { clients } = await api("/api/clients");
+  state.clients = clients;
+  status();
   show("empty", clients.length === 0);
   $("emkays").replaceChildren(...clients.map((c) => {
     const li = document.createElement("li");
@@ -133,9 +189,9 @@ $("add").onsubmit = (e) => {
   newCode($("add-name").value.trim() || $("add-name").placeholder).catch((err) => alert(t("error", { error: err.message })));
 };
 $("qr-again").onclick = () => newCode($("add-name").value.trim() || $("add-name").placeholder);
-$("qr-close").onclick = closeQr;
+$("qr-close").onclick = () => { closeQr(); location.hash = "#/"; };
 
-// --- Emkay, served from the house ---------------------------------------------
+// --- Emkay and Blocks, served from the house ---------------------------------------------
 
 let emkayTimer = null;
 
@@ -154,6 +210,9 @@ async function emkay() {
   else text = t("emkay.none");
   if (s.state === "error") text += " " + t("emkay.error", { error: s.error });
   $("emkay-state").textContent = text;
+  $("emkay-summary").textContent = b ? t("emkay.summary", { build: b.build }) : text;
+  state.emkay = s;
+  status();
   $("emkay-open").href = s.serving ? s.house_url : s.url;
   show("emkay-open", s.mode === "url" || !!b);
   // Emkay Blocks, beside it: makes skills for the house, with its rooms and devices
@@ -183,6 +242,9 @@ async function speech(fill = true) {
   let s;
   try { s = await api("/api/speech"); } catch { return; }
   const hw = s.hardware;
+  state.speech = { where: s.where, status: s.status };
+  status();
+  $("speech-summary").textContent = t(s.where === "house" ? "speech.house" : "speech.phones");
   if (fill) {
     for (const r of $("speech").elements.where) r.checked = r.value === s.where;
     $("speech-voice").replaceChildren(...s.voices.map((v) => {
@@ -218,6 +280,9 @@ async function homeAssistant() {
   clearTimeout(haTimer);
   let s;
   try { s = await api("/api/ha"); } catch { return; }
+  state.ha = s;
+  status();
+  $("ha-summary").textContent = s.connected ? t(s.state === "ready" ? "home.brand.ok" : "status.ha_waiting") : t("ha.not_connected");
   show("ha-connect", !s.connected);
   show("ha-linked", s.connected);
   if (!s.connected) return;
@@ -253,7 +318,143 @@ function haReturned() {
     $("ha-error").textContent = t("ha.failed");
     show("ha-error");
   }
-  $("ha-card").scrollIntoView({ behavior: "smooth" });
+  location.hash = "#/settings/ha";
+}
+
+// --- the home: its brands, and how much it has ------------------------------------
+
+let homeTimer = null;
+
+async function homeSummary() {
+  clearTimeout(homeTimer);
+  let h;
+  try { ({ home: h } = await api("/api/home/summary")); } catch { return; }
+  state.home = h;
+  status();
+  let text;
+  if (!h) text = t("home.starting");
+  else {
+    const paired = h.brands.filter((b) => b.status === "ok").map((b) => b.display_name);
+    text = h.devices ? t("home.summary", { brands: paired.join(" · "), devices: h.devices, rooms: h.rooms }) : t("home.none");
+  }
+  $("home-summary").textContent = text;
+  $("home-summary-2").textContent = text;
+  show("home-starting", !h);
+  $("brands").replaceChildren(...(h?.brands || []).map((b) => {
+    const li = document.createElement("li");
+    const name = document.createElement("b");
+    name.textContent = b.display_name;
+    const st = document.createElement("span");
+    st.className = `brand-state ${b.status}`;
+    st.textContent = t(`home.brand.${b.status}`);
+    li.append(name, st);
+    return li;
+  }));
+  if (!h || h.brands.some((b) => b.status === "starting")) homeTimer = setTimeout(homeSummary, 4000);
+}
+
+// --- the house's own skills, made in Emkay Blocks ---------------------------------
+
+async function houseSkills() {
+  let list;
+  try { ({ skills: list } = await api("/api/skills")); } catch { return; }
+  show("skills-empty", list.length === 0);
+  $("skills").replaceChildren(...list.map((sk) => {
+    const li = document.createElement("li");
+    const who = document.createElement("span");
+    const name = document.createElement("b");
+    name.textContent = sk.title;
+    const more = document.createElement("small");
+    more.textContent = [sk.description, t("skills.saved", { when: when(sk.saved) })].filter(Boolean).join(" · ");
+    who.append(name, more);
+    const edit = document.createElement("a");
+    edit.className = "button ghost small";
+    // from GitHub: Blocks opens it from there, as the store's "Open in Emkay Blocks"
+    edit.href = sk.github ? `/blocks/?open=${encodeURIComponent(sk.github)}` : `/blocks/?house=${encodeURIComponent(sk.name)}`;
+    edit.target = "emkay-blocks";   // Blocks' own window, as Blocks names it
+    edit.textContent = t("skills.edit");
+    const rm = document.createElement("button");
+    rm.className = "danger";
+    rm.textContent = t("list.remove");
+    rm.onclick = async () => {
+      if (!confirm(t("skills.confirm", { name: sk.title }))) return;
+      await api(`/api/skills/${encodeURIComponent(sk.name)}`, {});
+      houseSkills();
+    };
+    const acts = document.createElement("span");
+    acts.className = "acts";
+    acts.append(edit, rm);
+    li.append(who, acts);
+    return li;
+  }));
+}
+
+// a skill as a zip, or a link to it on GitHub: installed like one from Blocks
+function skillsMsg(text, bad = false) {
+  $("skills-msg").textContent = text;
+  $("skills-msg").classList.toggle("error", bad);
+  show("skills-msg", !!text);
+}
+
+async function addSkill(body, headers, query = "") {
+  skillsMsg(t("skills.adding"));
+  try {
+    const r = await fetch(`/api/skills/add${query}`, { method: "POST", headers, body });
+    if (!r.ok) throw new Error(r.statusText || String(r.status));
+    const sk = await r.json();
+    skillsMsg(t("skills.added", { name: sk.title }));
+    show("skills-gh-form", false);
+    houseSkills();
+  } catch (e) {
+    skillsMsg(t("skills.add_failed", { error: e.message }), true);
+  }
+}
+
+$("skills-upload").onclick = () => $("skills-file").click();
+$("skills-file").onchange = async () => {
+  const f = $("skills-file").files[0];
+  $("skills-file").value = "";
+  if (f) addSkill(await f.arrayBuffer(), { "Content-Type": "application/zip" }, `?filename=${encodeURIComponent(f.name)}`);
+};
+$("skills-gh").onclick = () => { show("skills-gh-form"); $("skills-gh-url").focus(); };
+$("skills-gh-form").onsubmit = (e) => {
+  e.preventDefault();
+  addSkill(JSON.stringify({ github: $("skills-gh-url").value.trim() }), { "Content-Type": "application/json" });
+};
+
+// --- Guardian: what the house sent out today ----------------------------------------
+
+function size(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} kB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+async function guardian() {
+  let g;
+  try { g = await api("/api/guardian"); } catch { return; }
+  state.guardian = g;
+  status();
+  show("guardian-off", !g.logging);
+  $("guardian-hosts").replaceChildren(...g.hosts.map((h) => {
+    const li = document.createElement("li");
+    const top = document.createElement("div");
+    const host = document.createElement("b");
+    host.textContent = h.host;
+    top.append(host);
+    if (h.new) {
+      const n = document.createElement("span");
+      n.className = "badge";
+      n.textContent = t("guardian.badge");
+      top.append(n);
+    }
+    const what = document.createElement("small");
+    what.textContent = [h.service || h.who.join(", "), t("guardian.times", { n: h.count, size: size(h.bytes) }),
+                        h.failed ? t("guardian.failed", { n: h.failed }) : "", t("guardian.last", { when: when(h.last / 1000) })]
+      .filter(Boolean).join(" · ");
+    li.append(top, what);
+    return li;
+  }));
 }
 
 // --- language -----------------------------------------------------------------
@@ -262,9 +463,12 @@ $("lang").onchange = async (e) => {
   await api("/api/lang", { lang: e.target.value });
   setLang(e.target.value);
   apply();
+  $("lang-summary").textContent = e.target.selectedOptions[0]?.textContent || "";
   refresh();
   speech(false);
   homeAssistant();
+  homeSummary();
+  guardian();
   show("lang-saved");
   setTimeout(() => show("lang-saved", false), 2000);
 };
@@ -284,8 +488,13 @@ async function start() {
     show("login");
   } else {
     fillLangs($("lang"), info.langs, info.lang);
+    // the house's time zone: the browser's, the first time (OVOS says the time by it)
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!info.timezone && tz) api("/api/location", { timezone: tz }).catch(() => {});
+    $("lang-summary").textContent = [info.langs[info.lang] || info.lang, info.timezone || tz].filter(Boolean).join(" · ");
     $("ca-fp").textContent = info.ca ? `SHA-256 ${info.ca.sha256}` : "";
     $("panel-open").href = `https://${location.hostname}:${info.panel_port}/`;
+    $("home-panel").href = `https://${location.hostname}:${info.panel_port}/home`;
     // signed in on the way to the control panel: on to it
     const q = new URLSearchParams(location.search);
     if (q.get("next") === "panel") {
@@ -296,10 +505,13 @@ async function start() {
       return;
     }
     show("house");
+    route();
     refresh();
     emkay();
     speech();
     homeAssistant();
+    homeSummary();
+    guardian();
   }
   apply();
   if (info.logged_in) haReturned();

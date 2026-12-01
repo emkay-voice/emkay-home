@@ -37,115 +37,202 @@
   </form>
 
   <div id="house" class="hidden">
-    <!-- add an Emkay -->
-    <section class="card">
-      <h2 data-i18n="add.title"></h2>
-      <form id="add">
-        <p class="lead" data-i18n="add.lead"></p>
-        <label for="add-name" data-i18n="add.name"></label>
-        <input id="add-name" name="name" maxlength="40" data-i18n-placeholder="add.placeholder" autocomplete="off">
-        <button type="submit" data-i18n="add.show"></button>
-      </form>
-      <div id="qr" class="qr hidden">
-        <div id="qr-code"></div>
-        <p id="qr-count" class="count"></p>
-        <p class="note" id="qr-here"><span data-i18n="add.here_lead"></span>
-          <a id="qr-link" target="_blank" rel="noopener" data-i18n="add.here"></a>
-          · <button type="button" class="link" id="qr-copy" data-i18n="add.copy"></button></p>
-        <p id="qr-done" class="ok big hidden"></p>
-        <div class="row">
-          <button id="qr-again" class="ghost hidden" data-i18n="add.again"></button>
-          <button id="qr-close" class="ghost" data-i18n="add.done"></button>
-        </div>
+
+    <!-- ── the house at a glance ─────────────────────────────────────────── -->
+    <section data-view="" class="view">
+      <a class="card status" id="status" href="#/guardian">
+        <p class="status-line"><span class="dot" id="status-dot"></span><b id="status-main"></b></p>
+        <p class="note" id="status-more"></p>
+        <p class="guardian-line"><img class="ico small" src="/static/icons/guardian.svg" alt=""><span id="guardian-line"></span></p>
+      </a>
+
+      <div class="actions">
+        <a class="action" href="#/add"><span class="glyph">＋</span><span data-i18n="add.title"></span></a>
+        <a class="action" id="emkay-open" target="_blank" rel="noopener"><span class="glyph">◉◉</span><span data-i18n="action.open"></span></a>
+        <a class="action" id="blocks-open" href="#/skills"><span class="glyph">▦</span><span data-i18n="action.blocks"></span></a>
       </div>
+
+      <section class="card">
+        <h2 data-i18n="list.title"></h2>
+        <p id="empty" class="note hidden" data-i18n="list.empty"></p>
+        <ul id="emkays" class="emkays"></ul>
+      </section>
+
+      <a class="card row-link" href="#/settings/home">
+        <img class="ico" src="/static/icons/home.svg" alt=""><span class="grow"><b data-i18n="home.title"></b><small id="home-summary"></small></span><span class="chev">›</span>
+      </a>
+
+      <nav class="more">
+        <a href="#/settings" data-i18n="settings.title"></a>
+      </nav>
     </section>
 
-    <!-- the paired Emkays -->
-    <section class="card">
-      <h2 data-i18n="list.title"></h2>
-      <p id="empty" class="note hidden" data-i18n="list.empty"></p>
-      <ul id="emkays" class="emkays"></ul>
+    <!-- ── add an Emkay ──────────────────────────────────────────────────── -->
+    <section data-view="add" class="view hidden">
+      <a class="back" href="#/" data-i18n="nav.back"></a>
+      <section class="card">
+        <h2 data-i18n="add.title"></h2>
+        <form id="add">
+          <p class="lead" data-i18n="add.lead"></p>
+          <label for="add-name" data-i18n="add.name"></label>
+          <input id="add-name" name="name" maxlength="40" data-i18n-placeholder="add.placeholder" autocomplete="off">
+          <button type="submit" data-i18n="add.show"></button>
+          <p class="note"><a href="#/settings/ca" data-i18n="add.ca_hint"></a></p>
+        </form>
+        <div id="qr" class="qr hidden">
+          <div id="qr-code"></div>
+          <p id="qr-count" class="count"></p>
+          <p class="note" id="qr-here"><span data-i18n="add.here_lead"></span>
+            <a id="qr-link" target="_blank" rel="noopener" data-i18n="add.here"></a>
+            · <button type="button" class="link" id="qr-copy" data-i18n="add.copy"></button></p>
+          <p id="qr-done" class="ok big hidden"></p>
+          <div class="row">
+            <button id="qr-again" class="ghost hidden" data-i18n="add.again"></button>
+            <button id="qr-close" class="ghost" data-i18n="add.done"></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ── Guardian: what the house sent out today ───────────────────────── -->
+    <section data-view="guardian" class="view hidden">
+      <a class="back" href="#/" data-i18n="nav.back"></a>
+      <section class="card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/guardian.svg" alt=""><span data-i18n="guardian.title"></span></h2>
+        <p class="note" data-i18n="guardian.lead"></p>
+        <p class="note hidden" id="guardian-off" data-i18n="guardian.off"></p>
+        <ul id="guardian-hosts" class="hosts"></ul>
+      </section>
+    </section>
+
+    <!-- ── the house's own skills, made in Emkay Blocks (skills.py) ────────── -->
+    <section data-view="skills" class="view hidden">
+      <a class="back" href="#/" data-i18n="nav.back"></a>
+      <section class="card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/skills.svg" alt=""><span data-i18n="skills.title"></span></h2>
+        <p class="note" data-i18n="skills.lead"></p>
+        <div class="row">
+          <a class="button" href="/blocks/?new" target="emkay-blocks" data-i18n="skills.new"></a>
+          <button type="button" class="ghost" id="skills-upload" data-i18n="skills.upload"></button>
+          <button type="button" class="ghost" id="skills-gh" data-i18n="skills.github"></button>
+        </div>
+        <input type="file" id="skills-file" accept=".zip,application/zip" hidden>
+        <form id="skills-gh-form" class="hidden">
+          <label for="skills-gh-url" data-i18n="skills.github_label"></label>
+          <input id="skills-gh-url" type="url" required placeholder="https://github.com/…/ovos-skill-…">
+          <div class="row"><button type="submit" data-i18n="skills.add"></button></div>
+        </form>
+        <p class="note hidden" id="skills-msg"></p>
+        <p class="note hidden" id="skills-empty" data-i18n="skills.empty"></p>
+        <ul id="skills" class="skills"></ul>
+      </section>
+    </section>
+
+    <!-- ── settings ─────────────────────────────────────────────────────── -->
+    <section data-view="settings" class="view hidden">
+      <a class="back" href="#/" data-i18n="nav.back"></a>
+      <h2 class="view-title" data-i18n="settings.title"></h2>
+      <a class="card row-link" href="#/settings/home"><img class="ico" src="/static/icons/home.svg" alt=""><span class="grow"><b data-i18n="home.title"></b><small id="home-summary-2"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/speech"><img class="ico" src="/static/icons/speech.svg" alt=""><span class="grow"><b data-i18n="speech.title"></b><small id="speech-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/ha"><img class="ico" src="/static/icons/ha.svg" alt=""><span class="grow"><b data-i18n="ha.title"></b><small id="ha-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/lang"><img class="ico" src="/static/icons/lang.svg" alt=""><span class="grow"><b data-i18n="lang.title"></b><small id="lang-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/ca"><img class="ico" src="/static/icons/ca.svg" alt=""><span class="grow"><b data-i18n="ca.title"></b><small data-i18n="ca.row"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/emkay"><img class="ico" src="/static/icons/emkay.svg" alt=""><span class="grow"><b data-i18n="emkay.row"></b><small id="emkay-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" id="panel-open" target="_blank" rel="noopener"><img class="ico" src="/static/icons/panel.svg" alt=""><span class="grow"><b data-i18n="panel.title"></b><small data-i18n="panel.lead"></small></span><span class="chev">↗</span></a>
+      <div class="row"><button id="logout" class="ghost" data-i18n="logout"></button></div>
+    </section>
+
+    <!-- the home: the brands, and the way on to naming things -->
+    <section data-view="settings/home" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+      <section class="card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/home.svg" alt=""><span data-i18n="home.title"></span></h2>
+        <p class="note" data-i18n="home.lead"></p>
+        <p class="note hidden" id="home-starting" data-i18n="home.starting"></p>
+        <ul id="brands" class="brands"></ul>
+        <a class="button" id="home-panel" target="_blank" rel="noopener" data-i18n="home.panel"></a>
+      </section>
     </section>
 
     <!-- speech: on the devices, or in the house (speech.py) -->
-    <section class="card" id="speech-card">
-      <h2 data-i18n="speech.title"></h2>
-      <p class="note" data-i18n="speech.lead"></p>
-      <form id="speech">
-        <label class="choice"><input type="radio" name="where" value="phones">
-          <span><b data-i18n="speech.phones"></b><small data-i18n="speech.phones_lead"></small></span></label>
-        <label class="choice"><input type="radio" name="where" value="house">
-          <span><b data-i18n="speech.house"></b><small data-i18n="speech.house_lead"></small></span></label>
-        <p class="note" id="speech-machine"></p>
-        <p class="note" id="speech-hears"></p>
-        <div id="speech-voice-box">
-          <label for="speech-voice" data-i18n="speech.voice"></label>
-          <select id="speech-voice" name="voice"></select>
-          <p class="note" data-i18n="speech.voice_lead"></p>
-        </div>
-        <p class="note" id="speech-state"></p>
-        <div class="row">
-          <button type="submit" data-i18n="speech.save"></button>
-          <span id="speech-saved" class="ok note hidden" data-i18n="speech.saved"></span>
-        </div>
-      </form>
+    <section data-view="settings/speech" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+      <section class="card" id="speech-card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/speech.svg" alt=""><span data-i18n="speech.title"></span></h2>
+        <p class="note" data-i18n="speech.lead"></p>
+        <form id="speech">
+          <label class="choice"><input type="radio" name="where" value="phones">
+            <span><b data-i18n="speech.phones"></b><small data-i18n="speech.phones_lead"></small></span></label>
+          <label class="choice"><input type="radio" name="where" value="house">
+            <span><b data-i18n="speech.house"></b><small data-i18n="speech.house_lead"></small></span></label>
+          <p class="note" id="speech-machine"></p>
+          <p class="note" id="speech-hears"></p>
+          <div id="speech-voice-box">
+            <label for="speech-voice" data-i18n="speech.voice"></label>
+            <select id="speech-voice" name="voice"></select>
+            <p class="note" data-i18n="speech.voice_lead"></p>
+          </div>
+          <p class="note" id="speech-state"></p>
+          <div class="row">
+            <button type="submit" data-i18n="speech.save"></button>
+            <span id="speech-saved" class="ok note hidden" data-i18n="speech.saved"></span>
+          </div>
+        </form>
+      </section>
     </section>
 
     <!-- Home Assistant: the house and its Emkays as devices there (ha.py) -->
-    <section class="card" id="ha-card">
-      <h2 data-i18n="ha.title"></h2>
-      <p class="note" data-i18n="ha.lead"></p>
-      <form id="ha-connect">
-        <label><span data-i18n="ha.url"></span>
-          <input name="url" type="url" required placeholder="http://homeassistant.local:8123"></label>
-        <p class="note" data-i18n="ha.hint"></p>
-        <div class="row"><button type="submit" data-i18n="ha.login"></button></div>
-      </form>
-      <div id="ha-linked" class="hidden">
-        <p class="note" id="ha-state"></p>
-        <div class="row"><button class="ghost" id="ha-disconnect" data-i18n="ha.disconnect"></button></div>
-      </div>
-      <p class="note error hidden" id="ha-error"></p>
-    </section>
-
-    <!-- Emkay, served from the house -->
-    <section class="card" id="emkay-card">
-      <h2 data-i18n="emkay.title"></h2>
-      <p class="note" id="emkay-state"></p>
-      <div class="row">
-        <a class="button hidden" id="emkay-open" target="_blank" rel="noopener" data-i18n="emkay.open"></a>
-        <button class="ghost hidden" id="emkay-update" data-i18n="emkay.update"></button>
-      </div>
-      <p class="note hidden" id="blocks-state"></p>
-      <div class="row">
-        <a class="button hidden" id="blocks-open" href="/blocks/" target="_blank" rel="noopener" data-i18n="blocks.open"></a>
-      </div>
-    </section>
-
-    <!-- the OpenVoiceOS control panel of the house -->
-    <section class="card">
-      <h2 data-i18n="panel.title"></h2>
-      <p class="note" data-i18n="panel.lead"></p>
-      <a class="button" id="panel-open" target="_blank" rel="noopener" data-i18n="panel.open"></a>
+    <section data-view="settings/ha" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+      <section class="card" id="ha-card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/ha.svg" alt=""><span data-i18n="ha.title"></span></h2>
+        <p class="note" data-i18n="ha.lead"></p>
+        <form id="ha-connect">
+          <label><span data-i18n="ha.url"></span>
+            <input name="url" type="url" required placeholder="http://homeassistant.local:8123"></label>
+          <p class="note" data-i18n="ha.hint"></p>
+          <div class="row"><button type="submit" data-i18n="ha.login"></button></div>
+        </form>
+        <div id="ha-linked" class="hidden">
+          <p class="note" id="ha-state"></p>
+          <div class="row"><button class="ghost" id="ha-disconnect" data-i18n="ha.disconnect"></button></div>
+        </div>
+        <p class="note error hidden" id="ha-error"></p>
+      </section>
     </section>
 
     <!-- language -->
-    <section class="card">
-      <h2 data-i18n="lang.title"></h2>
-      <p class="note" data-i18n="lang.lead"></p>
-      <select id="lang"></select>
-      <p id="lang-saved" class="ok note hidden" data-i18n="lang.saved"></p>
+    <section data-view="settings/lang" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+      <section class="card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/lang.svg" alt=""><span data-i18n="lang.title"></span></h2>
+        <p class="note" data-i18n="lang.lead"></p>
+        <select id="lang"></select>
+        <p id="lang-saved" class="ok note hidden" data-i18n="lang.saved"></p>
+      </section>
     </section>
 
-    <!-- certificate -->
-    <section class="card">
-      <h2 data-i18n="ca.title"></h2>
-      <p class="note" data-i18n="ca.lead"></p>
-      <p class="fp" id="ca-fp"></p>
-      <a class="button ghost" href="/ca.crt" download="emkay-home.crt" data-i18n="ca.download"></a>
+    <!-- Emkay and Emkay Blocks, served from the house -->
+    <section data-view="settings/emkay" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+      <section class="card" id="emkay-card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/emkay.svg" alt=""><span data-i18n="emkay.row"></span></h2>
+        <p class="note" id="emkay-state"></p>
+        <p class="note hidden" id="blocks-state"></p>
+        <button class="ghost hidden" id="emkay-update" data-i18n="emkay.update"></button>
+      </section>
     </section>
 
-    <div class="row"><button id="logout" class="ghost" data-i18n="logout"></button></div>
+    <!-- the house's certificate: for a device that doesn't trust the house yet -->
+    <section data-view="settings/ca" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+      <section class="card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/ca.svg" alt=""><span data-i18n="ca.title"></span></h2>
+        <p class="note" data-i18n="ca.lead"></p>
+        <p class="fp" id="ca-fp"></p>
+        <a class="button ghost" href="/ca.crt" download="emkay-home.crt" data-i18n="ca.download"></a>
+      </section>
+    </section>
   </div>
 
   <footer data-i18n="footer"></footer>

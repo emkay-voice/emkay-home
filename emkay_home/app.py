@@ -23,7 +23,7 @@ from pathlib import Path
 
 import tornado.web
 
-from . import ha, hive, home, house, panel, settings, site, speech
+from . import guardian, ha, hive, home, house, panel, settings, site, skills, speech
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -174,7 +174,20 @@ class Info(Base):
             "https_port": settings.HTTPS_PORT,
             "panel_port": settings.PANEL_PORT,
             "ca": {"sha256": house.ca_fingerprint(pem)} if pem else None,
+            # the time zone of the house's OVOS, None when it has none of its own
+            **({"timezone": house.location_tz()} if self.current_user else {}),
         })
+
+
+class Location(Base):
+    """The house's time zone (and main city), from the browser on the house page."""
+    def post(self):
+        self.need_login()
+        try:
+            house.set_location(str(self.body().get("timezone", "")))
+        except ValueError:
+            raise tornado.web.HTTPError(400)
+        self.write({"timezone": house.location_tz()})
 
 
 class Setup(Base):
@@ -283,14 +296,89 @@ class HouseInfo(Base):
 
 
 class HomeNames(HouseInfo):
-    """For a paired Emkay (Bearer: its HiveMind key): the house's home by
-    name – rooms, devices, scenes – so Emkay Blocks can offer them as
-    ready-made blocks while you make a skill for the house."""
+    """The house's home by name – rooms, devices, scenes – for a paired Emkay
+    (Bearer: its HiveMind key) or the house page's login: Emkay Blocks offers
+    them in its home blocks while you make a skill for the house."""
     def get(self):
         self.need_https()
-        if not hive.has_key(_bearer(self)):
+        if not (self.current_user or hive.has_key(_bearer(self))):
             raise tornado.web.HTTPError(401)
         self.write(home.names())
+
+
+class HomeBus(Base):
+    """The home's questions from a dev Emkay served from the house (Emkay
+    Blocks at /blocks/): asked on the house's bus, the plugin's answer back.
+    For the house page's login or a paired Emkay; only what a skill asks."""
+    async def post(self):
+        self.need_https()
+        if not (self.current_user or hive.has_key(_bearer(self))):
+            raise tornado.web.HTTPError(401)
+        b = self.body()
+        ask = str(b.get("type", ""))
+        if ask.removeprefix("ovos.home.") not in home.ASKS or not ask.startswith("ovos.home."):
+            raise tornado.web.HTTPError(403)
+        data = b.get("data") if isinstance(b.get("data"), dict) else {}
+        self.write(await home.ask(ask, data))
+
+
+class HomeSummary(Base):
+    """For the house page: the home's brands and how much it has."""
+    def get(self):
+        self.need_login()
+        self.write({"home": home.summary()})
+
+
+class Guardian(Base):
+    """For the house page: what the house sent out today, by host."""
+    def get(self):
+        self.need_login()
+        self.write(guardian.today())
+
+
+class Skills(Base):
+    """The house's own skills, from Emkay Blocks (skills.py): the list, and a
+    new one (or a new version) sent from Blocks served from the house."""
+    def get(self):
+        self.need_login()
+        self.write({"skills": skills.all_skills()})
+
+    def post(self):
+        self.need_login()
+        b = self.body()
+        try:
+            self.write(skills.put(b.get("name"), b.get("files")))
+        except skills.SkillError as e:
+            raise tornado.web.HTTPError(400, reason=f"not a skill ({e})")
+
+
+class SkillUpload(Base):
+    """A skill as a zip (the body), or a link to it on GitHub ({"github": url})."""
+    def post(self):
+        self.need_login()
+        try:
+            if self.request.headers.get("Content-Type", "").startswith("application/json"):
+                self.write(skills.from_github(self.body().get("github")))
+            else:
+                self.write(skills.from_zip(self.request.body, self.get_query_argument("filename", "")))
+        except skills.SkillError as e:
+            raise tornado.web.HTTPError(400, reason=f"not a skill ({e})")
+
+
+class Skill(Base):
+    """One of them: its files (to edit it in Blocks), or removed."""
+    def get(self, name):
+        self.need_login()
+        found = skills.get(name)
+        if found is None:
+            raise tornado.web.HTTPError(404)
+        self.write(found)
+
+    def post(self, name):
+        self.need_login()
+        if not skills.remove(name):
+            raise tornado.web.HTTPError(404)
+        self.write({"removed": name})
 
 
 class Clients(Base):
@@ -450,6 +538,7 @@ def make_app():
         (r"/api/login", Login),
         (r"/api/logout", Logout),
         (r"/api/lang", Lang),
+        (r"/api/location", Location),
         (r"/api/clients", Clients),
         (r"/api/clients/remove", Remove),
         (r"/api/invite", Invite),
@@ -460,6 +549,12 @@ def make_app():
         (r"/api/speech-auth", SpeechAuth),
         (r"/api/house-info", HouseInfo),
         (r"/api/home", HomeNames),
+        (r"/api/home/summary", HomeSummary),
+        (r"/api/home/bus", HomeBus),
+        (r"/api/guardian", Guardian),
+        (r"/api/skills", Skills),
+        (r"/api/skills/add", SkillUpload),
+        (r"/api/skills/([a-z0-9_-]+)", Skill),
         (r"/api/ha", HomeAssistant),
         (r"/api/ha/disconnect", HomeAssistantDisconnect),
         (r"/ha-auth", HomeAssistantAuth),

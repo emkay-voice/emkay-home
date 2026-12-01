@@ -122,6 +122,46 @@ Emkay Home is a profile and a page on top of stock OpenVoiceOS, not a fork:
 - **The pairing page** could well go upstream to HiveMind, which has no such
   thing yet.
 
+### The house page
+
+`https://<house>/` is the light way in; the control panel can do everything.
+On its front: how the house is (*Everything is running*, or the first thing
+that isn't), what it sent out today (Guardian), three things to do – **Add an
+Emkay**, **Open Emkay**, **Make a skill** (Blocks) –, the Emkays, and the
+home in a line. A step further down, **Settings**: the home's brands, speech,
+Home Assistant, language, the house's certificate, Emkay and Blocks from the
+house – and the control panel, for everything else.
+
+**Where the house is.** OVOS says the time in its location's time zone, and
+without one it is in Kansas; the machine running the house often knows no
+better (an LXC or a VM on UTC). So the house page sends the browser's time
+zone the first time it is opened, and the house writes OVOS' location from it
+– with the main city, for the zones of Emkay's languages (`house.set_location`).
+
+**Blocks and the house.** Signed in on the house page, Blocks from the house
+gets the house's names from `/api/home` (the login, or a paired Emkay's key),
+and the dev Emkay next to the blocks asks the house's home through
+`/api/home/bus` – only what a skill asks (get, find, set, scene.activate,
+device.get, room.get) – so a home block tried in Blocks really switches the
+light.
+
+**The house's own skills.** *Skills* lists the skills made in Emkay Blocks and
+sent to the house (🏠 *To the house*, in Blocks served from the house) – or
+uploaded as a zip, or given as a link to GitHub (a `git+https://github.com/…`
+line in `skills.list`) –, with
+*Edit* – back into Blocks, from the blocks they were made from – *Remove*
+(after a warning: they are deleted) and *New skill*. The house keeps them in
+its OVOS config volume (`emkay-skills/<package>/<revision>/`) with a line in
+`skills.list`, so ovos_core installs them when it starts; a removed one is
+put on OVOS' blacklist, as ovos_core never uninstalls (`emkay_home/skills.py`).
+
+**Guardian for the house.** The house's OpenVoiceOS logs every request it
+makes with ovos-network-log (added to `skills.list` in houses set up before
+it) and sends it on the bus; the house keeps them for a week in
+`DATA/network.jsonl`, in Emkay's format – host, how much, who asked, the
+service in words, never a path, a query or a body. The page shows today by
+host, and marks a host the house hadn't talked to in the week before.
+
 ### Pairing, step by step
 
 1. On the house page (https, behind its password) "Add an Emkay" makes a

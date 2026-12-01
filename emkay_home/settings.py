@@ -14,6 +14,8 @@ def _int(name, default):
 DATA = Path(os.environ.get("EMKAY_HOME_DATA", "/data"))
 #: The OVOS user config (~/.config/mycroft of the ovos_core container).
 OVOS_CONFIG = Path(os.environ.get("EMKAY_HOME_OVOS_CONFIG", "/ovos-config"))
+#: The same folder, as the house's OVOS (ovos_core) sees it – for paths written into skills.list
+OVOS_CONFIG_IN_OVOS = os.environ.get("EMKAY_HOME_OVOS_CONFIG_IN_OVOS", "/home/ovos/.config/mycroft")
 #: Where emkay_home leaves requests for the restarter (compose: emkay_home_restarter),
 #: e.g. "restart-ovos_core" after the language changed.
 REQUESTS = Path(os.environ.get("EMKAY_HOME_REQUESTS", "/requests"))
