@@ -133,7 +133,9 @@ Home Assistant, language, the house's certificate, Emkay and Blocks from the
 house – and the control panel, for everything else.
 
 **The house's own skills.** *Skills* lists the skills made in Emkay Blocks and
-sent to the house (🏠 *To the house*, in Blocks served from the house), with
+sent to the house (🏠 *To the house*, in Blocks served from the house) – or
+uploaded as a zip, or given as a link to GitHub (a `git+https://github.com/…`
+line in `skills.list`) –, with
 *Edit* – back into Blocks, from the blocks they were made from – *Remove*
 (after a warning: they are deleted) and *New skill*. The house keeps them in
 its OVOS config volume (`emkay-skills/<package>/<revision>/`) with a line in

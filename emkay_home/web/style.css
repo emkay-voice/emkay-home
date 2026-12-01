@@ -113,3 +113,12 @@ ul.skills .acts { display: flex; gap: 6px; align-items: center; flex: none; }
 .button.small { padding: 7px 16px; margin: 0; font-size: 15px; }
 ul.skills button.danger { color: var(--muted); }
 ul.skills button.danger:hover { color: var(--bad); }
+/* Emkay's icons: black tiles with the eyes */
+img.ico { width: 40px; height: 40px; border-radius: 9px; flex: none; }
+img.ico.small { width: 22px; height: 22px; border-radius: 5px; }
+.row-link .grow { flex: 1; min-width: 0; }
+.row-link { gap: 14px !important; }
+h2.with-icon { display: flex; align-items: center; gap: 12px; }
+h2.with-icon img.ico { width: 34px; height: 34px; border-radius: 8px; }
+.guardian-line { display: flex; align-items: center; gap: 10px; }
+.guardian-line::before { content: none; }

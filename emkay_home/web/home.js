@@ -72,7 +72,7 @@ function status() {
     else line = t("guardian.quiet");
   }
   $("guardian-line").textContent = line;
-  $("guardian-line").classList.toggle("new", !!g?.new.length);
+  $("guardian-line").parentElement.classList.toggle("new", !!g?.new.length);
 }
 
 // --- first start and log in -----------------------------------------------
@@ -369,7 +369,8 @@ async function houseSkills() {
     who.append(name, more);
     const edit = document.createElement("a");
     edit.className = "button ghost small";
-    edit.href = `/blocks/?house=${encodeURIComponent(sk.name)}`;
+    // from GitHub: Blocks opens it from there, as the store's "Open in Emkay Blocks"
+    edit.href = sk.github ? `/blocks/?open=${encodeURIComponent(sk.github)}` : `/blocks/?house=${encodeURIComponent(sk.name)}`;
     edit.target = "emkay-blocks";   // Blocks' own window, as Blocks names it
     edit.textContent = t("skills.edit");
     const rm = document.createElement("button");
@@ -387,6 +388,39 @@ async function houseSkills() {
     return li;
   }));
 }
+
+// a skill as a zip, or a link to it on GitHub: installed like one from Blocks
+function skillsMsg(text, bad = false) {
+  $("skills-msg").textContent = text;
+  $("skills-msg").classList.toggle("error", bad);
+  show("skills-msg", !!text);
+}
+
+async function addSkill(body, headers, query = "") {
+  skillsMsg(t("skills.adding"));
+  try {
+    const r = await fetch(`/api/skills/add${query}`, { method: "POST", headers, body });
+    if (!r.ok) throw new Error(r.statusText || String(r.status));
+    const sk = await r.json();
+    skillsMsg(t("skills.added", { name: sk.title }));
+    show("skills-gh-form", false);
+    houseSkills();
+  } catch (e) {
+    skillsMsg(t("skills.add_failed", { error: e.message }), true);
+  }
+}
+
+$("skills-upload").onclick = () => $("skills-file").click();
+$("skills-file").onchange = async () => {
+  const f = $("skills-file").files[0];
+  $("skills-file").value = "";
+  if (f) addSkill(await f.arrayBuffer(), { "Content-Type": "application/zip" }, `?filename=${encodeURIComponent(f.name)}`);
+};
+$("skills-gh").onclick = () => { show("skills-gh-form"); $("skills-gh-url").focus(); };
+$("skills-gh-form").onsubmit = (e) => {
+  e.preventDefault();
+  addSkill(JSON.stringify({ github: $("skills-gh-url").value.trim() }), { "Content-Type": "application/json" });
+};
 
 // --- Guardian: what the house sent out today ----------------------------------------
 

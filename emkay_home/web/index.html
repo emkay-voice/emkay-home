@@ -43,7 +43,7 @@
       <a class="card status" id="status" href="#/guardian">
         <p class="status-line"><span class="dot" id="status-dot"></span><b id="status-main"></b></p>
         <p class="note" id="status-more"></p>
-        <p class="guardian-line" id="guardian-line"></p>
+        <p class="guardian-line"><img class="ico small" src="/static/icons/guardian.svg" alt=""><span id="guardian-line"></span></p>
       </a>
 
       <div class="actions">
@@ -59,7 +59,7 @@
       </section>
 
       <a class="card row-link" href="#/settings/home">
-        <span><b data-i18n="home.title"></b><small id="home-summary"></small></span><span class="chev">›</span>
+        <img class="ico" src="/static/icons/home.svg" alt=""><span class="grow"><b data-i18n="home.title"></b><small id="home-summary"></small></span><span class="chev">›</span>
       </a>
 
       <nav class="more">
@@ -98,7 +98,7 @@
     <section data-view="guardian" class="view hidden">
       <a class="back" href="#/" data-i18n="nav.back"></a>
       <section class="card">
-        <h2 data-i18n="guardian.title"></h2>
+        <h2 class="with-icon"><img class="ico" src="/static/icons/guardian.svg" alt=""><span data-i18n="guardian.title"></span></h2>
         <p class="note" data-i18n="guardian.lead"></p>
         <p class="note hidden" id="guardian-off" data-i18n="guardian.off"></p>
         <ul id="guardian-hosts" class="hosts"></ul>
@@ -109,9 +109,20 @@
     <section data-view="skills" class="view hidden">
       <a class="back" href="#/" data-i18n="nav.back"></a>
       <section class="card">
-        <h2 data-i18n="skills.title"></h2>
+        <h2 class="with-icon"><img class="ico" src="/static/icons/skills.svg" alt=""><span data-i18n="skills.title"></span></h2>
         <p class="note" data-i18n="skills.lead"></p>
-        <a class="button" href="/blocks/?new" target="emkay-blocks" data-i18n="skills.new"></a>
+        <div class="row">
+          <a class="button" href="/blocks/?new" target="emkay-blocks" data-i18n="skills.new"></a>
+          <button type="button" class="ghost" id="skills-upload" data-i18n="skills.upload"></button>
+          <button type="button" class="ghost" id="skills-gh" data-i18n="skills.github"></button>
+        </div>
+        <input type="file" id="skills-file" accept=".zip,application/zip" hidden>
+        <form id="skills-gh-form" class="hidden">
+          <label for="skills-gh-url" data-i18n="skills.github_label"></label>
+          <input id="skills-gh-url" type="url" required placeholder="https://github.com/…/ovos-skill-…">
+          <div class="row"><button type="submit" data-i18n="skills.add"></button></div>
+        </form>
+        <p class="note hidden" id="skills-msg"></p>
         <p class="note hidden" id="skills-empty" data-i18n="skills.empty"></p>
         <ul id="skills" class="skills"></ul>
       </section>
@@ -121,13 +132,13 @@
     <section data-view="settings" class="view hidden">
       <a class="back" href="#/" data-i18n="nav.back"></a>
       <h2 class="view-title" data-i18n="settings.title"></h2>
-      <a class="card row-link" href="#/settings/home"><span><b data-i18n="home.title"></b><small id="home-summary-2"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" href="#/settings/speech"><span><b data-i18n="speech.title"></b><small id="speech-summary"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" href="#/settings/ha"><span><b data-i18n="ha.title"></b><small id="ha-summary"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" href="#/settings/lang"><span><b data-i18n="lang.title"></b><small id="lang-summary"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" href="#/settings/ca"><span><b data-i18n="ca.title"></b><small data-i18n="ca.row"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" href="#/settings/emkay"><span><b data-i18n="emkay.row"></b><small id="emkay-summary"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" id="panel-open" target="_blank" rel="noopener"><span><b data-i18n="panel.title"></b><small data-i18n="panel.lead"></small></span><span class="chev">↗</span></a>
+      <a class="card row-link" href="#/settings/home"><img class="ico" src="/static/icons/home.svg" alt=""><span class="grow"><b data-i18n="home.title"></b><small id="home-summary-2"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/speech"><img class="ico" src="/static/icons/speech.svg" alt=""><span class="grow"><b data-i18n="speech.title"></b><small id="speech-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/ha"><img class="ico" src="/static/icons/ha.svg" alt=""><span class="grow"><b data-i18n="ha.title"></b><small id="ha-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/lang"><img class="ico" src="/static/icons/lang.svg" alt=""><span class="grow"><b data-i18n="lang.title"></b><small id="lang-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/ca"><img class="ico" src="/static/icons/ca.svg" alt=""><span class="grow"><b data-i18n="ca.title"></b><small data-i18n="ca.row"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/emkay"><img class="ico" src="/static/icons/emkay.svg" alt=""><span class="grow"><b data-i18n="emkay.row"></b><small id="emkay-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" id="panel-open" target="_blank" rel="noopener"><img class="ico" src="/static/icons/panel.svg" alt=""><span class="grow"><b data-i18n="panel.title"></b><small data-i18n="panel.lead"></small></span><span class="chev">↗</span></a>
       <div class="row"><button id="logout" class="ghost" data-i18n="logout"></button></div>
     </section>
 
@@ -135,7 +146,7 @@
     <section data-view="settings/home" class="view hidden">
       <a class="back" href="#/settings" data-i18n="nav.back"></a>
       <section class="card">
-        <h2 data-i18n="home.title"></h2>
+        <h2 class="with-icon"><img class="ico" src="/static/icons/home.svg" alt=""><span data-i18n="home.title"></span></h2>
         <p class="note" data-i18n="home.lead"></p>
         <p class="note hidden" id="home-starting" data-i18n="home.starting"></p>
         <ul id="brands" class="brands"></ul>
@@ -147,7 +158,7 @@
     <section data-view="settings/speech" class="view hidden">
       <a class="back" href="#/settings" data-i18n="nav.back"></a>
       <section class="card" id="speech-card">
-        <h2 data-i18n="speech.title"></h2>
+        <h2 class="with-icon"><img class="ico" src="/static/icons/speech.svg" alt=""><span data-i18n="speech.title"></span></h2>
         <p class="note" data-i18n="speech.lead"></p>
         <form id="speech">
           <label class="choice"><input type="radio" name="where" value="phones">
@@ -174,7 +185,7 @@
     <section data-view="settings/ha" class="view hidden">
       <a class="back" href="#/settings" data-i18n="nav.back"></a>
       <section class="card" id="ha-card">
-        <h2 data-i18n="ha.title"></h2>
+        <h2 class="with-icon"><img class="ico" src="/static/icons/ha.svg" alt=""><span data-i18n="ha.title"></span></h2>
         <p class="note" data-i18n="ha.lead"></p>
         <form id="ha-connect">
           <label><span data-i18n="ha.url"></span>
@@ -194,7 +205,7 @@
     <section data-view="settings/lang" class="view hidden">
       <a class="back" href="#/settings" data-i18n="nav.back"></a>
       <section class="card">
-        <h2 data-i18n="lang.title"></h2>
+        <h2 class="with-icon"><img class="ico" src="/static/icons/lang.svg" alt=""><span data-i18n="lang.title"></span></h2>
         <p class="note" data-i18n="lang.lead"></p>
         <select id="lang"></select>
         <p id="lang-saved" class="ok note hidden" data-i18n="lang.saved"></p>
@@ -205,7 +216,7 @@
     <section data-view="settings/emkay" class="view hidden">
       <a class="back" href="#/settings" data-i18n="nav.back"></a>
       <section class="card" id="emkay-card">
-        <h2 data-i18n="emkay.row"></h2>
+        <h2 class="with-icon"><img class="ico" src="/static/icons/emkay.svg" alt=""><span data-i18n="emkay.row"></span></h2>
         <p class="note" id="emkay-state"></p>
         <p class="note hidden" id="blocks-state"></p>
         <button class="ghost hidden" id="emkay-update" data-i18n="emkay.update"></button>
@@ -216,7 +227,7 @@
     <section data-view="settings/ca" class="view hidden">
       <a class="back" href="#/settings" data-i18n="nav.back"></a>
       <section class="card">
-        <h2 data-i18n="ca.title"></h2>
+        <h2 class="with-icon"><img class="ico" src="/static/icons/ca.svg" alt=""><span data-i18n="ca.title"></span></h2>
         <p class="note" data-i18n="ca.lead"></p>
         <p class="fp" id="ca-fp"></p>
         <a class="button ghost" href="/ca.crt" download="emkay-home.crt" data-i18n="ca.download"></a>

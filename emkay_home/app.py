@@ -323,6 +323,19 @@ class Skills(Base):
             raise tornado.web.HTTPError(400, reason=f"not a skill ({e})")
 
 
+class SkillUpload(Base):
+    """A skill as a zip (the body), or a link to it on GitHub ({"github": url})."""
+    def post(self):
+        self.need_login()
+        try:
+            if self.request.headers.get("Content-Type", "").startswith("application/json"):
+                self.write(skills.from_github(self.body().get("github")))
+            else:
+                self.write(skills.from_zip(self.request.body, self.get_query_argument("filename", "")))
+        except skills.SkillError as e:
+            raise tornado.web.HTTPError(400, reason=f"not a skill ({e})")
+
+
 class Skill(Base):
     """One of them: its files (to edit it in Blocks), or removed."""
     def get(self, name):
@@ -509,6 +522,7 @@ def make_app():
         (r"/api/home/summary", HomeSummary),
         (r"/api/guardian", Guardian),
         (r"/api/skills", Skills),
+        (r"/api/skills/add", SkillUpload),
         (r"/api/skills/([a-z0-9_-]+)", Skill),
         (r"/api/ha", HomeAssistant),
         (r"/api/ha/disconnect", HomeAssistantDisconnect),
