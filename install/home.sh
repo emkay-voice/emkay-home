@@ -23,6 +23,9 @@
 #
 # EMKAY_HOME_BUILD=1 builds Emkay Home's image here instead of pulling it
 # (it is built here anyway when it can't be pulled).
+# EMKAY_HOME_BEFORE_START=COMMAND runs COMMAND just before the house starts –
+# the ready-made images (emkay-home-bootable) use it to hand port 80 from
+# their "getting ready" page over to the house.
 #
 # How it is built, for whoever extends it:
 #   * Everything the user reads goes through `say KEY` – the texts are in the
@@ -880,6 +883,9 @@ build_emkay_home() {
 step pull $DC pull --ignore-pull-failures || die "$(say pull)"
 if [ "${EMKAY_HOME_BUILD:-0}" = 1 ] || missing_images; then
   step build build_emkay_home || die "$(say build)"
+fi
+if [ -n "${EMKAY_HOME_BEFORE_START:-}" ]; then
+  $EMKAY_HOME_BEFORE_START >> "$LOG" 2>&1 || true
 fi
 step start $DC up -d --no-build --remove-orphans || die "$(say start)"
 
