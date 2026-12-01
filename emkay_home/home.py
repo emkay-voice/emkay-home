@@ -69,6 +69,24 @@ async def start() -> None:
         LOG.warning("could not start the home: %s", e)
 
 
+def names() -> dict:
+    """The home by name, for making things with it (Emkay Blocks): its rooms,
+    devices (with their kind, room and what they can do) and scenes. Names
+    only – no states, nothing a paired Emkay couldn't ask for by voice."""
+    plugin = _home["plugin"]
+    if plugin is None:
+        return {"rooms": [], "devices": [], "scenes": []}
+    h = plugin.home.as_dict()
+    rooms = {r["id"]: r["name"] for r in h["rooms"]}
+    return {
+        "rooms": sorted(rooms.values(), key=str.lower),
+        "devices": sorted(({"name": d["name"], "kind": d["kind"], "room": rooms.get(d.get("room") or "", ""),
+                            "capabilities": sorted(d.get("capabilities") or [])} for d in h["devices"]),
+                          key=lambda d: (d["room"].lower(), d["name"].lower())),
+        "scenes": sorted((s["name"] for s in h["scenes"]), key=str.lower),
+    }
+
+
 async def restart() -> None:
     """After Home Assistant is connected or disconnected: the brands start
     again with the new login."""

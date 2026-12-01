@@ -294,6 +294,11 @@ house's OVOS. What it keeps – your names and rooms, the hubs' keys – is in
 the home doesn't know ("turn on the TV") still goes to Home Assistant's
 Assist.
 
+For making things with the home – a skill in Emkay Blocks for the house –
+a paired Emkay can ask `/api/home` (its HiveMind key as a Bearer token): the
+rooms, the devices (with their kind, room and what they can do) and the
+scenes, by name. Nothing else: no states, nothing it couldn't ask by voice.
+
 ## Certificates
 
 A browser gives a page the microphone only over https, and an https page may
