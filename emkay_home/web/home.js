@@ -148,8 +148,17 @@ async function emkay() {
   $("emkay-state").textContent = text;
   $("emkay-open").href = s.serving ? s.house_url : s.url;
   show("emkay-open", s.mode === "url" || !!b);
-  show("emkay-update", s.mode === "house" && !busy);
-  if (busy) emkayTimer = setTimeout(emkay, 1500);
+  // Emkay Blocks, beside it: makes skills for the house, with its rooms and devices
+  const bl = s.blocks, blBusy = bl && ["checking", "downloading", "unpacking"].includes(bl.state);
+  let btext = "";
+  if (bl?.state === "downloading") btext = t("blocks.downloading", { pct: bl.progress == null ? "…" : `${Math.round(bl.progress * 100)} %` });
+  else if (bl?.installed) btext = t("blocks.serving", { build: bl.installed.build, commit: String(bl.installed.commit || "").slice(0, 7) });
+  if (bl?.state === "error") btext = t("blocks.error", { error: bl.error });
+  $("blocks-state").textContent = btext;
+  show("blocks-state", !!btext);
+  show("blocks-open", !!bl?.installed);
+  show("emkay-update", s.mode === "house" && !busy && !blBusy);
+  if (busy || blBusy) emkayTimer = setTimeout(emkay, 1500);
 }
 
 $("emkay-update").onclick = async () => {
