@@ -10,8 +10,9 @@ prefix:
     ovos.emkay_home.device.rename {"id", "name"}
     ovos.emkay_home.device.remove {"id"}
 
-The panel asks for "pair" only with its access token, and the link is only
-ever drawn as a QR code there, never shown as text. A failure answers
+The panel asks for "pair" only with its access token, and draws the link as
+a QR code – and, for a PC with no camera, as a link to open there or copy
+("link": true; panels from ovos-control-panel with it, older ones ignore it). A failure answers
 {"error": ...}, which the panel shows.
 """
 import logging

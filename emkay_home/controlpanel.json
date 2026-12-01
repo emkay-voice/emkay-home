@@ -18,7 +18,8 @@
    },
    "field": "url",
    "expires": "seconds",
-   "note": "emkay-home.add.note"
+   "note": "emkay-home.add.note",
+   "link": true
   },
   {
    "type": "list",

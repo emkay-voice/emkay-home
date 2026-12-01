@@ -33,9 +33,11 @@ RUN pip install --pre "ovos-control-panel>=0.0.1a98" \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 
 # Emkay Home as a distribution of the panel: its system layer of
-# mycroft.conf (name, eyes and colours as in Emkay, a dark theme, no
-# ovos-audio in the house, Emkay may show it in a frame, the house's setup
-# guide). Only the panel reads it (MYCROFT_SYSTEM_CONFIG); what is chosen on
+# mycroft.conf (its name, the house's icon and Emkay's colours, a dark
+# theme; the services the house leaves to the Emkays – speech, media,
+# listening, a screen, hardware – and no companion plugins for a container;
+# the Emkay store under "Show"; Emkay may show it in a frame; the house's
+# setup guide). Only the panel reads it (MYCROFT_SYSTEM_CONFIG); what is chosen on
 # the panel's own Control panel page goes in the user layer and wins.
 # emkay_home itself, for its page (the Emkays in the house): only its
 # controlpanel.json is read here; the page talks to emkay_home over the bus
@@ -46,7 +48,7 @@ RUN pip install --no-deps /src && rm -rf /src
 # is read here; the page talks to the home over the bus
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3"
 COPY panel/system.conf /opt/emkay/system.conf
-COPY panel/emkay-logo.svg /opt/emkay/emkay-logo.svg
+COPY panel/emkay-home-logo.svg /opt/emkay/emkay-home-logo.svg
 ENV MYCROFT_SYSTEM_CONFIG=/opt/emkay/system.conf
 
 USER ovos
