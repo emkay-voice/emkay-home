@@ -263,6 +263,26 @@ def _bearer(handler):
     return h[7:].strip() if h.lower().startswith("bearer ") else ""
 
 
+def _code_key(handler):
+    """Whether the request carries the key of an Emkay Code the house gave
+    access (Connect to your Emkay Home in VS Code): it may send skills too."""
+    key = _bearer(handler)
+    return bool(key) and hive.client_id(key) in house.load_state().get("code_clients", []) and hive.has_key(key)
+
+
+class Open(Base):
+    """For what a key opens, from anywhere (Emkay Code in vscode.dev too):
+    no cookies, the key in the Authorization header."""
+    def set_default_headers(self):
+        super().set_default_headers()
+        self.set_header("Access-Control-Allow-Origin", "*")
+        self.set_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        self.set_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
+    def options(self, *args):
+        self.set_status(204)
+
+
 class SpeechAuth(Base):
     """Caddy's forward_auth for /speech/: a paired Emkay (its HiveMind key as
     a Bearer token), or someone signed in to the house page."""
@@ -275,18 +295,10 @@ def panel_url(host):
     return f"https://{host}:{settings.PANEL_PORT}/"
 
 
-class HouseInfo(Base):
+class HouseInfo(Open):
     """For a paired Emkay (Bearer: its HiveMind key): what the house offers
     it – speech (where, or none) and its control panel – asked when it
     connects, so phones paired earlier learn about it too."""
-    def set_default_headers(self):
-        super().set_default_headers()
-        self.set_header("Access-Control-Allow-Origin", "*")
-        self.set_header("Access-Control-Allow-Headers", "Authorization")
-
-    def options(self):
-        self.set_status(204)
-
     def get(self):
         self.need_https()
         if not hive.has_key(_bearer(self)):
@@ -307,7 +319,7 @@ class HomeNames(HouseInfo):
         self.write(home.names())
 
 
-class HomeBus(Base):
+class HomeBus(Open):
     """The home's questions from a dev Emkay served from the house (Emkay
     Blocks at /blocks/): asked on the house's bus, the plugin's answer back.
     For the house page's login or a paired Emkay; only what a skill asks."""
@@ -323,12 +335,15 @@ class HomeBus(Base):
         self.write(await home.ask(ask, data))
 
 
-class HomeEvents(Base):
+class HomeEvents(Open):
     """What happens in the home, as it happens (server-sent events): for the
     dev Emkay of Emkay Blocks served from the house, whose "when the door
-    opens" blocks then hear the house's doors. The house page's login."""
+    opens" blocks then hear the house's doors – the house page's login – and
+    for Emkay Code connected to the house (its key)."""
     async def get(self):
-        self.need_login()
+        self.need_https()
+        if not (self.current_user or hive.has_key(_bearer(self))):
+            raise tornado.web.HTTPError(401)
         self.set_header("Content-Type", "text/event-stream")
         self.set_header("Cache-Control", "no-store")
         self.set_header("X-Accel-Buffering", "no")
@@ -363,15 +378,21 @@ class Guardian(Base):
         self.write(guardian.today())
 
 
-class Skills(Base):
+class Skills(Open):
     """The house's own skills, from Emkay Blocks (skills.py): the list, and a
-    new one (or a new version) sent from Blocks served from the house."""
+    new one (or a new version) sent from Blocks served from the house – or
+    from Emkay Code connected to the house (Send the skill to the house)."""
+    def _may(self):
+        self.need_https()
+        if not (self.current_user or _code_key(self)):
+            raise tornado.web.HTTPError(401)
+
     def get(self):
-        self.need_login()
+        self._may()
         self.write({"skills": skills.all_skills()})
 
     def post(self):
-        self.need_login()
+        self._may()
         b = self.body()
         try:
             self.write(skills.put(b.get("name"), b.get("files")))
@@ -476,7 +497,7 @@ class HomeAssistantDisconnect(Base):
         self.write({"ok": True})
 
 
-def new_invite(name: str, host: str) -> dict:
+def new_invite(name: str, host: str, kind: str = "emkay") -> dict:
     """A one-time code for "Add an Emkay", and the link a phone opens with it
     (http on the house's own name, so a phone that doesn't trust the house's
     certificate yet still gets there; pair.js goes on over https). Used by
@@ -484,7 +505,8 @@ def new_invite(name: str, host: str) -> dict:
     _prune()
     name = str(name or "").strip()[:40] or "Emkay"
     code = secrets.token_urlsafe(18)
-    INVITES[code] = {"name": name, "expires": time.time() + settings.INVITE_SECONDS, "paired": False}
+    INVITES[code] = {"name": name, "expires": time.time() + settings.INVITE_SECONDS, "paired": False,
+                     "kind": "code" if kind == "code" else "emkay"}
     port = "" if settings.HTTP_PORT == 80 else f":{settings.HTTP_PORT}"
     return {"code": code, "url": f"http://{host}{port}/#t={code}", "seconds": settings.INVITE_SECONDS}
 
@@ -494,7 +516,8 @@ class Invite(Base):
     def post(self):
         self.need_login()
         import segno
-        inv = new_invite(self.body().get("name", ""), self.host)
+        b = self.body()
+        inv = new_invite(b.get("name", ""), self.host, b.get("kind", "emkay"))
         svg = segno.make(inv["url"], error="m").svg_inline(scale=8, border=2, dark="#05070a", light="#ffffff")
         self.write({**inv, "qr": svg})
 
@@ -505,8 +528,9 @@ class Invite(Base):
         self.write({"paired": bool(inv and inv["paired"]), "expired": inv is None})
 
 
-class Redeem(Base):
-    """The phone trades its code for a client of its own and the pairing link."""
+class Redeem(Open):
+    """The phone trades its code for a client of its own and the pairing link.
+    Emkay Code trades its code (from Connect to your Emkay Home) for a key."""
     async def post(self):
         self.need_https()
         _prune()
@@ -515,6 +539,14 @@ class Redeem(Base):
             raise tornado.web.HTTPError(410)
         inv["paired"] = True
         key, password = hive.add_client(inv["name"])
+        if inv.get("kind") == "code":
+            # Emkay Code: a key for the home and for sending skills, listed with
+            # the Emkays (removing it there takes the access back)
+            st = house.load_state()
+            st["code_clients"] = [*st.get("code_clients", []), hive.client_id(key)][-20:]
+            house.save_state(st)
+            self.write({"key": key, "name": inv["name"]})
+            return
         st = house.load_state()
         link = {
             "host": self.request.host_name,

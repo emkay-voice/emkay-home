@@ -25,6 +25,7 @@ skills.list but never uninstalls, so the package stays in it until the
 container is made anew – blacklisted, it isn't loaded. Sending the same skill
 again takes it off the list.
 """
+import base64
 import io
 import json
 import re
@@ -145,6 +146,12 @@ def put(name, files):
     if not isinstance(name, str) or not NAME.match(name):
         raise SkillError("name")
     if not isinstance(files, dict) or not files or not ({"blocks.json", "pyproject.toml", "setup.py"} & set(files)):
+        raise SkillError("files")
+    # a file that isn't text comes as {"b64": …} (Emkay Code sends its sounds and pictures so)
+    try:
+        files = {p: (base64.b64decode(v["b64"], validate=True) if isinstance(v, dict) and isinstance(v.get("b64"), str) else v)
+                 for p, v in files.items()}
+    except ValueError:
         raise SkillError("files")
     if sum(len(v) for v in files.values()) > MAX_BYTES:
         raise SkillError("size")

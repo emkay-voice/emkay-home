@@ -29,7 +29,7 @@ function fillLangs(select, langs, current) {
 // --- views ------------------------------------------------------------------
 
 function route() {
-  const view = location.hash.replace(/^#\/?/, "");
+  const view = location.hash.replace(/^#\/?/, "").split("?")[0];
   let found = false;
   for (const el of document.querySelectorAll("[data-view]")) {
     const on = el.dataset.view === view;
@@ -41,9 +41,59 @@ function route() {
   if (view === "guardian") guardian();
   if (view === "settings/home") homeSummary();
   if (view === "skills") houseSkills();
+  if (view === "code") codeAccess();
   scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
+
+// --- Emkay Code: Connect to your Emkay Home ------------------------------------
+// VS Code opens #/code?cb=<where to go back>; after "Allow" the house makes a
+// one-time code for an "Emkay Code" client (listed with the Emkays) and goes
+// back to VS Code with it – Code trades it for a key over https itself, so
+// the key never passes through anyone's address bar. Only back to VS Code:
+// its own URI schemes, or vscode.dev / github.dev's callback.
+
+/** The way back to VS Code, if it is one. */
+function codeBack() {
+  const cb = new URLSearchParams(location.hash.split("?")[1] || "").get("cb") || "";
+  let u;
+  try { u = new URL(cb); } catch { return null; }
+  if (["vscode:", "vscode-insiders:", "vscodium:", "code-oss:"].includes(u.protocol)) {
+    return u.hostname === "emkay-voice.emkay-code" ? u : null;
+  }
+  const web = /^(vscode\.dev|insiders\.vscode\.dev|[a-z0-9-]+\.github\.dev|[a-z0-9-]+\.app\.github\.dev)$/;
+  return u.protocol === "https:" && web.test(u.hostname) ? u : null;
+}
+
+function codeAccess() {
+  const back = codeBack();
+  show("code-bad", !back);
+  show("code-row", !!back);
+  show("code-done", false);
+  $("code-allow").disabled = false;
+  $("code-allow").onclick = async () => {
+    $("code-allow").disabled = true;
+    try {
+      const [inv, info] = await Promise.all([api("/api/invite", { name: "Emkay Code", kind: "code" }), api("/api/info")]);
+      const port = info.https_port === 443 ? "" : `:${info.https_port}`;
+      const add = { code: inv.code, house: `https://${location.hostname}${port}`, ca: info.ca?.sha256 || "" };
+      // vscode.dev's callback carries the query for the extension in vscode-query
+      if (back.protocol === "https:") {
+        const q = new URLSearchParams(back.searchParams.get("vscode-query"));
+        for (const [k, v] of Object.entries(add)) q.set(k, v);
+        back.searchParams.set("vscode-query", q.toString());
+      } else {
+        for (const [k, v] of Object.entries(add)) back.searchParams.set(k, v);
+      }
+      show("code-row", false);
+      show("code-done", true);
+      location.href = back.toString();
+    } catch {
+      $("code-allow").disabled = false;
+      show("code-bad", true);
+    }
+  };
+}
 
 // what the status card says, gathered from the parts below
 const state = { clients: null, speech: null, ha: null, guardian: null, home: null, emkay: null };
