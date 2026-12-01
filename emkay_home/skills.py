@@ -27,7 +27,7 @@ from . import house, settings
 
 ROOT = settings.OVOS_CONFIG / "emkay-skills"
 #: the same folder, as ovos_core sees it
-IN_OVOS = "/home/ovos/.config/mycroft/emkay-skills"
+IN_OVOS = f"{settings.OVOS_CONFIG_IN_OVOS}/emkay-skills"
 NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{1,80}$")
 MAX_BYTES = 8 * 1024 * 1024
 
