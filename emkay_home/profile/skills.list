@@ -1,18 +1,39 @@
 # Emkay's skills, for the house (ovos_core installs these at start).
 # Made by tools/sync_profile.py from emkay-voice/emkay/main/requirements/browser.txt
 # – edit Emkay's list, not this one. Left out here: ovos-skill-kiosk (browser-only). Added: ovos-network-log, ovos-skill-home.
-ovos-core[skills-essential,skills-internet,skills-audio]
+ovos-common-query-pipeline-plugin
+ovos-skill-fallback-unknown
+ovos-skill-alerts
+ovos-skill-date-time
+ovos-skill-spelling
+ovos-skill-parrot
+ovos-skill-count
+ovos-skill-randomness
+ovos-skill-weather
+ovos-skill-wikipedia
+ovos-skill-wikihow
+ovos-skill-volume
+ovos-skill-naptime
 ovos-skill-calculator
+ovos-skill-convert
 ovos-skill-geography
 ovos-skill-geometry
-ovos-skill-nato-alphabet
-ovos-skill-morse-code
+ovos-skill-wiki-offline
 ovos-skill-icanhazdadjokes
 ovos-common-reading-pipeline-plugin
 ovos-skill-ovosblog
-ovos-skill-horoscope-readings
 ovos-media-provider-pyradios
 ovos-media-provider-news
+ovos-media-provider-local
+ovos-skill-wikidata
+ovos-skill-andersen-tales
+ovos-skill-grimm-tales
+ovos-skill-1001-nights
+ovos-skill-documents
+ovos-skill-karaoke
+ovos-skill-jamband
+ovos-skill-exercise-coach
+ovos-skill-autovolume
 ovos-skill-about-emkay
 ovos-skill-guardian
 ovos-skill-store
