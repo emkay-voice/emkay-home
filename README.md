@@ -316,6 +316,13 @@ in Home Assistant:
   [ovos-assist-pipeline-plugin](https://github.com/emkay-voice/ovos-assist-pipeline-plugin),
   so what Home Assistant's Assist knows ("turn off the light on the stairs")
   goes to Home Assistant, from every Emkay.
+- **Music by voice:** with Music Assistant set up in Home Assistant, "play
+  some jazz in the kitchen" plays on the kitchen's Music Assistant speaker,
+  from every Emkay – and with no room said, on the speaker in the room of the
+  Emkay that was asked
+  ([ovos-media-provider-ha-music](https://github.com/emkay-voice/ovos-media-provider-ha-music),
+  its player in `emkay_home/music.py`). Nothing about Music Assistant is
+  typed in: it goes through this same link.
 
 It runs [ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link)
 in `emkay_home` (`emkay_home/ha.py`), on the house's bus. The Emkays may put
