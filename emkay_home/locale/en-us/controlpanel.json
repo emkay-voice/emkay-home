@@ -12,5 +12,13 @@
  "emkay-home.list.confirm": "Remove this Emkay? It can no longer reach the house.",
  "emkay-home.err.name": "Give it a name.",
  "emkay-home.err.gone": "That Emkay is not paired with the house any more.",
- "emkay-home.err.failed": "That did not work. The house's log says why."
+ "emkay-home.err.failed": "That did not work. The house's log says why.",
+ "emkay-home.list.status.online": "Connected now",
+ "emkay-home.list.status.offline": "Not connected",
+ "emkay-home.list.how.house": "Thinks in the house",
+ "emkay-home.list.how.control": "Thinks for itself · may control the home",
+ "emkay-home.list.how.ask": "Thinks for itself · may only ask",
+ "emkay-home.list.control": "Let it control the home",
+ "emkay-home.list.ask": "Only let it ask",
+ "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }

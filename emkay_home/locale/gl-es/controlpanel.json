@@ -12,5 +12,13 @@
  "emkay-home.list.confirm": "Quitar este Emkay? Xa non poderá chegar á casa.",
  "emkay-home.err.name": "Ponlle un nome.",
  "emkay-home.err.gone": "Ese Emkay xa non está vinculado á casa.",
- "emkay-home.err.failed": "Non funcionou. O rexistro da casa di por que."
+ "emkay-home.err.failed": "Non funcionou. O rexistro da casa di por que.",
+ "emkay-home.list.status.online": "Conectado agora",
+ "emkay-home.list.status.offline": "Non conectado",
+ "emkay-home.list.how.house": "Pensa na casa",
+ "emkay-home.list.how.control": "Pensa por si mesmo · pode controlar o fogar",
+ "emkay-home.list.how.ask": "Pensa por si mesmo · só pode preguntar",
+ "emkay-home.list.control": "Deixar que controle o fogar",
+ "emkay-home.list.ask": "Deixar que só pregunte",
+ "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }

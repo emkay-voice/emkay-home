@@ -12,5 +12,13 @@
  "emkay-home.list.confirm": "Emkay hau kendu? Ezingo da etxera iritsi.",
  "emkay-home.err.name": "Jarri izen bat.",
  "emkay-home.err.gone": "Emkay hori ez dago etxearekin lotuta.",
- "emkay-home.err.failed": "Ez du funtzionatu. Etxearen erregistroak dio zergatik."
+ "emkay-home.err.failed": "Ez du funtzionatu. Etxearen erregistroak dio zergatik.",
+ "emkay-home.list.status.online": "Konektatuta orain",
+ "emkay-home.list.status.offline": "Ez dago konektatuta",
+ "emkay-home.list.how.house": "Etxean pentsatzen du",
+ "emkay-home.list.how.control": "Berak pentsatzen du · etxea kontrola dezake",
+ "emkay-home.list.how.ask": "Berak pentsatzen du · galdetu bakarrik dezake",
+ "emkay-home.list.control": "Utzi etxea kontrolatzen",
+ "emkay-home.list.ask": "Utzi galdetzen bakarrik",
+ "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }
