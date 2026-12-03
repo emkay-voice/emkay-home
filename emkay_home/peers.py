@@ -32,6 +32,7 @@ import hashlib
 import hmac
 import json
 import logging
+import time
 
 from . import settings
 
@@ -148,6 +149,37 @@ def _removed(plugin) -> set:
     return set(plugin.state.get("removed") or [])
 
 
+#: after "Add an Emkay" is used to think for itself: how long an Emkay that was
+#: removed and connects again counts as added again (it kept the house's code)
+READMIT_SECONDS = 600
+
+
+def expect_emkay(name: str = "") -> None:
+    """An Emkay was just added to think for itself (app.Redeem): one that was
+    removed before and connects within READMIT_SECONDS is in the house again
+    – the one with that name, if it was given one."""
+    _peers["readmit"] = (time.time() + READMIT_SECONDS, (name or "").strip())
+
+
+def _readmit(plugin, devices) -> None:
+    until, name = _peers.get("readmit") or (0, "")
+    gone = _removed(plugin)
+    if time.time() > until or not gone:
+        return
+    back = [d for d in devices if d["id"] in gone and d["online"]]
+    if name and any(d["name"] == name for d in back):
+        back = [d for d in back if d["name"] == name]
+    if not back:
+        return
+    with plugin.lock:
+        plugin.state["removed"] = sorted(gone - {d["id"] for d in back})
+        for d in back:   # as a new one: it may control the home
+            plugin.state.setdefault("permits", {}).setdefault(d["id"], {}).pop("ovos.home", None)
+        plugin._save("state.json", plugin.state)
+    _peers["readmit"] = None
+    LOG.info("added to the house again: %s", ", ".join(d["name"] for d in back))
+
+
 def emkays() -> list:
     """The Emkays that think for themselves and borrow from the house, for the
     house page: name, connected now, and whether they may control the home."""
@@ -156,6 +188,7 @@ def emkays() -> list:
         return []
     out = []
     offer = plugin.exchange.offers.get("ovos.home")
+    _readmit(plugin, plugin.exchange.status()["devices"])
     gone = _removed(plugin)
     for d in plugin.exchange.status()["devices"]:
         if d["group"] != "house" or d["id"] in gone:

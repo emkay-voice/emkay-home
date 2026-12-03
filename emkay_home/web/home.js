@@ -448,11 +448,17 @@ function sources() {
     return li;
   };
   const panel = $("home-panel").href;
-  const rows = (state.home?.brands || []).map((b) => row(b.display_name, b.status, t(`home.brand.${b.status}`), panel, false));
+  // Home Assistant is one row: the home's own brand when it has one, opening
+  // the house's Home Assistant page (where it is connected, both ways)
+  const isHa = (b) => /home\s*assistant/i.test(b.display_name || "");
   const ha = state.ha;
-  rows.push(row("Home Assistant", ha?.connected ? (ha.state === "ready" ? "ok" : "starting") : "not_paired",
-    ha ? (ha.connected ? t(ha.state === "ready" ? "home.brand.ok" : "status.ha_waiting") : t("ha.not_connected")) : "",
-    "#/home/ha", true));
+  const haState = ha?.connected ? (ha.state === "ready" ? "ok" : "starting") : "not_paired";
+  const haText = ha ? (ha.connected ? t(ha.state === "ready" ? "home.brand.ok" : "status.ha_waiting") : t("ha.not_connected")) : "";
+  const brands = state.home?.brands || [];
+  const rows = brands.map((b) => isHa(b)
+    ? row(b.display_name, ha ? haState : b.status, ha ? haText : t(`home.brand.${b.status}`), "#/home/ha", true)
+    : row(b.display_name, b.status, t(`home.brand.${b.status}`), panel, false));
+  if (!brands.some(isHa)) rows.push(row("Home Assistant", haState, haText, "#/home/ha", true));
   $("brands").replaceChildren(...rows);
 }
 
