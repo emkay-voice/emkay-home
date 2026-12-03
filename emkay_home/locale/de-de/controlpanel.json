@@ -12,5 +12,13 @@
  "emkay-home.list.confirm": "Dieses Emkay entfernen? Es erreicht das Haus dann nicht mehr.",
  "emkay-home.err.name": "Gib ihm einen Namen.",
  "emkay-home.err.gone": "Dieses Emkay ist nicht mehr mit dem Haus verbunden.",
- "emkay-home.err.failed": "Das hat nicht geklappt. Das Protokoll des Hauses sagt, warum."
+ "emkay-home.err.failed": "Das hat nicht geklappt. Das Protokoll des Hauses sagt, warum.",
+ "emkay-home.list.status.online": "Jetzt verbunden",
+ "emkay-home.list.status.offline": "Nicht verbunden",
+ "emkay-home.list.how.house": "Denkt im Haus",
+ "emkay-home.list.how.control": "Denkt selbst · darf das Zuhause steuern",
+ "emkay-home.list.how.ask": "Denkt selbst · darf nur fragen",
+ "emkay-home.list.control": "Das Zuhause steuern lassen",
+ "emkay-home.list.ask": "Nur fragen lassen",
+ "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }

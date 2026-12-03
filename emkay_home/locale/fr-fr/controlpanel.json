@@ -12,5 +12,13 @@
  "emkay-home.list.confirm": "Retirer cet Emkay ? Il ne pourra plus joindre la maison.",
  "emkay-home.err.name": "Donnez-lui un nom.",
  "emkay-home.err.gone": "Cet Emkay n'est plus associé à la maison.",
- "emkay-home.err.failed": "Cela n'a pas marché. Le journal de la maison dit pourquoi."
+ "emkay-home.err.failed": "Cela n'a pas marché. Le journal de la maison dit pourquoi.",
+ "emkay-home.list.status.online": "Connecté",
+ "emkay-home.list.status.offline": "Non connecté",
+ "emkay-home.list.how.house": "Pense dans la maison",
+ "emkay-home.list.how.control": "Pense seul · peut piloter la maison",
+ "emkay-home.list.how.ask": "Pense seul · peut seulement demander",
+ "emkay-home.list.control": "Le laisser piloter la maison",
+ "emkay-home.list.ask": "Le laisser seulement demander",
+ "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }

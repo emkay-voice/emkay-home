@@ -5,10 +5,12 @@ OpenVoiceOS' message bus; this answers, with the same code the house page
 uses (hive.py, app.new_invite). Each message starts with BUS, the page's own
 prefix:
 
-    ovos.emkay_home.devices          -> {"items": [{"id", "name", "status", "last_seen"}]}
+    ovos.emkay_home.devices          -> {"items": [{"id", "name", "status", "last_seen", "how", ...}]}
     ovos.emkay_home.pair   {"host"}  -> {"url", "seconds", "minutes"}   (drawn as a QR code)
     ovos.emkay_home.device.rename {"id", "name"}
     ovos.emkay_home.device.remove {"id"}
+    ovos.emkay_home.device.control / .ask {"id"}   an Emkay that thinks for itself:
+                                     may it control the home, or only ask
 
 The panel asks for "pair" only with its access token, and draws the link as
 a QR code – and, for a PC with no camera, as a link to open there or copy
@@ -25,13 +27,36 @@ LOG = logging.getLogger("emkay-home")
 BUS = "ovos.emkay_home."
 
 
+#: an Emkay that thinks for itself and borrows from the house (peers.py),
+#: told apart from the house's own satellites in the page's one list
+PEER = "peer:"
+
+
 def devices() -> dict:
+    """Every Emkay of the house in one list: those that think in the house
+    (hive.py) and those that think for themselves and borrow from it
+    (peers.py), as on the house page."""
+    from . import peers
     items = []
     for c in hive.list_clients():
-        items.append({"id": c["id"], "name": c["name"],
+        items.append({"id": c["id"], "name": c["name"], "peer": False, "how": "house",
                       "status": "seen" if c.get("last_seen") else "never",
                       "last_seen": c.get("last_seen")})
+    for e in peers.emkays():
+        items.append({"id": PEER + e["id"], "name": e["name"], "peer": True,
+                      "how": "control" if e["control"] else "ask",
+                      "status": "online" if e["online"] else "offline", "last_seen": None,
+                      "may_control": not e["control"], "may_ask": e["control"]})
     return {"items": sorted(items, key=lambda c: c["name"].lower())}
+
+
+def permit(cid: str, control: bool) -> dict:
+    """May an Emkay that thinks for itself control the home, or only ask?"""
+    from . import peers
+    cid = str(cid or "")
+    if not cid.startswith(PEER) or not peers.permit(cid[len(PEER):], control):
+        return {"error": "emkay-home.err.gone"}
+    return {"ok": True}
 
 
 def pair(host: str) -> dict:
@@ -53,7 +78,13 @@ def rename(cid: str, name: str) -> dict:
 
 
 def remove(cid: str) -> dict:
-    return {"ok": True} if hive.delete_client(str(cid or "")) else {"error": "emkay-home.err.gone"}
+    cid = str(cid or "")
+    if cid.startswith(PEER):
+        from . import peers
+        done = peers.remove(cid[len(PEER):])
+    else:
+        done = hive.delete_client(cid)
+    return {"ok": True} if done else {"error": "emkay-home.err.gone"}
 
 
 def _answer(bus, message, work):
@@ -72,6 +103,8 @@ def attach(bus) -> None:
     on(BUS + "pair", lambda m: _answer(bus, m, lambda: pair(m.data.get("host", ""))))
     on(BUS + "device.rename", lambda m: _answer(bus, m, lambda: rename(m.data.get("id"), m.data.get("name"))))
     on(BUS + "device.remove", lambda m: _answer(bus, m, lambda: remove(m.data.get("id"))))
+    on(BUS + "device.control", lambda m: _answer(bus, m, lambda: permit(m.data.get("id"), True)))
+    on(BUS + "device.ask", lambda m: _answer(bus, m, lambda: permit(m.data.get("id"), False)))
 
 
 def start() -> None:

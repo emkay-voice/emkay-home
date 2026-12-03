@@ -34,15 +34,27 @@
    "rename": {
     "field": "name",
     "send": "ovos.emkay_home.device.rename",
-    "max_length": 40
+    "max_length": 40,
+    "when": "!peer"
    },
    "actions": [
+    {
+     "label": "emkay-home.list.control",
+     "send": "ovos.emkay_home.device.control",
+     "when": "may_control"
+    },
+    {
+     "label": "emkay-home.list.ask",
+     "send": "ovos.emkay_home.device.ask",
+     "when": "may_ask"
+    },
     {
      "label": "emkay-home.list.remove",
      "send": "ovos.emkay_home.device.remove",
      "confirm": "emkay-home.list.confirm"
     }
-   ]
+   ],
+   "meta": "emkay-home.list.meta"
   }
  ]
 }
