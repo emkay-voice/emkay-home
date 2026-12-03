@@ -548,6 +548,7 @@ class Redeem(Open):
             code = peers.join_code(f"https://{self.request.host_name}{port}")
             if not code:
                 raise tornado.web.HTTPError(503, reason="the house isn't ready to share yet")
+            peers.expect_emkay(inv["name"])
             st = house.load_state()
             frag = {"house": code, "name": inv["name"]}
             if st.get("lang"):
