@@ -24,7 +24,7 @@ from pathlib import Path
 import tornado.iostream
 import tornado.web
 
-from . import guardian, ha, hive, home, house, panel, settings, site, skills, speech
+from . import guardian, ha, hive, home, house, panel, peers, settings, site, skills, speech
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -368,7 +368,7 @@ class HomeSummary(Base):
     """For the house page: the home's brands and how much it has."""
     def get(self):
         self.need_login()
-        self.write({"home": home.summary()})
+        self.write({"home": home.summary(), "shared": peers.summary()})
 
 
 class Guardian(Base):
@@ -538,6 +538,21 @@ class Redeem(Open):
         if not inv or inv["paired"]:
             raise tornado.web.HTTPError(410)
         inv["paired"] = True
+        if inv.get("kind") != "code" and self.body().get("think") == "here":
+            # the Emkay thinks for itself and borrows from the house (peers.py):
+            # no satellite, only the house's code - the house is where it meets
+            port = "" if settings.HTTPS_PORT == 443 else f":{settings.HTTPS_PORT}"
+            code = peers.join_code(f"https://{self.request.host_name}{port}")
+            if not code:
+                raise tornado.web.HTTPError(503, reason="the house isn't ready to share yet")
+            st = house.load_state()
+            frag = {"house": code, "name": inv["name"]}
+            if st.get("lang"):
+                frag["lang"] = st["lang"]
+            self.write({"url": f"{site.emkay_url(self.request.host_name)}#"
+                               + "&".join(f"{k}={tornado.escape.url_escape(v, plus=False)}" for k, v in frag.items()),
+                        "name": inv["name"]})
+            return
         key, password = hive.add_client(inv["name"])
         if inv.get("kind") == "code":
             # Emkay Code: a key for the home and for sending skills, listed with
@@ -570,6 +585,113 @@ class Redeem(Open):
         b64 = base64.b64encode(json.dumps(link).encode()).decode()
         self.write({"url": f"{site.emkay_url(self.request.host_name)}#hivemind={tornado.escape.url_escape(b64, plus=False)}",
                     "name": inv["name"]})
+
+
+class PeersEmkays(Base):
+    """For the house page: the Emkays that think for themselves and borrow
+    from the house (peers.py), and whether each may control the home."""
+    def get(self):
+        self.need_login()
+        self.write({"emkays": peers.emkays()})
+
+    def post(self):
+        """{"id", "control": bool} or {"id", "remove": true}"""
+        self.need_login()
+        b = self.body()
+        did = str(b.get("id", ""))
+        done = peers.remove(did) if b.get("remove") else peers.permit(did, bool(b.get("control")))
+        if not done:
+            raise tornado.web.HTTPError(404)
+        self.write({"emkays": peers.emkays()})
+
+
+class PeersStore(tornado.web.RequestHandler):
+    """The house as its group's meeting place (peers.py): the small part of
+    WebDAV that peers' storage asks for – list a folder (PROPFIND), read a
+    file (GET), write one (PUT), make the folder (MKCOL). Only the house
+    group's own folder, only sealed files, only with the password made from
+    the house's secret. Any page may ask (CORS), also one on app.emkay.ai
+    reaching the house on the LAN (Private Network Access) - what it can get
+    is sealed files, and only with the code."""
+    SUPPORTED_METHODS = ("OPTIONS", "PROPFIND", "GET", "PUT", "MKCOL")
+    MAX = 256 * 1024
+
+    def set_default_headers(self):
+        self.set_header("Cache-Control", "no-store")
+        self.set_header("Access-Control-Allow-Origin", "*")
+        self.set_header("Access-Control-Allow-Headers", "Authorization, Content-Type, Depth")
+        self.set_header("Access-Control-Allow-Methods", ", ".join(self.SUPPORTED_METHODS))
+        self.set_header("Access-Control-Allow-Private-Network", "true")
+        self.set_header("Access-Control-Max-Age", "600")
+
+    def options(self, *_):
+        self.set_status(204)
+
+    def _check(self, folder, name=None):
+        if self.request.headers.get("X-Forwarded-Proto", "http") != "https":
+            raise tornado.web.HTTPError(403, reason="https only")
+        want = peers.store_password()
+        auth = self.request.headers.get("Authorization", "")
+        try:
+            user, _, password = base64.b64decode(auth.split(" ", 1)[1]).decode().partition(":") \
+                if auth.startswith("Basic ") else ("", "", "")
+        except (ValueError, IndexError):
+            user, password = "", ""
+        if not want or user != peers.STORE_USER or not secrets.compare_digest(password, want):
+            self.set_header("WWW-Authenticate", 'Basic realm="Emkay Home"')
+            raise tornado.web.HTTPError(401)
+        if folder != peers.store_folder():
+            raise tornado.web.HTTPError(404)
+        if name is not None and (not name.endswith(".sealed") or "/" in name or name.startswith(".")
+                                 or len(name) > 80):
+            raise tornado.web.HTTPError(404)
+        return peers.STORE / folder
+
+    def mkcol(self, folder="", name=None):
+        if not folder:                       # the parent: there already
+            self.set_status(405)
+            return
+        self._check(folder).mkdir(parents=True, exist_ok=True)
+        self.set_status(201)
+
+    def propfind(self, folder="", name=None):
+        if not folder:
+            self.set_status(405)
+            return
+        root = self._check(folder)
+        if not root.is_dir():
+            raise tornado.web.HTTPError(404)
+        rows = []
+        for p in sorted(root.glob("*.sealed")):
+            st = p.stat()
+            rows.append(f"<d:response><d:href>{self.request.path.rstrip('/')}/{p.name}</d:href>"
+                        f"<d:propstat><d:prop><d:getetag>{st.st_mtime_ns}-{st.st_size}</d:getetag></d:prop>"
+                        "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>")
+        self.set_status(207)
+        self.set_header("Content-Type", "application/xml; charset=utf-8")
+        self.write('<?xml version="1.0"?><d:multistatus xmlns:d="DAV:">' + "".join(rows) + "</d:multistatus>")
+
+    def get(self, folder="", name=None):
+        if not name:
+            raise tornado.web.HTTPError(404)
+        f = self._check(folder, name) / name
+        if not f.is_file():
+            raise tornado.web.HTTPError(404)
+        self.set_header("Content-Type", "application/octet-stream")
+        self.write(f.read_bytes())
+
+    def put(self, folder="", name=None):
+        if not name:
+            raise tornado.web.HTTPError(405)
+        root = self._check(folder, name)
+        body = self.request.body or b""
+        if len(body) > self.MAX:
+            raise tornado.web.HTTPError(413)
+        root.mkdir(parents=True, exist_ok=True)
+        tmp = root / f".{name}.tmp"
+        tmp.write_bytes(body)
+        tmp.replace(root / name)
+        self.set_status(204)
 
 
 class Emkay(Base):
@@ -609,6 +731,10 @@ def make_app():
         (r"/api/house-info", HouseInfo),
         (r"/api/home", HomeNames),
         (r"/api/home/summary", HomeSummary),
+        (r"/api/peers", PeersEmkays),
+        (r"/peers-store/?", PeersStore),
+        (r"/peers-store/([0-9a-f]{16})/?", PeersStore),
+        (r"/peers-store/([0-9a-f]{16})/([\w.-]+)", PeersStore),
         (r"/api/home/bus", HomeBus),
         (r"/api/home/events", HomeEvents),
         (r"/api/guardian", Guardian),

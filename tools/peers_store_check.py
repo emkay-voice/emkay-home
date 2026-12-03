@@ -1,0 +1,119 @@
+"""The house as its group's meeting place (emkay_home/peers.py, app.PeersStore),
+tried with peers' own storage: the house reads the files as a folder, an
+Emkay over WebDAV with the code it got when it was added - and both see
+the same files. Then two devices really meet there and connect (WebRTC, no
+STUN), the house lending the home.
+
+    pip install "ovos-PHAL-plugin-peers[webrtc]" tornado
+    python tools/peers_store_check.py
+"""
+import asyncio
+import base64
+import json
+import os
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+os.environ["EMKAY_HOME_DATA"] = tempfile.mkdtemp()
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import tornado.web  # noqa: E402
+from ovos_bus_client.message import Message  # noqa: E402
+from ovos_utils.fakebus import FakeBus  # noqa: E402
+
+from emkay_home import app, peers  # noqa: E402
+from ovos_phal_plugin_peers import PeersPlugin  # noqa: E402
+from ovos_phal_plugin_peers.webrtc import AiortcConnector  # noqa: E402
+from ovos_phal_plugin_sync.backends import BackendError, make as make_backend  # noqa: E402
+
+DATA = Path(os.environ["EMKAY_HOME_DATA"])
+
+
+class Proxy(app.PeersStore):
+    """As behind Caddy: https."""
+    def prepare(self):
+        self.request.headers["X-Forwarded-Proto"] = "https"
+
+
+def serve():
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    application = tornado.web.Application([
+        (r"/peers-store/?", Proxy),
+        (r"/peers-store/([0-9a-f]{16})/?", Proxy),
+        (r"/peers-store/([0-9a-f]{16})/([\w.-]+)", Proxy),
+    ])
+    server = application.listen(0, "127.0.0.1")
+    port = list(server._sockets.values())[0].getsockname()[1]
+    ready.append(port)
+    loop.run_forever()
+
+
+ready = []
+threading.Thread(target=serve, daemon=True).start()
+while not ready:
+    time.sleep(0.05)
+base = f"http://127.0.0.1:{ready[0]}"
+
+# the house: peers on its bus, lending the home, its group made in the house
+house_bus = FakeBus()
+house_bus.on("ovos.home.set", lambda m: house_bus.emit(m.response(
+    {"ok": True, "site": (m.context.get("session") or {}).get("site_id")})))
+house = PeersPlugin(bus=house_bus, config=peers.config(), state=DATA / "peers",
+                    sync_file=DATA / "peers/none.json", connector=AiortcConnector(), auto=False)
+house._has_locally = lambda ns: False
+peers._peers.update(plugin=house, bus=house_bus)
+peers.ensure_house(house)
+code = peers.join_code(base)
+raw = json.loads(base64.urlsafe_b64decode(code.split(":", 1)[1] + "=="))
+print("the code's place to meet:", raw["st"]["type"], raw["st"]["url"])
+
+# a wrong password, a wrong folder: refused
+bad = dict(raw["st"], password="nope")
+try:
+    make_backend(bad, peers.store_folder()).list()
+    raise SystemExit("a wrong password was let in")
+except BackendError as e:
+    print("wrong password refused:", e)
+
+# an Emkay joins with the code, as pair.js hands it over
+tab_bus = FakeBus()
+tab = PeersPlugin(bus=tab_bus, config={}, state=DATA / "tab", sync_file=DATA / "tab/none.json",
+                  connector=AiortcConnector(), auto=False)
+tab._has_locally = lambda ns: False
+got = []
+tab_bus.on("ovos.peers.house.join.response", lambda m: got.append(m.data))
+tab_bus.emit(Message("ovos.peers.house.join", {"code": code, "name": "Bedroom"}))
+assert "error" not in got[-1], got[-1]
+end = time.time() + 30
+while not tab.exchange.links and time.time() < end:
+    house.look()
+    tab.look()
+    time.sleep(0.2)
+assert tab.exchange.links, "never met in the house"
+print("met in the house and connected:", list(tab.exchange.links), "- names:",
+      [d["name"] for d in house.exchange.status()["devices"]])
+time.sleep(0.5)
+answers = []
+tab_bus.on("ovos.home.set.response", lambda m: answers.append(m.data))
+tab_bus.emit(Message("ovos.home.set", {"set": {"on": False}}, {"session": {"site_id": "bedroom"}}))
+end = time.time() + 5
+while not answers and time.time() < end:
+    time.sleep(0.05)
+assert answers and answers[0]["site"] == "bedroom", answers
+print("the home answered for the bedroom")
+print("on the house page:", peers.emkays())
+assert peers.permit(peers.emkays()[0]["id"], False)
+answers.clear()
+tab_bus.emit(Message("ovos.home.set", {"set": {"on": True}}))
+end = time.time() + 5
+while not answers and time.time() < end:
+    time.sleep(0.05)
+assert answers[0]["error"]["code"] == "not_allowed", answers
+print("only ask: control refused -", answers[0]["error"]["code"])
+house.shutdown()
+tab.shutdown()
+print("ok")

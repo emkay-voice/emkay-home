@@ -8,22 +8,40 @@ in it (home.py). "Turn off the light in the living room" said to the tablet
 in the bedroom: the tablet understands it, and only the command and its
 answer cross to the house, over WebRTC on the LAN, with no STUN server.
 
-Peers runs here, on the house's bus, like the home (home.py); it lends
-``ovos.home`` – asking and controlling, never setting the home up. The
-devices that may borrow are the house's: they join *the house* with a code
-from the control panel's page *Shared between devices*, where the house also
-decides per device what it may do. What peers keeps – the house's secret,
-what each device may do – is in DATA/peers, only readable here.
+**The house is its own meeting place.** Peers' devices find each other
+through sealed files in a storage; for the house that storage is the house
+itself: the files are in DATA/peers-store, the house's peers reads them as a
+folder, and the Emkays reach the same files over https at
+``/peers-store/`` (a small part of WebDAV, app.PeersStore) – the address and
+certificate they already trust from being added to the house. No GitHub, no
+Nextcloud, no account, nothing outside the house. An Emkay on the work PC
+can't reach it, and doesn't need to: peers lends on the LAN only, and My
+Emkay (sync) is for the work PC.
 
-The house has no My Emkay of its own, so only the house group is used.
+The house's group is made the first time the house starts; an Emkay joins it
+through "Add an Emkay" (pair.js asks "where should I think?" – here: it
+borrows from the house; in the house: it is a satellite). The house decides
+per Emkay whether it may control the home or only ask (the house page).
+
+Peers runs here, on the house's bus, like the home. What it keeps – the
+house's secret, what each Emkay may do – is in DATA/peers, only readable here.
 """
 import asyncio
+import base64
+import hashlib
+import hmac
+import json
 import logging
 
 from . import settings
 
 LOG = logging.getLogger("emkay-home")
 _peers = {"plugin": None, "bus": None}
+#: where the house's group meets: the house's peers reads it as a folder,
+#: the Emkays as https://<house>/peers-store/ (app.PeersStore)
+STORE = settings.DATA / "peers-store"
+STORE_USER = "emkay"
+CODE_PREFIX = "OVOS-PEERS-HOUSE-1:"
 
 
 def config() -> dict:
@@ -40,6 +58,19 @@ def _start_now() -> None:
     # no My Emkay in the house: a sync state that is never there
     plugin = PeersPlugin(bus=bus, config=config(), state=state, sync_file=state / "no-my-emkay.json")
     _peers.update(plugin=plugin, bus=bus)
+    ensure_house(plugin)
+
+
+def ensure_house(plugin) -> None:
+    """The house's group, meeting in the house itself – made once."""
+    house = plugin.state.get("house") or {}
+    if house.get("secret") and (house.get("storage") or {}).get("type") == "folder":
+        return
+    from ovos_phal_plugin_sync import crypto
+    STORE.mkdir(parents=True, exist_ok=True)
+    plugin._use_house(crypto.new_secret(), {"type": "folder", "path": str(STORE)})
+    plugin._plan(0.1)
+    LOG.info("the house's group is made: the house is its own meeting place")
 
 
 async def start() -> None:
@@ -55,11 +86,102 @@ async def start() -> None:
         LOG.warning("could not start peers: %s", e)
 
 
-def summary() -> dict | None:
-    """For the house page: is the house started, and how many devices borrow."""
+def _secret():
+    plugin = _peers["plugin"]
+    return ((plugin.state.get("house") or {}).get("secret")) if plugin else None
+
+
+def store_password(secret: str = None) -> str:
+    """The password the Emkays use for the house's meeting place: made from
+    the house's secret, so it is in the join code and nowhere else."""
+    secret = secret or _secret()
+    if not secret:
+        return ""
+    raw = base64.urlsafe_b64decode(secret + "=" * (-len(secret) % 4))
+    return base64.urlsafe_b64encode(hmac.new(raw, b"emkay-home peers store\x01", hashlib.sha256).digest()
+                                    ).decode().rstrip("=")
+
+
+def store_folder():
+    """The one folder of the meeting place in use: the house group's."""
+    secret = _secret()
+    if not secret:
+        return None
+    from ovos_phal_plugin_peers.rendezvous import peers_secret
+    from ovos_phal_plugin_sync import crypto
+    return crypto.group_id(peers_secret(secret))
+
+
+def join_code(base_url: str):
+    """The code an Emkay joins the house with: the secret, and the house as
+    the place to meet (base_url: https://<the house as the phone named it>)."""
+    secret = _secret()
+    if not secret:
+        return None
+    storage = {"type": "webdav", "url": f"{base_url}/peers-store", "user": STORE_USER,
+               "password": store_password(secret)}
+    raw = json.dumps({"s": secret, "st": storage}, separators=(",", ":"))
+    return CODE_PREFIX + base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
+
+
+def _removed(plugin) -> set:
+    return set(plugin.state.get("removed") or [])
+
+
+def emkays() -> list:
+    """The Emkays that think for themselves and borrow from the house, for the
+    house page: name, connected now, and whether they may control the home."""
+    plugin = _peers["plugin"]
+    if plugin is None:
+        return []
+    out = []
+    offer = plugin.exchange.offers.get("ovos.home")
+    gone = _removed(plugin)
+    for d in plugin.exchange.status()["devices"]:
+        if d["group"] != "house" or d["id"] in gone:
+            continue
+        may = plugin._allowed(d["id"], offer) if offer else set()
+        out.append({"id": d["id"], "name": d["name"], "online": d["online"],
+                    "control": "control" in may})
+    return out
+
+
+def _set_permit(plugin, device, groups):
+    with plugin.lock:
+        plugin.state.setdefault("permits", {}).setdefault(device, {})["ovos.home"] = groups
+        plugin._save("state.json", plugin.state)
+
+
+def permit(device: str, control: bool) -> bool:
+    """May this Emkay control the home, or only ask?"""
+    plugin = _peers["plugin"]
+    if plugin is None or device not in plugin.exchange.known:
+        return False
+    _set_permit(plugin, device, ["read", "control"] if control else ["read"])
+    return True
+
+
+def remove(device: str) -> bool:
+    """Take an Emkay out of the house: it may borrow nothing any more and
+    isn't listed. (It still knows the house's code; to shut it out of the
+    meeting place too, the house would need a new code for everyone.)"""
+    plugin = _peers["plugin"]
+    if plugin is None or device not in plugin.exchange.known:
+        return False
+    _set_permit(plugin, device, [])
+    with plugin.lock:
+        plugin.state["removed"] = sorted(_removed(plugin) | {device})
+        plugin._save("state.json", plugin.state)
+    link = plugin.exchange.links.get(device)
+    if link is not None:
+        link.close()
+    return True
+
+
+def summary():
+    """For the house page: how many Emkays borrow the home, and how many are here now."""
     plugin = _peers["plugin"]
     if plugin is None:
         return None
-    s = plugin.exchange.status()
-    return {"house": bool((plugin.state.get("house") or {}).get("secret")),
-            "devices": len(s["devices"]), "online": sum(1 for d in s["devices"] if d["online"])}
+    rows = emkays()
+    return {"emkays": len(rows), "online": sum(1 for r in rows if r["online"])}
