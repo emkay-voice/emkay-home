@@ -15,7 +15,18 @@
     <img src="/static/icon.svg" alt="">
     <h1>EMKAY<small>HOME</small></h1>
   </header>
-  <section class="card">
+  <section class="card hidden" id="where">
+    <h2 data-i18n="pair.where.title"></h2>
+    <button class="choice" id="think-here">
+      <b><span data-i18n="pair.where.here"></span> <small class="tag" data-i18n="pair.where.recommended"></small></b>
+      <span data-i18n="pair.where.here.hint"></span>
+    </button>
+    <button class="choice ghost" id="think-house">
+      <b data-i18n="pair.where.house"></b>
+      <span data-i18n="pair.where.house.hint"></span>
+    </button>
+  </section>
+  <section class="card" id="msg-card">
     <p id="msg" class="lead" data-i18n="pair.connecting"></p>
   </section>
 </main>

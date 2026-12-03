@@ -1,8 +1,8 @@
 # Emkay Home
 
 **The OpenVoiceOS for the house** – the one your Emkays – phones, tablets, PCs and TVs with
-[Emkay](https://emkay.ai) – are satellites of. As easy as Emkay itself: open
-the page, tap here and there, and you're up.
+[Emkay](https://emkay.ai) – think in, or borrow the home from. As easy as
+Emkay itself: open the page, tap here and there, and you're up.
 
 > **Status: early alpha.** Docker compose with OVOS, hivemind-core and the
 > house page; "Add an Emkay" with a QR code; the house's own certificate;
@@ -178,11 +178,34 @@ before.
 3. The welcome page checks whether the device trusts the house's certificate.
    If not, it offers the certificate and a short guide for the device's system;
    if so, it goes straight on to `https://<house>/pair#t=<code>`.
-4. That page trades the code (once) for a new hivemind-core client of its
-   own and opens Emkay – from the house, `https://<house>/emkay/` – with the
-   pairing link `#hivemind=<base64 JSON>`: host, port 443, path `/hivemind`,
-   key, password, language – and the Noise PSK, worked out by the house (see
-   below). Emkay saves it and is a satellite of the house from then on.
+4. That page asks **where Emkay should think**:
+   - **Here on the device** (recommended): Emkay keeps its own brain and only
+     borrows the home from the house, with
+     [ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers)
+     (`emkay_home/peers.py`). The code is traded (once) for the house's
+     peers code, and Emkay opens with `#house=<code>&name=<name>`; it joins
+     the house and connects to it over WebRTC on the LAN, with no STUN.
+   - **In the house**: the code is traded (once) for a new hivemind-core
+     client of its own, and Emkay opens – from the house,
+     `https://<house>/emkay/` – with the pairing link
+     `#hivemind=<base64 JSON>`: host, port 443, path `/hivemind`, key,
+     password, language – and the Noise PSK, worked out by the house (see
+     below). Emkay saves it and is a satellite of the house from then on.
+
+   Both are in the house page's one list of Emkays, with how each thinks; for
+   one that thinks for itself, a switch says whether it may control the home
+   or only ask.
+
+### The house is its own meeting place
+
+Devices with peers find each other through sealed files in a storage. For the
+house that storage is the house itself: `DATA/peers-store`, which the house's
+peers reads as a folder and the Emkays reach as `https://<house>/peers-store/`
+(a small part of WebDAV, `app.PeersStore`, with a password made from the
+house's secret – it is in the code and nowhere else). No GitHub, no Nextcloud,
+no account; the address and certificate are the ones the Emkays already trust
+from being added. An Emkay on the work PC can't reach it and doesn't need to:
+peers lends on the LAN only, and My Emkay (sync) is what crosses networks.
 
 ### HiveMind 5
 

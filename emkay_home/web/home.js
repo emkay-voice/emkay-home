@@ -161,29 +161,56 @@ $("logout").onclick = async () => { await api("/api/logout", {}); location.reloa
 // --- the paired Emkays ------------------------------------------------------
 
 async function refresh() {
-  const { clients } = await api("/api/clients");
-  state.clients = clients;
+  // one list: the Emkays that think in the house (satellites, HiveMind) and
+  // the ones that think for themselves and borrow the home (peers)
+  const [{ clients }, shared] = await Promise.all([
+    api("/api/clients"),
+    api("/api/peers").catch(() => ({ emkays: [] })),
+  ]);
+  const borrowers = shared.emkays || [];
+  state.clients = [...clients, ...borrowers];
   status();
-  show("empty", clients.length === 0);
-  $("emkays").replaceChildren(...clients.map((c) => {
+  show("empty", state.clients.length === 0);
+  const row = (name, line, buttons) => {
     const li = document.createElement("li");
     const who = document.createElement("span");
-    who.textContent = c.name;
+    who.textContent = name;
     const seen = document.createElement("span");
     seen.className = "seen";
-    seen.textContent = c.last_seen ? t("list.seen", { when: when(c.last_seen) }) : t("list.never");
-    who.append(seen);
+    seen.textContent = line;
+    who.append(seen, ...buttons.filter((b) => b.classList.contains("may")));
+    li.append(who, ...buttons.filter((b) => !b.classList.contains("may")));
+    return li;
+  };
+  const remove = (name, go) => {
     const rm = document.createElement("button");
     rm.className = "danger";
     rm.textContent = t("list.remove");
     rm.onclick = async () => {
-      if (!confirm(t("list.confirm", { name: c.name }))) return;
-      await api("/api/clients/remove", { id: c.id });
+      if (!confirm(t("list.confirm", { name }))) return;
+      await go();
       refresh();
     };
-    li.append(who, rm);
-    return li;
-  }));
+    return rm;
+  };
+  $("emkays").replaceChildren(
+    ...borrowers.map((e) => {
+      const may = document.createElement("button");
+      may.className = "ghost may";
+      may.textContent = `${e.control ? "●" : "○"} ${t(e.control ? "list.may_control" : "list.may_ask")}`;
+      may.setAttribute("role", "switch");
+      may.setAttribute("aria-checked", String(e.control));
+      may.onclick = async () => {
+        await api("/api/peers", { id: e.id, control: !e.control });
+        refresh();
+      };
+      return row(e.name, `${t("list.thinks_here")} · ${t(e.online ? "list.here_now" : "list.not_here")}`,
+                 [may, remove(e.name, () => api("/api/peers", { id: e.id, remove: true }))]);
+    }),
+    ...clients.map((c) => row(c.name,
+      `${t("list.thinks_house")} · ${c.last_seen ? t("list.seen", { when: when(c.last_seen) }) : t("list.never")}`,
+      [remove(c.name, () => api("/api/clients/remove", { id: c.id }))])),
+  );
 }
 
 // --- add an Emkay -----------------------------------------------------------
@@ -378,7 +405,8 @@ let homeTimer = null;
 async function homeSummary() {
   clearTimeout(homeTimer);
   let h;
-  try { ({ home: h } = await api("/api/home/summary")); } catch { return; }
+  let shared = null;
+  try { ({ home: h, shared } = await api("/api/home/summary")); } catch { return; }
   state.home = h;
   status();
   let text;
@@ -386,6 +414,7 @@ async function homeSummary() {
   else {
     const paired = h.brands.filter((b) => b.status === "ok").map((b) => b.display_name);
     text = h.devices ? t("home.summary", { brands: paired.join(" · "), devices: h.devices, rooms: h.rooms }) : t("home.none");
+    if (h.devices && shared?.emkays) text += ` · ${t("home.shared", { n: shared.emkays })}`;
   }
   $("home-summary").textContent = text;
   $("home-summary-2").textContent = text;
