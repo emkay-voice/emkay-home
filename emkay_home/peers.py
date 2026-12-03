@@ -59,6 +59,26 @@ def _start_now() -> None:
     plugin = PeersPlugin(bus=bus, config=config(), state=state, sync_file=state / "no-my-emkay.json")
     _peers.update(plugin=plugin, bus=bus)
     ensure_house(plugin)
+    use_house_pairing(plugin, bus)
+
+
+def use_house_pairing(plugin, bus) -> None:
+    """The control panel's page "Shared between devices" shows the house's
+    code as a QR code. In the house that is the house's own way in – the
+    pairing link of "Add an Emkay", which asks where Emkay should think and
+    carries the code that works from a phone (the house as the meeting place,
+    over https) – not the house's own folder code. As a link it can also be
+    opened or copied on a PC with no camera."""
+    bus.remove("ovos.peers.house.pair", plugin.handle_house_pair)
+
+    def pair(message):
+        from . import app, house
+        host = str((message.data or {}).get("host") or "")
+        if not host or house.is_loopback(host):
+            host = house.lan_ip()
+        inv = app.new_invite("", host)
+        bus.emit(message.response({"code": inv["url"], "seconds": inv["seconds"]}))
+    bus.on("ovos.peers.house.pair", pair)
 
 
 def ensure_house(plugin) -> None:
