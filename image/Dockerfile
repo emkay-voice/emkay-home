@@ -20,7 +20,9 @@ RUN groupadd --gid 1000 emkay && useradd --uid 1000 --gid 1000 -m emkay \
  && chown -R emkay:emkay /data /requests /speech /ovos-config /emkay-site /home/emkay
 
 COPY image/requirements.txt /tmp/requirements.txt
-RUN pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt
+# a current pip first: the image's own pip backtracks too deep on the house's
+# many packages (resolution-too-deep), a current one resolves them at once
+RUN pip install -U pip && pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt
 # Piper's list of voices (voices.json), for the house's voice on the house
 # page – the plugin itself runs in emkay_home_tts; only its list is read here
 RUN pip install --no-deps --pre ovos-tts-plugin-piper
