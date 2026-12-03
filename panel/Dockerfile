@@ -49,7 +49,7 @@ RUN pip install --no-deps /src && rm -rf /src
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3"
 # lending the home to Emkays that think for themselves (emkay_home/peers.py),
 # for its page "Shared between devices": the house, its code, who may do what
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.0.1a7"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.0.1a8"
 COPY panel/system.conf /opt/emkay/system.conf
 COPY panel/emkay-home-logo.svg /opt/emkay/emkay-home-logo.svg
 ENV MYCROFT_SYSTEM_CONFIG=/opt/emkay/system.conf
