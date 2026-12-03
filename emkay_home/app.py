@@ -278,6 +278,9 @@ class Open(Base):
         self.set_header("Access-Control-Allow-Origin", "*")
         self.set_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
         self.set_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        # an Emkay from app.emkay.ai joining the house with the pairing link
+        # (Redeem) reaches the house on the LAN: Private Network Access
+        self.set_header("Access-Control-Allow-Private-Network", "true")
 
     def options(self, *args):
         self.set_status(204)
