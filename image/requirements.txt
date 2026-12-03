@@ -19,6 +19,9 @@ ovos-home-plugin-homeassistant>=0.1.0a1
 ovos-home-plugin-dirigera>=0.1.0a1
 ovos-home-plugin-hue>=0.1.0a1
 ovos-home-plugin-shelly>=0.1.0a1
+# ... lent to Emkays that think for themselves: they borrow the home over
+# WebRTC on the LAN, no STUN (emkay_home/peers.py, #55)
+ovos-PHAL-plugin-peers[webrtc]>=0.0.1a3
 # what the house itself sends out and fetches (Emkay, Blocks, the brands'
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
 ovos-network-log>=0.1.0a2
