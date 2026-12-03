@@ -58,7 +58,7 @@
         <ul id="emkays" class="emkays"></ul>
       </section>
 
-      <a class="card row-link" href="#/settings/home">
+      <a class="card row-link" href="#/home">
         <img class="ico" src="/static/icons/home.svg" alt=""><span class="grow"><b data-i18n="home.title"></b><small id="home-summary"></small></span><span class="chev">›</span>
       </a>
 
@@ -147,19 +147,22 @@
     <section data-view="settings" class="view hidden">
       <a class="back" href="#/" data-i18n="nav.back"></a>
       <h2 class="view-title" data-i18n="settings.title"></h2>
-      <a class="card row-link" href="#/settings/home"><img class="ico" src="/static/icons/home.svg" alt=""><span class="grow"><b data-i18n="home.title"></b><small id="home-summary-2"></small></span><span class="chev">›</span></a>
       <a class="card row-link" href="#/settings/speech"><img class="ico" src="/static/icons/speech.svg" alt=""><span class="grow"><b data-i18n="speech.title"></b><small id="speech-summary"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" href="#/settings/ha"><img class="ico" src="/static/icons/ha.svg" alt=""><span class="grow"><b data-i18n="ha.title"></b><small id="ha-summary"></small></span><span class="chev">›</span></a>
       <a class="card row-link" href="#/settings/lang"><img class="ico" src="/static/icons/lang.svg" alt=""><span class="grow"><b data-i18n="lang.title"></b><small id="lang-summary"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" href="#/settings/ca"><img class="ico" src="/static/icons/ca.svg" alt=""><span class="grow"><b data-i18n="ca.title"></b><small data-i18n="ca.row"></small></span><span class="chev">›</span></a>
-      <a class="card row-link" href="#/settings/emkay"><img class="ico" src="/static/icons/emkay.svg" alt=""><span class="grow"><b data-i18n="emkay.row"></b><small id="emkay-summary"></small></span><span class="chev">›</span></a>
       <a class="card row-link" id="panel-open" target="_blank" rel="noopener"><img class="ico" src="/static/icons/panel.svg" alt=""><span class="grow"><b data-i18n="panel.title"></b><small data-i18n="panel.lead"></small></span><span class="chev">↗</span></a>
+      <!-- what few need: folded away -->
+      <details class="advanced">
+        <summary data-i18n="settings.advanced"></summary>
+        <a class="card row-link" href="#/settings/ca"><img class="ico" src="/static/icons/ca.svg" alt=""><span class="grow"><b data-i18n="ca.title"></b><small data-i18n="ca.row"></small></span><span class="chev">›</span></a>
+        <a class="card row-link" href="#/settings/emkay"><img class="ico" src="/static/icons/emkay.svg" alt=""><span class="grow"><b data-i18n="emkay.row"></b><small id="emkay-summary"></small></span><span class="chev">›</span></a>
+      </details>
       <div class="row"><button id="logout" class="ghost" data-i18n="logout"></button></div>
     </section>
 
-    <!-- the home: the brands, and the way on to naming things -->
-    <section data-view="settings/home" class="view hidden">
-      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+    <!-- the home: where its lights come from (the brands and Home Assistant),
+         and the way on to naming things -->
+    <section data-view="home" class="view hidden">
+      <a class="back" href="#/" data-i18n="nav.back"></a>
       <section class="card">
         <h2 class="with-icon"><img class="ico" src="/static/icons/home.svg" alt=""><span data-i18n="home.title"></span></h2>
         <p class="note" data-i18n="home.lead"></p>
@@ -197,8 +200,8 @@
     </section>
 
     <!-- Home Assistant: the house and its Emkays as devices there (ha.py) -->
-    <section data-view="settings/ha" class="view hidden">
-      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+    <section data-view="home/ha" class="view hidden">
+      <a class="back" href="#/home" data-i18n="nav.back"></a>
       <section class="card" id="ha-card">
         <h2 class="with-icon"><img class="ico" src="/static/icons/ha.svg" alt=""><span data-i18n="ha.title"></span></h2>
         <p class="note" data-i18n="ha.lead"></p>

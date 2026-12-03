@@ -28,8 +28,12 @@ function fillLangs(select, langs, current) {
 
 // --- views ------------------------------------------------------------------
 
+//: where the home and Home Assistant were before they moved to the front page
+const MOVED = { "settings/home": "home", "settings/ha": "home/ha" };
+
 function route() {
   const view = location.hash.replace(/^#\/?/, "").split("?")[0];
+  if (MOVED[view]) { location.replace("#/" + MOVED[view]); return; }
   let found = false;
   for (const el of document.querySelectorAll("[data-view]")) {
     const on = el.dataset.view === view;
@@ -39,7 +43,8 @@ function route() {
   if (!found) document.querySelector('[data-view=""]').classList.remove("hidden");
   document.body.classList.toggle("sub", found && view !== "");
   if (view === "guardian") guardian();
-  if (view === "settings/home") homeSummary();
+  if (view === "home") { homeSummary(); homeAssistant(); }
+  if (view === "home/ha") homeAssistant();
   if (view === "skills") houseSkills();
   if (view === "code") codeAccess();
   scrollTo(0, 0);
@@ -359,7 +364,7 @@ async function homeAssistant() {
   try { s = await api("/api/ha"); } catch { return; }
   state.ha = s;
   status();
-  $("ha-summary").textContent = s.connected ? t(s.state === "ready" ? "home.brand.ok" : "status.ha_waiting") : t("ha.not_connected");
+  sources();
   show("ha-connect", !s.connected);
   show("ha-linked", s.connected);
   if (!s.connected) return;
@@ -395,7 +400,7 @@ function haReturned() {
     $("ha-error").textContent = t("ha.failed");
     show("ha-error");
   }
-  location.hash = "#/settings/ha";
+  location.hash = "#/home/ha";
 }
 
 // --- the home: its brands, and how much it has ------------------------------------
@@ -417,19 +422,38 @@ async function homeSummary() {
     if (h.devices && shared?.emkays) text += ` · ${t("home.shared", { n: shared.emkays })}`;
   }
   $("home-summary").textContent = text;
-  $("home-summary-2").textContent = text;
   show("home-starting", !h);
-  $("brands").replaceChildren(...(h?.brands || []).map((b) => {
-    const li = document.createElement("li");
-    const name = document.createElement("b");
-    name.textContent = b.display_name;
-    const st = document.createElement("span");
-    st.className = `brand-state ${b.status}`;
-    st.textContent = t(`home.brand.${b.status}`);
-    li.append(name, st);
-    return li;
-  }));
+  sources();
   if (!h || h.brands.some((b) => b.status === "starting")) homeTimer = setTimeout(homeSummary, 4000);
+}
+
+// Where the home's lights come from, one row each: the brands (paired in the
+// control panel) and Home Assistant (its own page here).
+function sources() {
+  const row = (name, status, label, href, own) => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = href || "#/home";
+    if (!own) { a.target = "_blank"; a.rel = "noopener"; }
+    const b = document.createElement("b");
+    b.textContent = name;
+    const st = document.createElement("span");
+    st.className = `brand-state ${status}`;
+    st.textContent = label;
+    const chev = document.createElement("span");
+    chev.className = "chev";
+    chev.textContent = own ? "›" : "↗";
+    a.append(b, st, chev);
+    li.append(a);
+    return li;
+  };
+  const panel = $("home-panel").href;
+  const rows = (state.home?.brands || []).map((b) => row(b.display_name, b.status, t(`home.brand.${b.status}`), panel, false));
+  const ha = state.ha;
+  rows.push(row("Home Assistant", ha?.connected ? (ha.state === "ready" ? "ok" : "starting") : "not_paired",
+    ha ? (ha.connected ? t(ha.state === "ready" ? "home.brand.ok" : "status.ha_waiting") : t("ha.not_connected")) : "",
+    "#/home/ha", true));
+  $("brands").replaceChildren(...rows);
 }
 
 // --- the house's own skills, made in Emkay Blocks ---------------------------------
