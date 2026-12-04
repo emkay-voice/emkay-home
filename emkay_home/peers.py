@@ -46,7 +46,23 @@ CODE_PREFIX = "OVOS-PEERS-HOUSE-1:"
 
 
 def config() -> dict:
-    return {"offer": ["ovos.home"], "offer_groups": {"ovos.home": ["read", "control"]}}
+    """What the house lends: the home, and its assistant once it is turned
+    on (assistant.py) – off until then, so nothing is offered that isn't there."""
+    from . import assistant
+    offer, groups = ["ovos.home"], {"ovos.home": ["read", "control"]}
+    if assistant.on():
+        offer.append("ovos.persona")
+        groups["ovos.persona"] = ["read"]
+    return {"offer": offer, "offer_groups": groups}
+
+
+def lend_again() -> None:
+    """What the house lends changed (the assistant on or off): tell the Emkays."""
+    plugin = _peers["plugin"]
+    if plugin is None:
+        return
+    plugin.config.update(config())
+    plugin.exchange.set_offers(plugin._offers())
 
 
 def _start_now() -> None:
@@ -173,8 +189,9 @@ def _readmit(plugin, devices) -> None:
         return
     with plugin.lock:
         plugin.state["removed"] = sorted(gone - {d["id"] for d in back})
-        for d in back:   # as a new one: it may control the home
-            plugin.state.setdefault("permits", {}).setdefault(d["id"], {}).pop("ovos.home", None)
+        for d in back:   # as a new one: it may control the home and ask the assistant
+            for ns in LENT:
+                plugin.state.setdefault("permits", {}).setdefault(d["id"], {}).pop(ns, None)
         plugin._save("state.json", plugin.state)
     _peers["readmit"] = None
     LOG.info("added to the house again: %s", ", ".join(d["name"] for d in back))
@@ -199,9 +216,14 @@ def emkays() -> list:
     return out
 
 
-def _set_permit(plugin, device, groups):
+#: everything the house may lend: a removed Emkay may use none of it
+LENT = ("ovos.home", "ovos.persona")
+
+
+def _set_permit(plugin, device, groups, offers=("ovos.home",)):
     with plugin.lock:
-        plugin.state.setdefault("permits", {}).setdefault(device, {})["ovos.home"] = groups
+        for ns in offers:
+            plugin.state.setdefault("permits", {}).setdefault(device, {})[ns] = groups
         plugin._save("state.json", plugin.state)
 
 
@@ -221,7 +243,7 @@ def remove(device: str) -> bool:
     plugin = _peers["plugin"]
     if plugin is None or device not in plugin.exchange.known:
         return False
-    _set_permit(plugin, device, [])
+    _set_permit(plugin, device, [], LENT)
     with plugin.lock:
         plugin.state["removed"] = sorted(_removed(plugin) | {device})
         plugin._save("state.json", plugin.state)

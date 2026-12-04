@@ -828,7 +828,8 @@ host_tz() {
 fetch_setup() {
   $SUDO mkdir -p "$DIR/compose" "$DIR/caddy" || return 1
   local f
-  for f in compose/docker-compose.yml compose/.env.example caddy/Caddyfile; do
+  # assistant*.yml: Ollama for the house's assistant, added only when wanted (compose/assistant.yml)
+  for f in compose/docker-compose.yml compose/assistant.yml compose/assistant-gpu.yml compose/.env.example caddy/Caddyfile; do
     curl -fsSL "$RAW/$REF/$f" | $SUDO tee "$DIR/$f.new" > /dev/null || return 1
     $SUDO mv "$DIR/$f.new" "$DIR/$f"
   done
