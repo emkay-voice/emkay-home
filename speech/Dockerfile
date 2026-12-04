@@ -36,7 +36,8 @@ RUN groupadd --gid 1000 ovos && useradd --uid 1000 --gid 1000 -m ovos \
 # the alpha channel, as Emkay and the rest of the house follow it;
 # onnx-asr[hub]: it fetches its models from Hugging Face
 ARG OVOS_RELEASES_REF=main
-RUN pip install --pre ovos-stt-http-server ovos-tts-server \
+# opentelemetry-api held below 1.46, which breaks fastapi 0.165 (panel/Dockerfile)
+RUN pip install --pre ovos-stt-http-server ovos-tts-server "opentelemetry-api<1.46" \
       ovos-stt-plugin-onnx-asr "onnx-asr[hub]" ovos-tts-plugin-piper \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 

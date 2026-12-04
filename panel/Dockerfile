@@ -29,7 +29,10 @@ RUN groupadd --gid 1000 ovos && useradd --uid 1000 --gid 1000 -m ovos \
 
 # the alpha channel, as the panel and Emkay follow it
 ARG OVOS_RELEASES_REF=main
-RUN pip install --pre "ovos-control-panel>=0.0.1a105" \
+# opentelemetry-api 1.46.0 (2026-12-04) breaks fastapi 0.165's telemetry
+# (get_logger() takes 1 positional argument): every page answered 500. Held
+# below it until fastapi follows
+RUN pip install --pre "ovos-control-panel>=0.0.1a105" "opentelemetry-api<1.46" \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 
 # Emkay Home as a distribution of the panel: its system layer of
@@ -49,7 +52,11 @@ RUN pip install --no-deps /src && rm -rf /src
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3"
 # lending the home to Emkays that think for themselves (emkay_home/peers.py),
 # for its page "Shared between devices": the house, its code, who may do what
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.0.1a11"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.0.1a14"
+# the family's calendars (emkay_home/calendars.py), for its page "Calendar": only
+# its controlpanel.json is read here; the page talks to the manager over the bus.
+# ics too, so the page knows calendar addresses can be added
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.0a4" "ovos-calendar-plugin-ics>=0.1.0a1"
 # the house's personas (the house's assistant, emkay_home/assistant.py): ovos-persona
 # runs in ovos_core, but the panel's Personas page is shown, can check a persona
 # and lists its solvers only where ovos-persona and the solver plugins are

@@ -46,14 +46,27 @@ CODE_PREFIX = "OVOS-PEERS-HOUSE-1:"
 
 
 def config() -> dict:
-    """What the house lends: the home, and its assistant once it is turned
-    on (assistant.py) – off until then, so nothing is offered that isn't there."""
+    """What the house lends: the home, the family's calendar and lists
+    (calendars.py; alongside each Emkay's own), and its assistant once it is
+    turned on (assistant.py) – off until then, so nothing is offered that
+    isn't there."""
     from . import assistant
     offer, groups = ["ovos.home"], {"ovos.home": ["read", "control"]}
+    if _has_calendar():
+        offer += ["ovos.calendar", "ovos.lists"]
+        groups.update({"ovos.calendar": ["read", "control"], "ovos.lists": ["read", "control"]})
     if assistant.on():
         offer.append("ovos.persona")
         groups["ovos.persona"] = ["read"]
     return {"offer": offer, "offer_groups": groups}
+
+
+def _has_calendar() -> bool:
+    try:
+        import ovos_phal_plugin_calendar  # noqa: F401
+        return True
+    except ImportError:
+        return False
 
 
 def lend_again() -> None:
@@ -217,7 +230,7 @@ def emkays() -> list:
 
 
 #: everything the house may lend: a removed Emkay may use none of it
-LENT = ("ovos.home", "ovos.persona")
+LENT = ("ovos.home", "ovos.persona", "ovos.calendar", "ovos.lists")
 
 
 def _set_permit(plugin, device, groups, offers=("ovos.home",)):
