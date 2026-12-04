@@ -29,7 +29,10 @@ RUN groupadd --gid 1000 ovos && useradd --uid 1000 --gid 1000 -m ovos \
 
 # the alpha channel, as the panel and Emkay follow it
 ARG OVOS_RELEASES_REF=main
-RUN pip install --pre "ovos-control-panel>=0.0.1a105" \
+# opentelemetry-api 1.46.0 (2026-12-04) breaks fastapi 0.165's telemetry
+# (get_logger() takes 1 positional argument): every page answered 500. Held
+# below it until fastapi follows
+RUN pip install --pre "ovos-control-panel>=0.0.1a105" "opentelemetry-api<1.46" \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 
 # Emkay Home as a distribution of the panel: its system layer of
