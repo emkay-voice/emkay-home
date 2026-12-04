@@ -50,6 +50,12 @@ RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3"
 # lending the home to Emkays that think for themselves (emkay_home/peers.py),
 # for its page "Shared between devices": the house, its code, who may do what
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.0.1a11"
+# the house's personas (the house's assistant, emkay_home/assistant.py): ovos-persona
+# runs in ovos_core, but the panel's Personas page is shown, can check a persona
+# and lists its solvers only where ovos-persona and the solver plugins are
+# installed – here too, so the panel shows the same personas the house has
+RUN pip install --pre ovos-persona ovos-openai-plugin \
+      -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 COPY panel/system.conf /opt/emkay/system.conf
 COPY panel/emkay-home-logo.svg /opt/emkay/emkay-home-logo.svg
 ENV MYCROFT_SYSTEM_CONFIG=/opt/emkay/system.conf
