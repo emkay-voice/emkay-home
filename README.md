@@ -98,6 +98,7 @@ a device with Emkay                             the house (docker compose, host 
 | `emkay_home_panel` | this repo ([`panel/`](panel/Dockerfile)) | the stock [OpenVoiceOS control panel](https://github.com/OpenVoiceOS/ovos-control-panel) for the house's OVOS, on localhost |
 | `emkay_home_stt`, `emkay_home_tts` | this repo ([`speech/`](speech/Dockerfile)) | speech in the house, when chosen: the stock `ovos-stt-server` with OpenVoiceOS' onnx-asr plugin (a model per language) and `ovos-tts-server` with Piper. Until then they wait, doing nothing |
 | `emkay_home_restarter` | `docker:cli` | restarts `ovos_core` (a new language) and the speech servers (a new choice) when the house page asks; the only thing with the Docker socket, and no network |
+| `emkay_home_ollama` | `ollama/ollama` – optional, [`compose/assistant.yml`](compose/assistant.yml) | the house's assistant's model, on localhost only; not there unless added |
 | `caddy` | `caddy:2` | one https address for everything, with the house's own certificate ([`caddy/Caddyfile`](caddy/Caddyfile)): the house page at `/`, hivemind-core at `/hivemind`, Emkay at `/emkay/`, Emkay Blocks at `/blocks/`, the control panel on port 8500 |
 
 Emkay Home is a profile and a page on top of stock OpenVoiceOS, not a fork:
@@ -284,6 +285,44 @@ minutes. Using it from Emkay is
 `python tools/speak.py <house> pairing.json` tries it out the way an Emkay
 would (the e2e workflow does): the house says something and hears it back,
 with how long each took.
+
+### The house's assistant: off until you turn it on
+
+A tablet can't run a large model; the house can. When an Emkay doesn't know,
+it can ask the house's assistant – a model the house lends to the Emkays
+with peers (the `ovos.persona` offer,
+[peers' docs/LENDING.md](https://github.com/emkay-voice/ovos-PHAL-plugin-peers/blob/dev/docs/LENDING.md)
+part 4). Each Emkay keeps thinking for itself: only when nothing on it
+matched does [ovos-skill-house-persona](https://github.com/emkay-voice/ovos-skill-house-persona)
+ask the house, and only if that Emkay has it turned on (*Where should Emkay
+think?*) – the text of the question then goes to the house.
+
+**Off by default**, and nothing in the house changes until it is turned on:
+no persona, nothing lent, no model. "The house's assistant" on the house
+page (Settings) turns it on with a model server:
+
+- **Ollama in the house** – add it next to the rest (it listens on localhost
+  only), then choose a model on the house page; the house suggests one for
+  the machine and Ollama downloads it:
+
+  ```sh
+  cd /opt/emkay-home/compose
+  docker compose -f docker-compose.yml -f assistant.yml up -d
+  # with an NVIDIA GPU and the NVIDIA Container Toolkit:
+  docker compose -f docker-compose.yml -f assistant.yml -f assistant-gpu.yml up -d
+  ```
+
+- **One you already have** – any OpenAI-compatible server on the LAN (an
+  Ollama on the PC with the big graphics card, LM Studio, …): type its
+  address and pick one of its models.
+
+Turning it on writes the house's persona (`ovos-chat-openai-plugin` against
+the server) into ovos_core's personas, has ovos_core install
+`ovos-openai-plugin`, makes ovos-persona ignore personas from plugins (that
+package brings a demo persona pointing at a server on the internet – the
+Emkays must never be handed that), lends `ovos.persona`, and restarts
+ovos_core. The persona doesn't catch what the house's own pipeline doesn't
+know; it answers the Emkays. Off takes it all back.
 
 ### Emkay, served from the house
 

@@ -97,6 +97,8 @@ services:
       - emkay_home_data:/data
       - emkay_home_requests:/requests
       - emkay_home_speech:/speech
+      # the house's assistant is written here when it is turned on (assistant.py)
+      - ovos_persona:/ovos-persona
       - emkay_site:/emkay-site
       - ovos_config:/ovos-config
       # the same OVOS config for hivemind-core: the sessions it makes for the

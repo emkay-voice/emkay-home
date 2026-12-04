@@ -46,6 +46,7 @@ function route() {
   if (view === "home") { homeSummary(); homeAssistant(); }
   if (view === "home/ha") homeAssistant();
   if (view === "skills") houseSkills();
+  if (view === "settings/assistant") assistant();
   if (view === "code") codeAccess();
   scrollTo(0, 0);
 }
@@ -101,11 +102,12 @@ function codeAccess() {
 }
 
 // what the status card says, gathered from the parts below
-const state = { clients: null, speech: null, ha: null, guardian: null, home: null, emkay: null };
+const state = { clients: null, speech: null, assistant: null, ha: null, guardian: null, home: null, emkay: null };
 
 function status() {
   const problems = [];
   if (state.speech?.status?.state === "error") problems.push(t("status.speech_error"));
+  if (["unreachable", "missing", "error"].includes(state.assistant?.status?.state)) problems.push(t("status.assistant_error"));
   if (state.ha?.connected && state.ha.state !== "ready") problems.push(t("status.ha_waiting"));
   for (const b of state.home?.brands || []) if (b.status === "error") problems.push(t("status.brand_error", { brand: b.display_name }));
   if (state.emkay?.state === "error" || state.emkay?.blocks?.state === "error") problems.push(t("status.emkay_error"));
@@ -354,6 +356,62 @@ $("speech").onsubmit = async (e) => {
   setTimeout(() => speech(false), 500);
 };
 
+// --- the house's assistant: off, or a model server -----------------------------
+// Off by default. On, the house lends its model to the Emkays (peers), and each
+// Emkay turns asking it on itself; the text of the question then goes to the house.
+
+let assistantTimer = null;
+
+async function assistant(fill = true, url = "") {
+  clearTimeout(assistantTimer);
+  let a;
+  try { a = await api("/api/assistant" + (url ? `?url=${encodeURIComponent(url)}` : "")); } catch { return; }
+  const st = a.status.state;
+  state.assistant = { where: a.where, status: a.status };
+  status();
+  $("assistant-summary").textContent = a.where === "server" ? `${t("assistant.on")} · ${a.model}` : t("assistant.off");
+  const f = $("assistant");
+  if (fill) {
+    for (const r of f.elements.where) r.checked = r.value === (a.where === "server" ? "server" : "off");
+    $("assistant-url").value = a.url || "";
+    $("assistant-model").value = a.model || a.suggested || "";
+  }
+  $("assistant-models").replaceChildren(...a.models.map((m) => new Option(m, m)));
+  $("assistant-found").textContent = t(a.ollama_here ? "assistant.found" : "assistant.none");
+  const hw = a.hardware;
+  $("assistant-machine").textContent = t("speech.machine", { cores: hw.cores, mem: hw.mem_gb ?? "?", gpu: hw.gpu ? t("speech.gpu") : "" })
+    + (a.suggested ? " " + t("assistant.suggest", { model: a.suggested }) : "");
+  showServer();
+  $("assistant-state").textContent = st === "off" ? "" : t(`assistant.${st}`, { model: a.status.model || a.model });
+  $("assistant-state").classList.toggle("ok", st === "ready");
+  if (st === "downloading") assistantTimer = setTimeout(() => assistant(false), 5000);
+}
+
+function showServer() {
+  show("assistant-server-box", $("assistant").elements.where.value === "server");
+}
+
+$("assistant").onchange = (e) => {
+  showServer();
+  if (e.target.id === "assistant-url") assistant(false, e.target.value);   // its models
+};
+
+$("assistant").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  show("assistant-error", false);
+  try {
+    await api("/api/assistant", { where: f.get("where"), url: f.get("url"), model: f.get("model") });
+  } catch {
+    $("assistant-error").textContent = t("assistant.error");
+    show("assistant-error");
+    return;
+  }
+  show("assistant-saved");
+  setTimeout(() => show("assistant-saved", false), 2000);
+  setTimeout(() => assistant(false), 500);
+};
+
 // --- Home Assistant: the house and its Emkays as devices there ----------------
 
 let haTimer = null;
@@ -575,6 +633,7 @@ $("lang").onchange = async (e) => {
   $("lang-summary").textContent = e.target.selectedOptions[0]?.textContent || "";
   refresh();
   speech(false);
+  assistant(false);
   homeAssistant();
   homeSummary();
   guardian();
@@ -618,6 +677,7 @@ async function start() {
     refresh();
     emkay();
     speech();
+    assistant();
     homeAssistant();
     homeSummary();
     guardian();

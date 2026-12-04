@@ -1,0 +1,15 @@
+# The house's assistant on an NVIDIA GPU: add this after assistant.yml.
+#
+#   docker compose -f docker-compose.yml -f assistant.yml -f assistant-gpu.yml up -d
+#
+# Needs the NVIDIA driver and the NVIDIA Container Toolkit on the machine.
+
+services:
+  emkay_home_ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

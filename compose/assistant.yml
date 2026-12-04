@@ -1,0 +1,32 @@
+# The house's assistant, in the house: Ollama, for Emkay Home's assistant
+# (emkay_home/assistant.py). Optional – add it next to docker-compose.yml:
+#
+#   cd /opt/emkay-home/compose
+#   docker compose -f docker-compose.yml -f assistant.yml up -d
+#
+# With an NVIDIA GPU (and the NVIDIA Container Toolkit), add assistant-gpu.yml
+# too. Then turn the assistant on on the house page (Settings → The house's
+# assistant): the house finds Ollama here and downloads the model you choose.
+#
+# It listens on localhost only: the house's OVOS asks it, nothing on the LAN can.
+
+volumes:
+  ollama_models:    # the models (several GB each)
+
+services:
+  emkay_home_ollama:
+    container_name: emkay_home_ollama
+    image: docker.io/ollama/ollama:latest
+    restart: unless-stopped
+    network_mode: host
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    environment:
+      TZ: ${TZ:-UTC}
+      OLLAMA_HOST: 127.0.0.1:11434
+      # one model in memory, kept a while after the last question
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - ollama_models:/root/.ollama

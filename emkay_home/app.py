@@ -24,7 +24,7 @@ from pathlib import Path
 import tornado.iostream
 import tornado.web
 
-from . import guardian, ha, hive, home, house, panel, peers, settings, site, skills, speech
+from . import assistant, guardian, ha, hive, home, house, panel, peers, settings, site, skills, speech
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -255,6 +255,29 @@ class Speech(Base):
             speech.choose(b.get("where"), b.get("model") or None, b.get("voice") or None)
         except ValueError:
             raise tornado.web.HTTPError(400)
+        self.write({"ok": True})
+
+
+class Assistant(Base):
+    """The house's assistant: off, or a model server (assistant.py)."""
+    async def get(self):
+        self.need_login()
+        # both ask the model server: not on the page's own thread
+        loop = asyncio.get_running_loop()
+        url = self.get_argument("url", "")
+        cur, st = await asyncio.gather(loop.run_in_executor(None, assistant.current, url),
+                                       loop.run_in_executor(None, assistant.status))
+        self.write({**cur, "status": st})
+
+    async def post(self):
+        self.need_login()
+        b = self.body()
+        try:
+            await asyncio.get_running_loop().run_in_executor(
+                None, assistant.choose, b.get("where") or "off", b.get("url") or "", b.get("model") or "")
+        except ValueError as e:
+            self.set_status(400)
+            return self.write({"error": str(e)})
         self.write({"ok": True})
 
 
@@ -732,6 +755,7 @@ def make_app():
         (r"/api/panel-auth", PanelAuth),
         (r"/api/speech", Speech),
         (r"/api/speech-auth", SpeechAuth),
+        (r"/api/assistant", Assistant),
         (r"/api/house-info", HouseInfo),
         (r"/api/home", HomeNames),
         (r"/api/home/summary", HomeSummary),

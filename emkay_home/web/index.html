@@ -148,6 +148,7 @@
       <a class="back" href="#/" data-i18n="nav.back"></a>
       <h2 class="view-title" data-i18n="settings.title"></h2>
       <a class="card row-link" href="#/settings/speech"><img class="ico" src="/static/icons/speech.svg" alt=""><span class="grow"><b data-i18n="speech.title"></b><small id="speech-summary"></small></span><span class="chev">›</span></a>
+      <a class="card row-link" href="#/settings/assistant"><img class="ico" src="/static/icons/assistant.svg" alt=""><span class="grow"><b data-i18n="assistant.title"></b><small id="assistant-summary"></small></span><span class="chev">›</span></a>
       <a class="card row-link" href="#/settings/lang"><img class="ico" src="/static/icons/lang.svg" alt=""><span class="grow"><b data-i18n="lang.title"></b><small id="lang-summary"></small></span><span class="chev">›</span></a>
       <a class="card row-link" id="panel-open" target="_blank" rel="noopener"><img class="ico" src="/static/icons/panel.svg" alt=""><span class="grow"><b data-i18n="panel.title"></b><small data-i18n="panel.lead"></small></span><span class="chev">↗</span></a>
       <!-- what few need: folded away -->
@@ -195,6 +196,36 @@
             <button type="submit" data-i18n="speech.save"></button>
             <span id="speech-saved" class="ok note hidden" data-i18n="speech.saved"></span>
           </div>
+        </form>
+      </section>
+    </section>
+
+    <!-- the house's assistant: off, or a model server (assistant.py) -->
+    <section data-view="settings/assistant" class="view hidden">
+      <a class="back" href="#/settings" data-i18n="nav.back"></a>
+      <section class="card" id="assistant-card">
+        <h2 class="with-icon"><img class="ico" src="/static/icons/assistant.svg" alt=""><span data-i18n="assistant.title"></span></h2>
+        <p class="note" data-i18n="assistant.lead"></p>
+        <form id="assistant">
+          <label class="choice"><input type="radio" name="where" value="off">
+            <span><b data-i18n="assistant.off"></b><small data-i18n="assistant.off_lead"></small></span></label>
+          <label class="choice"><input type="radio" name="where" value="server">
+            <span><b data-i18n="assistant.server"></b><small data-i18n="assistant.server_lead"></small></span></label>
+          <div id="assistant-server-box" class="hidden">
+            <p class="note" id="assistant-found"></p>
+            <label for="assistant-url" data-i18n="assistant.url"></label>
+            <input id="assistant-url" name="url" type="url" placeholder="http://192.168.1.20:11434">
+            <label for="assistant-model" data-i18n="assistant.model"></label>
+            <input id="assistant-model" name="model" list="assistant-models" autocomplete="off" spellcheck="false">
+            <datalist id="assistant-models"></datalist>
+            <p class="note" id="assistant-machine"></p>
+          </div>
+          <p class="note" id="assistant-state"></p>
+          <div class="row">
+            <button type="submit" data-i18n="speech.save"></button>
+            <span id="assistant-saved" class="ok note hidden" data-i18n="speech.saved"></span>
+          </div>
+          <p class="note hidden" id="assistant-error"></p>
         </form>
       </section>
     </section>
