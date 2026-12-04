@@ -250,7 +250,7 @@ isn't signed in is sent to the house page and back. The panel edits the same
 `mycroft.conf` as `ovos_core` and asks ovos-core to install skills, so they
 land where they run. `PANEL_PORT` in `.env` moves it.
 
-The panel also has a page of the house's own, **Your Emkays**
+The panel also has a page of the house's own, **Emkays in the house**
 ([`emkay_home/controlpanel.json`](emkay_home/controlpanel.json)): add an
 Emkay with a QR code (drawn by the panel, a one-time code that works for ten
 minutes), give the Emkays in the house names, and remove one. It is the same
