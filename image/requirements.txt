@@ -25,7 +25,7 @@ ovos-PHAL-plugin-peers[webrtc]>=0.0.1a14
 # the family's calendars, lists and schedules (emkay_home/calendars.py): the
 # manager, and calendar addresses (the school's, the bins); lent with peers
 # alongside each Emkay's own
-ovos-PHAL-plugin-calendar>=0.1.0a3
+ovos-PHAL-plugin-calendar>=0.1.0a4
 ovos-calendar-plugin-ics>=0.1.0a1
 # what the house itself sends out and fetches (Emkay, Blocks, the brands'
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
