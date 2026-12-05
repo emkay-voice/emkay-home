@@ -16,9 +16,9 @@
  "emkay-home.list.status.online": "Nu verbonden",
  "emkay-home.list.status.offline": "Niet verbonden",
  "emkay-home.list.how.house": "Denkt in het huis",
- "emkay-home.list.how.control": "Denkt zelf · mag het huis bedienen",
+ "emkay-home.list.how.control": "Denkt zelf · mag bedienen en wijzigen",
  "emkay-home.list.how.ask": "Denkt zelf · mag alleen vragen",
- "emkay-home.list.control": "Laat hem het huis bedienen",
+ "emkay-home.list.control": "Laat hem bedienen en wijzigen",
  "emkay-home.list.ask": "Laat hem alleen vragen",
  "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }

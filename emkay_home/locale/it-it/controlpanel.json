@@ -16,9 +16,9 @@
  "emkay-home.list.status.online": "Connesso ora",
  "emkay-home.list.status.offline": "Non connesso",
  "emkay-home.list.how.house": "Pensa nella casa",
- "emkay-home.list.how.control": "Pensa da sé · può controllare la casa",
+ "emkay-home.list.how.control": "Pensa da sé · può comandare e cambiare",
  "emkay-home.list.how.ask": "Pensa da sé · può solo chiedere",
- "emkay-home.list.control": "Lascia che controlli la casa",
+ "emkay-home.list.control": "Lascia che comandi e cambi",
  "emkay-home.list.ask": "Lascia che chieda soltanto",
  "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }

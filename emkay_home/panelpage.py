@@ -10,7 +10,8 @@ prefix:
     ovos.emkay_home.device.rename {"id", "name"}
     ovos.emkay_home.device.remove {"id"}
     ovos.emkay_home.device.control / .ask {"id"}   an Emkay that thinks for itself:
-                                     may it control the home, or only ask
+                                     may it control the home and change the
+                                     calendar and lists, or only ask
 
 The panel asks for "pair" only with its access token, and draws the link as
 a QR code – and, for a PC with no camera, as a link to open there or copy
@@ -51,7 +52,7 @@ def devices() -> dict:
 
 
 def permit(cid: str, control: bool) -> dict:
-    """May an Emkay that thinks for itself control the home, or only ask?"""
+    """May an Emkay that thinks for itself control the home and change the calendar and lists, or only ask?"""
     from . import peers
     cid = str(cid or "")
     if not cid.startswith(PEER) or not peers.permit(cid[len(PEER):], control):

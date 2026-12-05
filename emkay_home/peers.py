@@ -216,7 +216,8 @@ def _readmit(plugin, devices) -> None:
 
 def emkays() -> list:
     """The Emkays that think for themselves and borrow from the house, for the
-    house page: name, connected now, and whether they may control the home."""
+    house page: name, connected now, and whether they may change things
+    (the home, the calendar, the lists) or only ask."""
     plugin = _peers["plugin"]
     if plugin is None:
         return []
@@ -244,12 +245,18 @@ def _set_permit(plugin, device, groups, offers=("ovos.home",)):
         plugin._save("state.json", plugin.state)
 
 
+#: what an Emkay may change, or only ask: the home, the family's calendar and
+#: lists – one switch on the house page for all of them (music and the
+#: assistant are only asked)
+CHANGEABLE = ("ovos.home", "ovos.calendar", "ovos.lists")
+
+
 def permit(device: str, control: bool) -> bool:
-    """May this Emkay control the home, or only ask?"""
+    """May this Emkay control the home and change the calendar and lists, or only ask?"""
     plugin = _peers["plugin"]
     if plugin is None or device not in plugin.exchange.known:
         return False
-    _set_permit(plugin, device, ["read", "control"] if control else ["read"])
+    _set_permit(plugin, device, ["read", "control"] if control else ["read"], CHANGEABLE)
     return True
 
 
