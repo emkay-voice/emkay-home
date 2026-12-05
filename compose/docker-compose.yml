@@ -37,6 +37,7 @@ volumes:
   emkay_home_speech:    # speech in the house: the choice and the plugins' settings (emkay_home writes them)
   speech_cache:         # the Whisper models (downloaded the first time)
   speech_share:         # the Piper voices
+  emkay_home_music: # the music folder, when EMKAY_HOME_MUSIC doesn't name one
   caddy_data:       # the house's certificate authority – keep it, or every device must trust a new one
   caddy_config:
 
@@ -107,6 +108,9 @@ services:
       - hivemind_data:/home/emkay/.local/share/hivemind-core
       - hivemind_config:/home/emkay/.config/hivemind-core
       - hivemind_identity:/home/emkay/.config/hivemind
+      # the house's music folder (a NAS share, a disk), read only: set
+      # EMKAY_HOME_MUSIC to its path in .env; empty until then (media.py)
+      - ${EMKAY_HOME_MUSIC:-emkay_home_music}:/music:ro
 
   # Restarts a container when emkay_home asks: ovos_core (a new language is
   # loaded only when OVOS starts) and the speech servers (a new choice). It

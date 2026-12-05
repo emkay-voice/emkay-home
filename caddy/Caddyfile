@@ -4,6 +4,8 @@
 #   https://<house>/hivemind    hivemind-core (wss://) for the Emkays
 #   https://<house>/emkay/      Emkay itself, served from the house
 #   https://<house>/blocks/     Emkay Blocks, beside it (sharing its pairing)
+#   https://<house>/media/      the house's music, for the Emkays to play
+#                               (emkay_home/media.py: a token per track)
 #   https://<house>/speech/     speech in the house (Whisper, Piper) for the
 #                               paired Emkays, when the house page says so
 #   http://<house>/             the welcome page: trust the house's certificate
@@ -59,6 +61,14 @@ https:// {
 
 	handle_path /hivemind* {
 		reverse_proxy 127.0.0.1:{$HIVEMIND_PORT:5678}
+	}
+
+	# The house's music: each track behind a token of a day, with CORS and
+	# Range from the lender itself (ovos-PHAL-plugin-media-lender)
+	handle /media/* {
+		reverse_proxy 127.0.0.1:{$MEDIA_PORT:8395} {
+			flush_interval -1
+		}
 	}
 
 	# Speech in the house: only for a paired Emkay (its HiveMind key as a

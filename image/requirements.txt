@@ -27,6 +27,18 @@ ovos-PHAL-plugin-peers[webrtc]>=0.0.1a14
 # alongside each Emkay's own
 ovos-PHAL-plugin-calendar>=0.1.0a4
 ovos-calendar-plugin-ics>=0.1.0a1
+# the house's music, searched for the Emkays and played on them from the
+# house's address (emkay_home/media.py; peers' ovos.media): the lender (with
+# yt-dlp, which makes streams of YouTube, SoundCloud and Bandcamp pages, here
+# in the house) and the house's providers – the music folder, radio, the
+# news, YouTube, SoundCloud, Bandcamp
+ovos-PHAL-plugin-media-lender[yt-dlp]>=0.1.0a1
+ovos-media-provider-local
+ovos-media-provider-pyradios
+ovos-media-provider-news
+ovos-media-provider-youtube
+ovos-media-provider-soundcloud
+ovos-media-provider-bandcamp
 # what the house itself sends out and fetches (Emkay, Blocks, the brands'
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
 ovos-network-log>=0.1.0a2
