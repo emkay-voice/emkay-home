@@ -16,6 +16,9 @@ boot: auto
 # installation: https on its own port, HiveMind behind it
 host_network: true
 webui: "https://[HOST]:[PORT:8443]/"
+# the house's music (emkay_home/media.py): Home Assistant's media folder, read only
+map:
+  - media:ro
 ports:
   8443/tcp: 8443
   8480/tcp: 8480
