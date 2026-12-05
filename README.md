@@ -293,8 +293,8 @@ it can ask the house's assistant – a model the house lends to the Emkays
 with peers (the `ovos.persona` offer,
 [peers' docs/LENDING.md](https://github.com/emkay-voice/ovos-PHAL-plugin-peers/blob/dev/docs/LENDING.md)
 part 4). Each Emkay keeps thinking for itself: only when nothing on it
-matched does [ovos-skill-house-persona](https://github.com/emkay-voice/ovos-skill-house-persona)
-ask the house, and only if that Emkay has it turned on (*Where should Emkay
+matched does its own ovos-persona ask the house, through
+[ovos-peer-persona-plugin](https://github.com/emkay-voice/ovos-peer-persona-plugin), and only if that Emkay has it turned on (*Where should Emkay
 think?*) – the text of the question then goes to the house.
 
 **Off by default**, and nothing in the house changes until it is turned on:

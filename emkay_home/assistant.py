@@ -3,8 +3,8 @@ they don't know – off until it is turned on on the house page.
 
 A tablet or a phone can't run a large model; the house can (Ollama on a GPU,
 or any OpenAI-compatible server on the LAN). Each Emkay keeps thinking for
-itself: only when nothing on it matched does ovos-skill-house-persona ask
-the house, and only if that Emkay has it turned on ("Where should Emkay
+itself: only when nothing on it matched does its own ovos-persona ask the
+house (ovos-peer-persona-plugin), and only if that Emkay has it turned on ("Where should Emkay
 think?"). The house lends its ovos-persona for that with peers – the
 `ovos.persona` offer (peers' docs/LENDING.md part 4).
 
