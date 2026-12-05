@@ -364,7 +364,7 @@ a long-lived token of its own (nobody types one, and Home Assistant's
 password never passes through the house), kept in `/data/ha.json`.
 **Disconnect** gives the token back to Home Assistant.
 
-Then, with the [OpenVoiceOS integration](https://github.com/andlo/ha-ovos-integration)
+Then, with the [OpenVoiceOS integration](https://github.com/emkay-voice/ha-ovos-integration)
 in Home Assistant:
 
 - **The house** is a device there (accept it once under *Discovered*), with

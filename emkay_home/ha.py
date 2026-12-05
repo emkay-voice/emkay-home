@@ -10,7 +10,7 @@ Then ovos-phal-plugin-ha-link runs in this process, on the house's bus: the
 house becomes a device in Home Assistant (accepted once, under Discovered),
 with its control panel; every Emkay paired with the house becomes its own
 device there too, connected via the house, with its own volume, listening
-on/off and "say" (andlo/ha-ovos-integration#12). And
+on/off and "say" (emkay-voice/ha-ovos-integration#12). And
 ovos-assist-pipeline-plugin hands Home Assistant's Assist what it knows
 ("turn off the light on the stairs").
 

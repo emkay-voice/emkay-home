@@ -35,7 +35,7 @@ def client_id(api_key: str) -> str:
 #: new client send nothing it was not given (4 had defaults), so the house
 #: gives each Emkay what a satellite sends – the defaults hivemind-core 4 had
 #: – and its answers about itself, which Home Assistant asks for through the
-#: house (ha.py, andlo/ha-ovos-integration#12). Nothing that makes the house
+#: house (ha.py, emkay-voice/ha-ovos-integration#12). Nothing that makes the house
 #: do anything else.
 ALLOWED = ["recognizer_loop:utterance",
            "recognizer_loop:record_begin",

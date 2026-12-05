@@ -16,7 +16,7 @@ power to spare for the house too.
 
 The house page's **Home Assistant** card connects the house to this Home
 Assistant (`http://homeassistant.local:8123`), and with the
-[OpenVoiceOS integration](https://github.com/andlo/ha-ovos-integration) the
+[OpenVoiceOS integration](https://github.com/emkay-voice/ha-ovos-integration) the
 house and every Emkay become devices here.
 
 ## Options
