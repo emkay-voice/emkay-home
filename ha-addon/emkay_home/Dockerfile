@@ -32,9 +32,10 @@ LABEL org.opencontainers.image.title="Emkay Home – Home Assistant add-on" \
       io.hass.type="addon" \
       io.hass.name="Emkay Home"
 
-# s6-overlay keeps the services running; espeak-ng for Piper; xz for s6
+# s6-overlay keeps the services running; espeak-ng for Piper; xz for s6;
+# ffmpeg for the house's music to a Snapcast server (emkay_home/speakers.py)
 RUN apt-get update \
- && apt-get install -y --no-install-recommends xz-utils espeak-ng \
+ && apt-get install -y --no-install-recommends xz-utils espeak-ng ffmpeg \
  && rm -rf /var/lib/apt/lists/* \
  && case "$TARGETARCH" in amd64) a=x86_64 ;; arm64) a=aarch64 ;; *) echo "no s6 for $TARGETARCH" >&2; exit 1 ;; esac \
  && for t in noarch "$a"; do \
@@ -60,7 +61,7 @@ RUN python -m venv /opt/emkay \
 
 # the control panel (panel/Dockerfile), with emkay_home for its page (the
 # Emkays in the house: only its controlpanel.json is read there), and the
-# home's and the calendar's pages. opentelemetry-api held below 1.46, which
+# home's, the calendar's and the speakers' pages. opentelemetry-api held below 1.46, which
 # breaks fastapi 0.165's telemetry (panel/Dockerfile)
 COPY panel/system.conf /opt/emkay/system.conf
 COPY panel/emkay-home-logo.svg /opt/emkay/emkay-home-logo.svg
@@ -70,6 +71,7 @@ RUN python -m venv /opt/panel \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps /src \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3" \
       "ovos-PHAL-plugin-calendar>=0.1.0a4" "ovos-calendar-plugin-ics>=0.1.0a1" \
+      "ovos-PHAL-plugin-media-output>=0.1.0a1" \
  && rm -rf /src
 
 # speech in the house (speech/Dockerfile)

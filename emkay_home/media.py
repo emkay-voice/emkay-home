@@ -11,6 +11,9 @@ plays the one it picks itself, from the house's address: Caddy sends
 file from the folder with seeking, or fetches the stream and passes it on –
 YouTube and the others resolved only when played (yt-dlp, here in the house,
 whose address YouTube's streams are made for). Nothing is played in the house.
+
+The lender's server listens on the LAN as well: the house's speakers fetch
+from it directly, over plain http (speakers.py) – the Emkays use Caddy's https.
 """
 import asyncio
 import logging
@@ -34,7 +37,8 @@ def public_url() -> str:
 def config() -> dict:
     return {
         "public_url": public_url(),
-        "host": "127.0.0.1",
+        # Caddy for the Emkays, and the house's speakers on the LAN (speakers.py)
+        "host": "0.0.0.0",
         "port": PORT,
         "media_providers": {
             "local": {"paths": [str(MUSIC)]},

@@ -52,11 +52,14 @@ RUN pip install --no-deps /src && rm -rf /src
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3"
 # lending the home to Emkays that think for themselves (emkay_home/peers.py),
 # for its page "Shared between devices": the house, its code, who may do what
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.0.1a14"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.1.1"
 # the family's calendars (emkay_home/calendars.py), for its page "Calendar": only
 # its controlpanel.json is read here; the page talks to the manager over the bus.
 # ics too, so the page knows calendar addresses can be added
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.0a4" "ovos-calendar-plugin-ics>=0.1.0a1"
+# the house's speakers (emkay_home/speakers.py), for its page "Speakers": only
+# its controlpanel.json is read here; the page talks to the manager over the bus
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-media-output>=0.1.0a1"
 # the house's personas (the house's assistant, emkay_home/assistant.py): ovos-persona
 # runs in ovos_core, but the panel's Personas page is shown, can check a persona
 # and lists its solvers only where ovos-persona and the solver plugins are

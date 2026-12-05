@@ -21,7 +21,7 @@ ovos-home-plugin-hue>=0.1.0
 ovos-home-plugin-shelly>=0.1.0
 # ... lent to Emkays that think for themselves: they borrow the home over
 # WebRTC on the LAN, no STUN (emkay_home/peers.py, #55)
-ovos-PHAL-plugin-peers[webrtc]>=0.0.1a14
+ovos-PHAL-plugin-peers[webrtc]>=0.1.1
 # the family's calendars, lists and schedules (emkay_home/calendars.py): the
 # manager, and calendar addresses (the school's, the bins); lent with peers
 # alongside each Emkay's own
@@ -39,6 +39,15 @@ ovos-media-provider-news
 ovos-media-provider-youtube
 ovos-media-provider-soundcloud
 ovos-media-provider-bandcamp
+# ... and played on the house's own speakers, in the room asked for
+# (emkay_home/speakers.py; peers' ovos.media.output): the manager and the
+# kinds that come with the house – Chromecasts and DLNA renderers found on
+# the network, a Snapcast server's groups, Home Assistant's media players
+# through the house's link to HA (0.1.0: ovos.ha.media.*)
+ovos-PHAL-plugin-media-output>=0.1.0a1
+ovos-media-output-plugin-cast>=0.1.0a1
+ovos-media-output-plugin-snapcast>=0.1.0a1
+ovos-media-output-plugin-ha>=0.1.0a1
 # what the house itself sends out and fetches (Emkay, Blocks, the brands'
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
 ovos-network-log>=0.1.0

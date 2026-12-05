@@ -19,6 +19,9 @@ RUN groupadd --gid 1000 emkay && useradd --uid 1000 --gid 1000 -m emkay \
  && mkdir -p /data /requests /speech /home/emkay/.config/mycroft /ovos-config /emkay-site /home/emkay/.local/share/hivemind-core /home/emkay/.config/hivemind-core /home/emkay/.config/hivemind \
  && chown -R emkay:emkay /data /requests /speech /ovos-config /emkay-site /home/emkay
 
+# ffmpeg: the house's music to a Snapcast server's groups (emkay_home/speakers.py)
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+
 COPY image/requirements.txt /tmp/requirements.txt
 # a current pip first: the image's own pip backtracks too deep on the house's
 # many packages (resolution-too-deep), a current one resolves them at once
