@@ -8,25 +8,25 @@ segno>=1.6
 
 # the house and its Emkays in Home Assistant (emkay_home/ha.py); it brings
 # ovos-bus-client and ovos-plugin-manager
-ovos-phal-plugin-ha-link>=0.1.0a4
+ovos-phal-plugin-ha-link>=0.1.0
 
 # every brand in the house in one home (emkay_home/home.py): the manager and
 # the brands that come with the house – Home Assistant with the house's own
 # login; IKEA DIRIGERA, Philips Hue and Shelly found on the network and paired
 # on the control panel's page "Home"
-ovos-PHAL-plugin-home>=0.1.0a3
-ovos-home-plugin-homeassistant>=0.1.0a1
-ovos-home-plugin-dirigera>=0.1.0a1
-ovos-home-plugin-hue>=0.1.0a1
-ovos-home-plugin-shelly>=0.1.0a1
+ovos-PHAL-plugin-home>=0.1.0
+ovos-home-plugin-homeassistant>=0.1.0
+ovos-home-plugin-dirigera>=0.1.0
+ovos-home-plugin-hue>=0.1.0
+ovos-home-plugin-shelly>=0.1.0
 # ... lent to Emkays that think for themselves: they borrow the home over
 # WebRTC on the LAN, no STUN (emkay_home/peers.py, #55)
 ovos-PHAL-plugin-peers[webrtc]>=0.0.1a14
 # the family's calendars, lists and schedules (emkay_home/calendars.py): the
 # manager, and calendar addresses (the school's, the bins); lent with peers
 # alongside each Emkay's own
-ovos-PHAL-plugin-calendar>=0.1.0a4
-ovos-calendar-plugin-ics>=0.1.0a1
+ovos-PHAL-plugin-calendar>=0.1.0
+ovos-calendar-plugin-ics>=0.1.0
 # the house's music, searched for the Emkays and played on them from the
 # house's address (emkay_home/media.py; peers' ovos.media): the lender (with
 # yt-dlp, which makes streams of YouTube, SoundCloud and Bandcamp pages, here
@@ -41,4 +41,4 @@ ovos-media-provider-soundcloud
 ovos-media-provider-bandcamp
 # what the house itself sends out and fetches (Emkay, Blocks, the brands'
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
-ovos-network-log>=0.1.0a2
+ovos-network-log>=0.1.0
