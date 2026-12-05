@@ -59,7 +59,7 @@ RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.1.1"
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.0a4" "ovos-calendar-plugin-ics>=0.1.0a1"
 # the house's speakers (emkay_home/speakers.py), for its page "Speakers": only
 # its controlpanel.json is read here; the page talks to the manager over the bus
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-media-output>=0.1.0a1"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-media-output>=0.1.0"
 # the house's personas (the house's assistant, emkay_home/assistant.py): ovos-persona
 # runs in ovos_core, but the panel's Personas page is shown, can check a persona
 # and lists its solvers only where ovos-persona and the solver plugins are
