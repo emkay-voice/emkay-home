@@ -47,7 +47,8 @@ CODE_PREFIX = "OVOS-PEERS-HOUSE-1:"
 
 def config() -> dict:
     """What the house lends: the home, the family's calendar and lists
-    (calendars.py; alongside each Emkay's own), its music (media.py), and its assistant once it is
+    (calendars.py; alongside each Emkay's own), its music (media.py) and its
+    speakers (speakers.py), and its assistant once it is
     turned on (assistant.py) – off until then, so nothing is offered that
     isn't there."""
     from . import assistant
@@ -58,6 +59,9 @@ def config() -> dict:
     if _has("ovos_phal_plugin_media_lender"):
         offer.append("ovos.media")
         groups["ovos.media"] = ["read"]
+    if _has("ovos_phal_plugin_media_output"):
+        offer.append("ovos.media.output")
+        groups["ovos.media.output"] = ["read", "control"]
     if assistant.on():
         offer.append("ovos.persona")
         groups["ovos.persona"] = ["read"]
@@ -235,7 +239,7 @@ def emkays() -> list:
 
 
 #: everything the house may lend: a removed Emkay may use none of it
-LENT = ("ovos.home", "ovos.persona", "ovos.calendar", "ovos.lists", "ovos.media")
+LENT = ("ovos.home", "ovos.persona", "ovos.calendar", "ovos.lists", "ovos.media", "ovos.media.output")
 
 
 def _set_permit(plugin, device, groups, offers=("ovos.home",)):
