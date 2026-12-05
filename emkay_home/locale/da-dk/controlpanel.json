@@ -16,9 +16,9 @@
  "emkay-home.list.status.online": "Forbundet nu",
  "emkay-home.list.status.offline": "Ikke forbundet",
  "emkay-home.list.how.house": "Tænker i huset",
- "emkay-home.list.how.control": "Tænker selv · må styre hjemmet",
+ "emkay-home.list.how.control": "Tænker selv · må styre og ændre",
  "emkay-home.list.how.ask": "Tænker selv · må kun spørge",
- "emkay-home.list.control": "Lad den styre hjemmet",
+ "emkay-home.list.control": "Lad den styre og ændre",
  "emkay-home.list.ask": "Lad den kun spørge",
  "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }

@@ -16,9 +16,9 @@
  "emkay-home.list.status.online": "Connectat ara",
  "emkay-home.list.status.offline": "No connectat",
  "emkay-home.list.how.house": "Pensa a la casa",
- "emkay-home.list.how.control": "Pensa per si mateix · pot controlar la llar",
+ "emkay-home.list.how.control": "Pensa per si mateix · pot controlar i canviar",
  "emkay-home.list.how.ask": "Pensa per si mateix · només pot preguntar",
- "emkay-home.list.control": "Deixa que controli la llar",
+ "emkay-home.list.control": "Deixa'l controlar i canviar",
  "emkay-home.list.ask": "Deixa que només pregunti",
  "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }
