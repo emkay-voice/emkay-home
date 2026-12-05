@@ -77,12 +77,15 @@ EXTRA_NAMES = {n.strip().lower() for n in os.environ.get("EMKAY_HOME_NAMES", "")
 #: How long a QR code works.
 INVITE_SECONDS = _int("EMKAY_HOME_INVITE_SECONDS", 600)
 
-#: Emkay's languages (OVOS languages with ≥80 % translation) – the same as
-#: Emkay's locale/, so the house and the phones speak alike. Each has its
-#: texts in emkay_home/locale/<lang>/.
+#: Emkay's languages (OVOS languages with ≥80 % translation, plus Swedish –
+#: emkay-voice/design's languages.json) – the same as Emkay's site, so the
+#: house and the devices speak alike. Each has its texts in
+#: emkay_home/locale/<lang>/. Norwegian (nb-no) has its texts too, and joins
+#: here when Emkay does – once OVOS' skills speak it (emkay-voice/design#3).
 LANGS = {
     "en-us": "English", "da-dk": "Dansk", "de-de": "Deutsch",
     "es-es": "Español", "ca-es": "Català", "gl-es": "Galego", "eu-es": "Euskara",
     "fr-fr": "Français", "it-it": "Italiano", "nl-nl": "Nederlands",
     "pt-pt": "Português (Portugal)", "pt-br": "Português (Brasil)",
+    "sv-se": "Svenska",
 }
