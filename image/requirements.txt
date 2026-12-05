@@ -32,7 +32,7 @@ ovos-calendar-plugin-ics>=0.1.0
 # yt-dlp, which makes streams of YouTube, SoundCloud and Bandcamp pages, here
 # in the house) and the house's providers – the music folder, radio, the
 # news, YouTube, SoundCloud, Bandcamp
-ovos-PHAL-plugin-media-lender[yt-dlp]>=0.1.0a1
+ovos-PHAL-plugin-media-lender[yt-dlp]>=0.1.0
 ovos-media-provider-local
 ovos-media-provider-pyradios
 ovos-media-provider-news
