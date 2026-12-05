@@ -8,7 +8,7 @@ segno>=1.6
 
 # the house and its Emkays in Home Assistant (emkay_home/ha.py); it brings
 # ovos-bus-client and ovos-plugin-manager
-ovos-phal-plugin-ha-link>=0.1.0
+ovos-phal-plugin-ha-link>=0.1.1
 
 # every brand in the house in one home (emkay_home/home.py): the manager and
 # the brands that come with the house – Home Assistant with the house's own
@@ -43,7 +43,7 @@ ovos-media-provider-bandcamp
 # (emkay_home/speakers.py; peers' ovos.media.output): the manager and the
 # kinds that come with the house – Chromecasts and DLNA renderers found on
 # the network, a Snapcast server's groups, Home Assistant's media players
-# through the house's link to HA (0.1.0: ovos.ha.media.*)
+# through the house's link to HA (0.1.1: ovos.ha.media.*)
 ovos-PHAL-plugin-media-output>=0.1.0a1
 ovos-media-output-plugin-cast>=0.1.0a1
 ovos-media-output-plugin-snapcast>=0.1.0a1
