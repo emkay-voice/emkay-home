@@ -3,9 +3,10 @@
 ovos-PHAL-plugin-home (the manager) runs here, in emkay_home, on the house's
 bus – like ovos-phal-plugin-ha-link (ha.py). The brands installed with the
 house (image/requirements.txt) come along by themselves: IKEA DIRIGERA,
-Philips Hue and Shelly are found on the network and paired on the control
-panel's page *Home*; Home Assistant uses the house's own Home Assistant login
-(DATA/ha.json), so there is nothing to set up twice. The voice is
+Philips Hue, Shelly and openHAB are found on the network and paired on the
+control panel's page *Home*; Homey Pro, Hubitat, Zigbee2MQTT and LK IHC are
+connected there with their address and key; Home Assistant uses the house's
+own Home Assistant login (DATA/ha.json), so there is nothing to set up twice. The voice is
 ovos-skill-home, in the house's OVOS (skills.list), so every Emkay can say
 "turn off the light" – and the light in the room that Emkay stands in goes
 off.
