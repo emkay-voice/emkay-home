@@ -414,6 +414,23 @@ a paired Emkay can ask `/api/home` (its HiveMind key as a Bearer token): the
 rooms, the devices (with their kind, room and what they can do) and the
 scenes, by name. Nothing else: no states, nothing it couldn't ask by voice.
 
+### Who is home, and the internet
+
+The house is the one place that can look at the house's network – an Emkay
+in a browser can't. On the control panel's page **On the network**: scan,
+press **Follow** on the phones and watches that go with a person, and give
+each the name the family uses ("Mum", "Sonia"). Then every Emkay can ask
+"who is home?" and "is the internet down?" (and hear whether it is the router
+or the provider), "is the printer on the network?" – and Emkay Blocks can
+start a skill when someone comes home or leaves, or when the internet goes.
+Nothing is followed until someone does it, and nothing is sent out.
+
+It is [ovos-PHAL-plugin-network-scanner](https://github.com/emkay-voice/ovos-PHAL-plugin-network-scanner)
+running in `emkay_home` (`emkay_home/netscan.py`) on the house's bus, and its
+voice [ovos-skill-network-scanner](https://github.com/emkay-voice/ovos-skill-network-scanner)
+in the house's OVOS. What it keeps – the followed devices and their names –
+is in `/data/netscan`.
+
 ## Certificates
 
 A browser gives a page the microphone only over https, and an https page may

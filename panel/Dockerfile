@@ -57,6 +57,9 @@ RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.1.1"
 # its controlpanel.json is read here; the page talks to the manager over the bus.
 # ics too, so the page knows calendar addresses can be added
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.0a4" "ovos-calendar-plugin-ics>=0.1.0a1"
+# the house's network (emkay_home/netscan.py), for its page "On the network": only
+# its controlpanel.json is read here; the page talks to the plugin over the bus
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-network-scanner>=0.1.0"
 # the house's speakers (emkay_home/speakers.py), for its page "Speakers": only
 # its controlpanel.json is read here; the page talks to the manager over the bus
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-media-output>=0.1.0"

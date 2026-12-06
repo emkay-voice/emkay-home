@@ -27,6 +27,10 @@ ovos-PHAL-plugin-peers[webrtc]>=0.1.1
 # alongside each Emkay's own
 ovos-PHAL-plugin-calendar>=0.1.0
 ovos-calendar-plugin-ics>=0.1.0
+# the house's network (emkay_home/netscan.py): what is on it, who is home (the
+# devices followed on the control panel's page "On the network") and whether
+# the internet is there - the house is the one place that can look
+ovos-PHAL-plugin-network-scanner>=0.1.0
 # the house's music, searched for the Emkays and played on them from the
 # house's address (emkay_home/media.py; peers' ovos.media): the lender (with
 # yt-dlp, which makes streams of YouTube, SoundCloud and Bandcamp pages, here
