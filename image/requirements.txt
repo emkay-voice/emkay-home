@@ -16,7 +16,7 @@ ovos-phal-plugin-ha-link>=0.1.1
 # Philips Hue, Shelly and openHAB found on the network and paired on the
 # control panel's page "Home"; Homey Pro, Hubitat, Zigbee2MQTT and LK IHC
 # connected on the same page with their address and key ("Connect a brand")
-ovos-PHAL-plugin-home>=0.2.1
+ovos-PHAL-plugin-home>=0.2.2
 ovos-home-plugin-homeassistant>=0.1.0
 ovos-home-plugin-dirigera>=0.1.0
 ovos-home-plugin-hue>=0.1.0
