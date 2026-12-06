@@ -392,9 +392,12 @@ heat, blinds and what's happening – and all of it stays in the house.
 
 - **Home Assistant** joins by itself with the house's Home Assistant login
   above: what it exposes to voice assistants, its areas as rooms.
-- **IKEA DIRIGERA, Philips Hue and Shelly** are found on the network:
-  **Find and pair** on the control panel's page **Home**, then press the
-  button on the hub (Shelly has none – they are just added).
+- **IKEA DIRIGERA, Philips Hue, Shelly and openHAB** are found on the
+  network: **Find and pair** on the control panel's page **Home**, then press
+  the button on the hub (Shelly and openHAB have none – they are just added).
+- **Homey Pro, Hubitat, Zigbee2MQTT and LK IHC** – and openHAB with a token –
+  are connected on the same page in **Connect a brand**: choose it, fill in
+  its address and key, and it connects. No JSON to edit.
 - On the same page: every device by room, names you use when you speak,
   which room each Emkay stands in (so "turn off the light" means that
   room), and what is said out loud. Water and smoke are always said, on
@@ -404,7 +407,8 @@ It is [ovos-PHAL-plugin-home](https://github.com/emkay-voice/ovos-PHAL-plugin-ho
 running in `emkay_home` (`emkay_home/home.py`) on the house's bus, with the
 brands from `image/requirements.txt`, and its voice
 [ovos-skill-home](https://github.com/emkay-voice/ovos-skill-home) in the
-house's OVOS. What it keeps – your names and rooms, the hubs' keys – is in
+house's OVOS. What it keeps – your names and rooms, the hubs' keys and what
+is filled in on **Connect a brand** – is in
 `/data/home`. With Home Assistant connected too, nothing is said twice: what
 the home doesn't know ("turn on the TV") still goes to Home Assistant's
 Assist.

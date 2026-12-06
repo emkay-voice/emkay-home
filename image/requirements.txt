@@ -11,14 +11,21 @@ segno>=1.6
 ovos-phal-plugin-ha-link>=0.1.1
 
 # every brand in the house in one home (emkay_home/home.py): the manager and
-# the brands that come with the house – Home Assistant with the house's own
-# login; IKEA DIRIGERA, Philips Hue and Shelly found on the network and paired
-# on the control panel's page "Home"
-ovos-PHAL-plugin-home>=0.1.0
+# the brands that come with the house, so whatever the family has can just be
+# connected – Home Assistant with the house's own login; IKEA DIRIGERA,
+# Philips Hue, Shelly and openHAB found on the network and paired on the
+# control panel's page "Home"; Homey Pro, Hubitat, Zigbee2MQTT and LK IHC
+# connected on the same page with their address and key ("Connect a brand")
+ovos-PHAL-plugin-home>=0.2.1
 ovos-home-plugin-homeassistant>=0.1.0
 ovos-home-plugin-dirigera>=0.1.0
 ovos-home-plugin-hue>=0.1.0
 ovos-home-plugin-shelly>=0.1.0
+ovos-home-plugin-openhab>=0.1.0a1
+ovos-home-plugin-homey>=0.1.0a1
+ovos-home-plugin-hubitat>=0.1.0a1
+ovos-home-plugin-zigbee2mqtt>=0.1.0a1
+ovos-home-plugin-ihc>=0.1.0a1
 # ... lent to Emkays that think for themselves: they borrow the home over
 # WebRTC on the LAN, no STUN (emkay_home/peers.py, #55)
 ovos-PHAL-plugin-peers[webrtc]>=0.1.1
