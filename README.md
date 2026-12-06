@@ -431,6 +431,11 @@ voice [ovos-skill-network-scanner](https://github.com/emkay-voice/ovos-skill-net
 in the house's OVOS. What it keeps – the followed devices and their names –
 is in `/data/netscan`.
 
+An Emkay that thinks for itself and shares with the house borrows it too
+(peers' presets `ovos.netscan`, `ovos.presence` and `ovos.internet`): it can
+ask who is home and whether the internet works, and hears when someone comes
+home or leaves – asking only; following is done here, on the control panel.
+
 ## Certificates
 
 A browser gives a page the microphone only over https, and an https page may
