@@ -20,7 +20,8 @@ RUN groupadd --gid 1000 emkay && useradd --uid 1000 --gid 1000 -m emkay \
  && chown -R emkay:emkay /data /requests /speech /ovos-config /emkay-site /home/emkay
 
 # ffmpeg: the house's music to a Snapcast server's groups (emkay_home/speakers.py)
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+# iproute2: the neighbour table with its states, for who is home (emkay_home/netscan.py)
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg iproute2 && rm -rf /var/lib/apt/lists/*
 
 COPY image/requirements.txt /tmp/requirements.txt
 # a current pip first: the image's own pip backtracks too deep on the house's
