@@ -512,7 +512,10 @@ function sources() {
   const ha = state.ha;
   const haState = ha?.connected ? (ha.state === "ready" ? "ok" : "starting") : "not_paired";
   const haText = ha ? (ha.connected ? t(ha.state === "ready" ? "home.brand.ok" : "status.ha_waiting") : t("ha.not_connected")) : "";
-  const brands = state.home?.brands || [];
+  // what the house is connected to first, then the rest to choose from
+  const rank = { ok: 0, error: 1, starting: 2 };
+  const brands = [...(state.home?.brands || [])].sort((a, b) =>
+    (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || (a.display_name || "").localeCompare(b.display_name || ""));
   const rows = brands.map((b) => isHa(b)
     ? row(b.display_name, ha ? haState : b.status, ha ? haText : t(`home.brand.${b.status}`), "#/home/ha", true)
     : row(b.display_name, b.status, t(`home.brand.${b.status}`), panel, false));
