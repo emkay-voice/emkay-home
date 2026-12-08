@@ -10,7 +10,7 @@ make sense in a browser are left out.
 
     python tools/sync_profile.py                    # emkay-voice/emkay, main
     python tools/sync_profile.py --ref v0.3.0
-    python tools/sync_profile.py --file ../emkay/requirements/browser.txt
+    python tools/sync_profile.py --dir ../emkay/requirements
 """
 import argparse
 import re
@@ -19,30 +19,54 @@ import urllib.request
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "emkay_home" / "profile" / "skills.list"
-RAW = "https://raw.githubusercontent.com/emkay-voice/emkay/{ref}/requirements/browser.txt"
+RAW = "https://raw.githubusercontent.com/emkay-voice/emkay/{ref}/requirements/{name}"
+#: Emkay's lists: browser.txt, and the skills installed without their
+#: dependencies in the browser (Wikipedia, spelling, naptime …) – the house
+#: installs those normally
+LISTS = ("browser.txt", "browser-nodeps.txt")
 
 #: what the house keeps from Emkay's list
 KEEP = re.compile(r"^(ovos-core\[skills|ovos-skill-|ovos-media-provider-|ovos-common-[a-z-]+-pipeline-plugin)")
 #: browser-only: the page does what these ask for (full screen) – a house
-#: has no page of its own
-BROWSER_ONLY = {"ovos-skill-kiosk"}
+#: has no page of its own; and what belongs to the Emkay itself, not the
+#: house: My Emkay (the house is nobody's), listening to the room, the games
+#: and the screensaver (played and shown at the Emkay's screen), and the
+#: media providers that borrow from the house or ask through the page's own
+#: link to Home Assistant (the house lends its music itself)
+BROWSER_ONLY = {
+    "ovos-skill-kiosk",
+    "ovos-skill-homescreen",
+    "ovos-skill-my-devices",
+    "ovos-skill-autovolume",
+    "ovos-skill-ludo",
+    "ovos-skill-yatzy",
+    "ovos-skill-drawing",
+    "ovos-skill-hygge",
+    "ovos-media-provider-peer",
+    "ovos-media-provider-ha-music",
+}
 #: what the house adds: Emkay's network log for an ordinary OVOS, so
 #: ovos-skill-guardian can say what the house's OVOS reached on the internet
-#: (in the browser, the page keeps that log itself); and the home's voice –
-#: the home itself (ovos-PHAL-plugin-home) runs in the house, not in a browser
-HOUSE_ONLY = ["ovos-network-log", "ovos-skill-home"]
+#: (in the browser, the page keeps that log itself); the intercom, which a
+#: browser can't run but a real OVOS can; and the MIDI instrument karaoke and
+#: the jam band play on (KEEP doesn't take PHAL plugins).
+#: ovos-skill-home is in Emkay's own list now, so it is no longer added here
+HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi"]
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--ref", default="main")
-    p.add_argument("--file")
+    p.add_argument("--dir", help="a checkout's requirements/ folder")
     a = p.parse_args()
-    if a.file:
-        text, source = Path(a.file).read_text(), a.file
-    else:
-        source = RAW.format(ref=a.ref)
-        text = urllib.request.urlopen(source, timeout=30).read().decode()
+    texts = []
+    for name in LISTS:
+        if a.dir:
+            texts.append(Path(a.dir, name).read_text())
+        else:
+            texts.append(urllib.request.urlopen(RAW.format(ref=a.ref, name=name), timeout=30).read().decode())
+    source = a.dir or f"emkay-voice/emkay/{a.ref}/requirements"
+    text = "\n".join(texts)
 
     keep = []
     for line in text.splitlines():
@@ -55,7 +79,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
         "# Emkay's skills, for the house (ovos_core installs these at start).\n"
-        f"# Made by tools/sync_profile.py from {source.replace('https://raw.githubusercontent.com/', '')}\n"
+        f"# Made by tools/sync_profile.py from {source} ({', '.join(LISTS)})\n"
         "# – edit Emkay's list, not this one. Left out here: "
         + ", ".join(sorted(BROWSER_ONLY)) + " (browser-only). Added: "
         + ", ".join(HOUSE_ONLY) + ".\n"

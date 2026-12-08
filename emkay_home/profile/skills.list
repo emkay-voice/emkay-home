@@ -1,20 +1,45 @@
 # Emkay's skills, for the house (ovos_core installs these at start).
-# Made by tools/sync_profile.py from emkay-voice/emkay/main/requirements/browser.txt
-# – edit Emkay's list, not this one. Left out here: ovos-skill-kiosk (browser-only). Added: ovos-network-log, ovos-skill-home.
-ovos-core[skills-essential,skills-internet,skills-audio]
+# Made by tools/sync_profile.py from emkay-voice/emkay/main/requirements (browser.txt, browser-nodeps.txt)
+# – edit Emkay's list, not this one. Left out here: ovos-media-provider-ha-music, ovos-media-provider-peer, ovos-skill-autovolume, ovos-skill-drawing, ovos-skill-homescreen, ovos-skill-hygge, ovos-skill-kiosk, ovos-skill-ludo, ovos-skill-my-devices, ovos-skill-yatzy (browser-only). Added: ovos-network-log, ovos-skill-intercom, ovos-phal-plugin-midi.
+ovos-common-query-pipeline-plugin
+ovos-skill-fallback-unknown
+ovos-skill-alerts
+ovos-skill-date-time
+ovos-skill-parrot
+ovos-skill-count
+ovos-skill-randomness
+ovos-skill-weather
+ovos-skill-volume
 ovos-skill-calculator
+ovos-skill-convert
 ovos-skill-geography
 ovos-skill-geometry
-ovos-skill-nato-alphabet
-ovos-skill-morse-code
+ovos-skill-wiki-offline>=0.2.2
 ovos-skill-icanhazdadjokes
 ovos-common-reading-pipeline-plugin
-ovos-skill-ovosblog
-ovos-skill-horoscope-readings
 ovos-media-provider-pyradios
 ovos-media-provider-news
+ovos-media-provider-local
+ovos-skill-wikidata
+ovos-skill-andersen-tales
+ovos-skill-grimm-tales
+ovos-skill-1001-nights
+ovos-skill-documents
+ovos-skill-karaoke
+ovos-skill-jamband
+ovos-skill-exercise-coach
+ovos-skill-home>=0.1.0
+ovos-skill-network-scanner>=0.1.0
+ovos-skill-calendar
+ovos-skill-lists
+ovos-skill-schedule
+ovos-skill-fallback-learn
 ovos-skill-about-emkay
 ovos-skill-guardian
 ovos-skill-store
+ovos-skill-spelling
+ovos-skill-naptime
+ovos-skill-wikipedia
 ovos-network-log
-ovos-skill-home
+ovos-skill-intercom
+ovos-phal-plugin-midi
