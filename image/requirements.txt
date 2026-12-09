@@ -8,29 +8,29 @@ segno>=1.6
 
 # the house and its Emkays in Home Assistant (emkay_home/ha.py); it brings
 # ovos-bus-client and ovos-plugin-manager
-ovos-phal-plugin-ha-link>=0.1.1
+ovos-phal-plugin-ha-link>=0.1.4
 
 # every brand in the house in one home (emkay_home/home.py): the manager and
 # the brands that come with the house – Home Assistant with the house's own
 # login; IKEA DIRIGERA, Philips Hue and Shelly found on the network and paired
 # on the control panel's page "Home"
-ovos-PHAL-plugin-home>=0.1.0
+ovos-PHAL-plugin-home>=0.2.4
 ovos-home-plugin-homeassistant>=0.1.0
 ovos-home-plugin-dirigera>=0.1.0
 ovos-home-plugin-hue>=0.1.0
 ovos-home-plugin-shelly>=0.1.0
 # ... lent to Emkays that think for themselves: they borrow the home over
 # WebRTC on the LAN, no STUN (emkay_home/peers.py, #55)
-ovos-PHAL-plugin-peers[webrtc]>=0.1.3
+ovos-PHAL-plugin-peers[webrtc]>=0.1.5
 # the family's calendars, lists and schedules (emkay_home/calendars.py): the
 # manager, and calendar addresses (the school's, the bins); lent with peers
 # alongside each Emkay's own
-ovos-PHAL-plugin-calendar>=0.1.0
+ovos-PHAL-plugin-calendar>=0.1.3
 ovos-calendar-plugin-ics>=0.1.0
 # the house's network (emkay_home/netscan.py): what is on it, who is home (the
 # devices followed on the control panel's page "On the network") and whether
 # the internet is there - the house is the one place that can look
-ovos-PHAL-plugin-network-scanner>=0.1.0
+ovos-PHAL-plugin-network-scanner>=0.1.2
 # the house's music, searched for the Emkays and played on them from the
 # house's address (emkay_home/media.py; peers' ovos.media): the lender (with
 # yt-dlp, which makes streams of YouTube, SoundCloud and Bandcamp pages, here
@@ -48,7 +48,7 @@ ovos-media-provider-bandcamp
 # kinds that come with the house – Chromecasts and DLNA renderers found on
 # the network, a Snapcast server's groups, Home Assistant's media players
 # through the house's link to HA (0.1.1: ovos.ha.media.*)
-ovos-PHAL-plugin-media-output>=0.1.0
+ovos-PHAL-plugin-media-output>=0.1.3
 ovos-media-output-plugin-cast>=0.1.0
 ovos-media-output-plugin-snapcast>=0.1.0
 ovos-media-output-plugin-ha>=0.1.0
