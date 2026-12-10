@@ -32,7 +32,7 @@ ARG OVOS_RELEASES_REF=main
 # opentelemetry-api 1.46.0 (2026-12-04) breaks fastapi 0.165's telemetry
 # (get_logger() takes 1 positional argument): every page answered 500. Held
 # below it until fastapi follows
-RUN pip install --pre "ovos-control-panel>=0.0.1a105" "opentelemetry-api<1.46" \
+RUN pip install --pre "ovos-control-panel>=0.0.1a108" "opentelemetry-api<1.46" \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 
 # Emkay Home as a distribution of the panel: its system layer of
@@ -49,20 +49,20 @@ COPY emkay_home /src/emkay_home
 RUN pip install --no-deps /src && rm -rf /src
 # the home (emkay_home/home.py), for its page "Home": only its controlpanel.json
 # is read here; the page talks to the home over the bus
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.2.4"
 # lending the home to Emkays that think for themselves (emkay_home/peers.py),
 # for its page "Shared between devices": the house, its code, who may do what
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.1.3"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.1.5"
 # the family's calendars (emkay_home/calendars.py), for its page "Calendar": only
 # its controlpanel.json is read here; the page talks to the manager over the bus.
 # ics too, so the page knows calendar addresses can be added
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.0a4" "ovos-calendar-plugin-ics>=0.1.0a1"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.3" "ovos-calendar-plugin-ics>=0.1.0a1"
 # the house's network (emkay_home/netscan.py), for its page "On the network": only
 # its controlpanel.json is read here; the page talks to the plugin over the bus
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-network-scanner>=0.1.0"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-network-scanner>=0.1.2"
 # the house's speakers (emkay_home/speakers.py), for its page "Speakers": only
 # its controlpanel.json is read here; the page talks to the manager over the bus
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-media-output>=0.1.0"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-media-output>=0.1.3"
 # the house's personas (the house's assistant, emkay_home/assistant.py): ovos-persona
 # runs in ovos_core, but the panel's Personas page is shown, can check a persona
 # and lists its solvers only where ovos-persona and the solver plugins are
