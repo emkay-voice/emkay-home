@@ -67,7 +67,7 @@ RUN python -m venv /opt/emkay \
 COPY panel/system.conf /opt/emkay/system.conf
 COPY panel/emkay-home-logo.svg /opt/emkay/emkay-home-logo.svg
 RUN python -m venv /opt/panel \
- && /opt/panel/bin/pip install --no-cache-dir --pre "ovos-control-panel>=0.0.1a98" "opentelemetry-api<1.46" \
+ && /opt/panel/bin/pip install --no-cache-dir --pre "ovos-control-panel>=0.0.1a109" "opentelemetry-api<1.46" \
       -c /tmp/constraints.txt \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps /src \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3" \
