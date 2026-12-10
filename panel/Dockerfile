@@ -32,7 +32,7 @@ ARG OVOS_RELEASES_REF=main
 # opentelemetry-api 1.46.0 (2026-12-04) breaks fastapi 0.165's telemetry
 # (get_logger() takes 1 positional argument): every page answered 500. Held
 # below it until fastapi follows
-RUN pip install --pre "ovos-control-panel>=0.0.1a108" "opentelemetry-api<1.46" \
+RUN pip install --pre "ovos-control-panel>=0.0.1a109" "opentelemetry-api<1.46" \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 
 # Emkay Home as a distribution of the panel: its system layer of
