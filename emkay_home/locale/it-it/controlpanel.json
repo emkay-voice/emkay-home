@@ -1,8 +1,8 @@
 {
- "emkay-home.title": "Emkay della casa",
+ "emkay-home.title": "Gli Emkay della casa",
  "emkay-home.add.title": "Aggiungi un Emkay",
  "emkay-home.add.show": "Mostra il codice QR",
- "emkay-home.list.title": "Emkay della casa",
+ "emkay-home.list.title": "Gli Emkay della casa",
  "emkay-home.list.empty": "Ancora nessun Emkay.",
  "emkay-home.list.remove": "Rimuovi",
  "emkay-home.list.status.never": "Non ancora collegato",
@@ -13,12 +13,12 @@
  "emkay-home.err.name": "Dagli un nome.",
  "emkay-home.err.gone": "Quell'Emkay non è più associato alla casa.",
  "emkay-home.err.failed": "Non ha funzionato. Il motivo è nel registro della casa.",
- "emkay-home.list.status.online": "Connesso ora",
- "emkay-home.list.status.offline": "Non connesso",
+ "emkay-home.list.status.online": "Collegato ora",
+ "emkay-home.list.status.offline": "Non collegato",
  "emkay-home.list.how.house": "Pensa nella casa",
- "emkay-home.list.how.control": "Pensa da sé · può comandare e cambiare",
+ "emkay-home.list.how.control": "Pensa da sé · può comandare e modificare",
  "emkay-home.list.how.ask": "Pensa da sé · può solo chiedere",
- "emkay-home.list.control": "Lascia che comandi e cambi",
- "emkay-home.list.ask": "Lascia che chieda soltanto",
+ "emkay-home.list.control": "Lascia che comandi e modifichi",
+ "emkay-home.list.ask": "Lascia solo che chieda",
  "emkay-home.list.meta": "{how@emkay-home.list.how}"
 }
