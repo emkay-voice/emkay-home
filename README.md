@@ -59,8 +59,19 @@ emkay-home              # is it running, its address, a QR code
 emkay-home update       # the newest Emkay Home (the same as the one line again)
 emkay-home logs         # what the house is doing
 emkay-home restart | start | stop
+emkay-home shell        # Emkay Terminal inside the assistant
 emkay-home uninstall
 ```
+
+`emkay-home shell` opens [Emkay Terminal](https://github.com/emkay-voice/terminal)
+in the assistant's own container, where its skills and its bus are: the same
+commands as in Emkay's browser – `help`, `ls-skills`, `ovos-say-to "…"`,
+`bus watch`, `ologs -f`, `nano`, `emkay skills reload`, `python` – and
+`man <command>` explains each in plain words. It is put there the first time you
+open it. `emkay-home shell -c "emkay status"` runs a single line. When you log
+in over ssh, a short greeting with the little face says whether the house is
+running and where to go from here. There's no terminal on the house's web
+pages: a shell on the network would be a risk for little gain.
 
 A new Emkay doesn't need the terminal: open the house's address and tap
 **Add an Emkay**.
