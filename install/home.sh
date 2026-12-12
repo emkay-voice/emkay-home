@@ -20,6 +20,7 @@
 #   --uninstall        stop and remove Emkay Home (asks before deleting data)
 #   --status           the house's state, address and QR code (what
 #                      `emkay-home` shows; nothing is changed)
+#   --welcome          the short greeting shown when you log in over ssh
 #
 # EMKAY_HOME_BUILD=1 builds Emkay Home's image here instead of pulling it
 # (it is built here anyway when it can't be pulled).
@@ -56,6 +57,7 @@ HTTPS_PORT="${HTTPS_PORT:-}"
 UI_LANG="${EMKAY_HOME_LANG:-}"
 UNINSTALL=0
 STATUS=0
+WELCOME=0
 LOG="/tmp/emkay-home-install.log"
 
 while [ $# -gt 0 ]; do
@@ -67,6 +69,7 @@ while [ $# -gt 0 ]; do
     --lang) UI_LANG="$2"; shift ;;
     --uninstall) UNINSTALL=1 ;;
     --status) STATUS=1 ;;
+    --welcome) WELCOME=1 ;;
     -h|--help) sed -n '2,22p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
@@ -124,7 +127,10 @@ en|un_kept|Its data is kept – installing again picks it up.
 en|status_up|Emkay Home is running (%s of %s services).
 en|status_down|Emkay Home isn’t running (%s of %s services) – start it with: emkay-home start
 en|add_hint|A new device: open the address and tap “Add an Emkay”.
-en|cmds|More: emkay-home update · logs · restart · uninstall
+en|cmds|More: emkay-home shell · update · logs · restart · uninstall
+en|welcome_up|The house is running.
+en|welcome_unknown|Is the house running? emkay-home tells you.
+en|welcome_shell|emkay-home shell – a terminal inside the assistant: help, ls-skills, ovos-say-to, bus watch
 en|later|Run emkay-home to see this again.
 da|tagline|OpenVoiceOS til dit hus
 da|hello|Lad os sætte Emkay Home op på denne maskine.
@@ -162,7 +168,10 @@ da|un_kept|Dataene er gemt – en ny installation tager dem med.
 da|status_up|Emkay Home kører (%s af %s tjenester).
 da|status_down|Emkay Home kører ikke (%s af %s tjenester) – start det med: emkay-home start
 da|add_hint|En ny enhed: åbn adressen, og tryk på “Tilføj en Emkay”.
-da|cmds|Mere: emkay-home update · logs · restart · uninstall
+da|cmds|Mere: emkay-home shell · update · logs · restart · uninstall
+da|welcome_up|Huset kører.
+da|welcome_unknown|Kører huset? emkay-home fortæller det.
+da|welcome_shell|emkay-home shell – en terminal inde i assistenten: help, ls-skills, ovos-say-to, bus watch
 da|later|Kør emkay-home for at se dette igen.
 de|tagline|Das OpenVoiceOS für dein Haus
 de|hello|Richten wir Emkay Home auf diesem Rechner ein.
@@ -200,7 +209,10 @@ de|un_kept|Die Daten bleiben – eine neue Installation übernimmt sie.
 de|status_up|Emkay Home läuft (%s von %s Diensten).
 de|status_down|Emkay Home läuft nicht (%s von %s Diensten) – starte es mit: emkay-home start
 de|add_hint|Ein neues Gerät: Adresse öffnen und auf „Ein Emkay hinzufügen“ tippen.
-de|cmds|Mehr: emkay-home update · logs · restart · uninstall
+de|cmds|Mehr: emkay-home shell · update · logs · restart · uninstall
+de|welcome_up|Das Haus läuft.
+de|welcome_unknown|Läuft das Haus? emkay-home sagt es dir.
+de|welcome_shell|emkay-home shell – ein Terminal im Assistenten: help, ls-skills, ovos-say-to, bus watch
 de|later|Mit emkay-home siehst du das hier wieder.
 es|tagline|El OpenVoiceOS para tu casa
 es|hello|Vamos a instalar Emkay Home en esta máquina.
@@ -238,7 +250,10 @@ es|un_kept|Los datos se conservan – una nueva instalación los recupera.
 es|status_up|Emkay Home está en marcha (%s de %s servicios).
 es|status_down|Emkay Home no está en marcha (%s de %s servicios) – arráncalo con: emkay-home start
 es|add_hint|Un dispositivo nuevo: abre la dirección y toca «Añadir un Emkay».
-es|cmds|Más: emkay-home update · logs · restart · uninstall
+es|cmds|Más: emkay-home shell · update · logs · restart · uninstall
+es|welcome_up|La casa está en marcha.
+es|welcome_unknown|¿Está en marcha la casa? emkay-home te lo dice.
+es|welcome_shell|emkay-home shell – un terminal dentro del asistente: help, ls-skills, ovos-say-to, bus watch
 es|later|Ejecuta emkay-home para ver esto de nuevo.
 ca|tagline|L’OpenVoiceOS per a casa teva
 ca|hello|Instal·lem Emkay Home en aquesta màquina.
@@ -276,7 +291,10 @@ ca|un_kept|Les dades es conserven – una nova instal·lació les recupera.
 ca|status_up|Emkay Home funciona (%s de %s serveis).
 ca|status_down|Emkay Home no funciona (%s de %s serveis) – engega’l amb: emkay-home start
 ca|add_hint|Un dispositiu nou: obre l’adreça i toca «Afegeix un Emkay».
-ca|cmds|Més: emkay-home update · logs · restart · uninstall
+ca|cmds|Més: emkay-home shell · update · logs · restart · uninstall
+ca|welcome_up|La casa funciona.
+ca|welcome_unknown|Funciona la casa? emkay-home t’ho diu.
+ca|welcome_shell|emkay-home shell – un terminal dins l’assistent: help, ls-skills, ovos-say-to, bus watch
 ca|later|Executa emkay-home per tornar a veure això.
 gl|tagline|O OpenVoiceOS para a túa casa
 gl|hello|Imos instalar Emkay Home nesta máquina.
@@ -314,7 +332,10 @@ gl|un_kept|Os datos consérvanse – unha nova instalación recupéraos.
 gl|status_up|Emkay Home está en marcha (%s de %s servizos).
 gl|status_down|Emkay Home non está en marcha (%s de %s servizos) – iníciao con: emkay-home start
 gl|add_hint|Un dispositivo novo: abre o enderezo e toca «Engadir un Emkay».
-gl|cmds|Máis: emkay-home update · logs · restart · uninstall
+gl|cmds|Máis: emkay-home shell · update · logs · restart · uninstall
+gl|welcome_up|A casa está en marcha.
+gl|welcome_unknown|Está en marcha a casa? emkay-home dicho.
+gl|welcome_shell|emkay-home shell – un terminal dentro do asistente: help, ls-skills, ovos-say-to, bus watch
 gl|later|Executa emkay-home para ver isto de novo.
 eu|tagline|Zure etxerako OpenVoiceOS-a
 eu|hello|Instala dezagun Emkay Home makina honetan.
@@ -352,7 +373,10 @@ eu|un_kept|Datuak gordetzen dira – instalazio berri batek berreskuratzen ditu.
 eu|status_up|Emkay Home martxan dago (%s/%s zerbitzu).
 eu|status_down|Emkay Home ez dago martxan (%s/%s zerbitzu) – abiarazi honela: emkay-home start
 eu|add_hint|Gailu berri bat: ireki helbidea eta sakatu «Gehitu Emkay bat».
-eu|cmds|Gehiago: emkay-home update · logs · restart · uninstall
+eu|cmds|Gehiago: emkay-home shell · update · logs · restart · uninstall
+eu|welcome_up|Etxea martxan dago.
+eu|welcome_unknown|Etxea martxan dago? emkay-home-k esaten dizu.
+eu|welcome_shell|emkay-home shell – terminal bat laguntzailearen barruan: help, ls-skills, ovos-say-to, bus watch
 eu|later|Exekutatu emkay-home hau berriro ikusteko.
 fr|tagline|L’OpenVoiceOS pour votre maison
 fr|hello|Installons Emkay Home sur cette machine.
@@ -390,7 +414,10 @@ fr|un_kept|Les données sont gardées – une nouvelle installation les reprend.
 fr|status_up|Emkay Home fonctionne (%s services sur %s).
 fr|status_down|Emkay Home ne fonctionne pas (%s services sur %s) – démarrez-le avec : emkay-home start
 fr|add_hint|Un nouvel appareil : ouvrez l’adresse et touchez « Ajouter un Emkay ».
-fr|cmds|Plus : emkay-home update · logs · restart · uninstall
+fr|cmds|Plus : emkay-home shell · update · logs · restart · uninstall
+fr|welcome_up|La maison tourne.
+fr|welcome_unknown|La maison tourne-t-elle ? emkay-home vous le dit.
+fr|welcome_shell|emkay-home shell – un terminal dans l’assistant : help, ls-skills, ovos-say-to, bus watch
 fr|later|Lancez emkay-home pour revoir ceci.
 it|tagline|L’OpenVoiceOS per la tua casa
 it|hello|Installiamo Emkay Home su questa macchina.
@@ -428,7 +455,10 @@ it|un_kept|I dati restano – una nuova installazione li riprende.
 it|status_up|Emkay Home è in funzione (%s servizi su %s).
 it|status_down|Emkay Home non è in funzione (%s servizi su %s) – avvialo con: emkay-home start
 it|add_hint|Un nuovo dispositivo: apri l’indirizzo e tocca «Aggiungi un Emkay».
-it|cmds|Altro: emkay-home update · logs · restart · uninstall
+it|cmds|Altro: emkay-home shell · update · logs · restart · uninstall
+it|welcome_up|La casa è in funzione.
+it|welcome_unknown|La casa è in funzione? Te lo dice emkay-home.
+it|welcome_shell|emkay-home shell – un terminale dentro l’assistente: help, ls-skills, ovos-say-to, bus watch
 it|later|Esegui emkay-home per rivedere questo.
 nl|tagline|Het OpenVoiceOS voor je huis
 nl|hello|Laten we Emkay Home op deze machine zetten.
@@ -466,7 +496,10 @@ nl|un_kept|De gegevens blijven – een nieuwe installatie neemt ze mee.
 nl|status_up|Emkay Home draait (%s van %s diensten).
 nl|status_down|Emkay Home draait niet (%s van %s diensten) – start het met: emkay-home start
 nl|add_hint|Een nieuw apparaat: open het adres en tik op ‘Een Emkay toevoegen’.
-nl|cmds|Meer: emkay-home update · logs · restart · uninstall
+nl|cmds|Meer: emkay-home shell · update · logs · restart · uninstall
+nl|welcome_up|Het huis draait.
+nl|welcome_unknown|Draait het huis? emkay-home vertelt het je.
+nl|welcome_shell|emkay-home shell – een terminal in de assistent: help, ls-skills, ovos-say-to, bus watch
 nl|later|Voer emkay-home uit om dit opnieuw te zien.
 pt|tagline|O OpenVoiceOS para a sua casa
 pt|hello|Vamos instalar o Emkay Home nesta máquina.
@@ -504,7 +537,10 @@ pt|un_kept|Os dados ficam guardados – uma nova instalação recupera-os.
 pt|status_up|O Emkay Home está a funcionar (%s de %s serviços).
 pt|status_down|O Emkay Home não está a funcionar (%s de %s serviços) – inicie-o com: emkay-home start
 pt|add_hint|Um dispositivo novo: abra o endereço e toque em “Adicionar um Emkay”.
-pt|cmds|Mais: emkay-home update · logs · restart · uninstall
+pt|cmds|Mais: emkay-home shell · update · logs · restart · uninstall
+pt|welcome_up|A casa está a funcionar.
+pt|welcome_unknown|A casa está a funcionar? O emkay-home diz-lhe.
+pt|welcome_shell|emkay-home shell – um terminal dentro do assistente: help, ls-skills, ovos-say-to, bus watch
 pt|later|Execute emkay-home para ver isto de novo.
 pt-br|check|Olhando esta máquina
 pt-br|ram_low|Só %s de RAM – o Emkay Home quer 2 GB ou mais (4 GB é melhor). Continuando.
@@ -637,7 +673,7 @@ if [ "$UNINSTALL" = 1 ]; then
     *) step un_done $DC down --remove-orphans; note "$(say un_kept)" ;;
   esac
   $SUDO rm -rf "$DIR"
-  $SUDO rm -f /usr/local/bin/emkay-home
+  $SUDO rm -f /usr/local/bin/emkay-home /etc/profile.d/emkay-home.sh
   printf '\n'; exit 0
 fi
 
@@ -668,6 +704,18 @@ show_address() {
 }
 
 # --- status (emkay-home) ------------------------------------------------------------
+
+# The greeting at login (/etc/profile.d/emkay-home.sh), like raspOVOS': the face,
+# whether the house runs, and where to go from here. Quick, and never asks for sudo.
+if [ "$WELCOME" = 1 ]; then
+  banner
+  SUDO_WELCOME=""; [ "$(id -u)" -ne 0 ] && SUDO_WELCOME="sudo -n"
+  up="$($SUDO_WELCOME docker ps --format '{{.Names}}' 2>/dev/null | grep -c '^ovos_core$')"
+  if [ "$up" = 1 ]; then ok "$(say welcome_up)"; else note "$(say welcome_unknown)"; fi
+  note "$(say welcome_shell)"
+  printf '  %s%s%s\n\n' "$C_DIM" "$(say cmds)" "$C_OFF"
+  exit 0
+fi
 
 if [ "$STATUS" = 1 ]; then
   banner
@@ -844,6 +892,10 @@ fetch_setup() {
   sed "s|@DIR@|$DIR|" "$DIR/bin/emkay-home" | $SUDO tee /usr/local/bin/emkay-home.new > /dev/null \
     && $SUDO chmod 755 /usr/local/bin/emkay-home.new \
     && $SUDO mv -f /usr/local/bin/emkay-home.new /usr/local/bin/emkay-home
+  # the greeting when you log in (ssh): an interactive shell only, once
+  printf '%s\n' '# Emkay Home: a short greeting at login (emkay-home welcome)' \
+    'case $- in *i*) [ -z "$EMKAY_HOME_WELCOMED" ] && command -v emkay-home >/dev/null 2>&1 && emkay-home welcome;; esac' \
+    'export EMKAY_HOME_WELCOMED=1' | $SUDO tee /etc/profile.d/emkay-home.sh > /dev/null || true
   # .env is the house's own: written once, kept on updates
   if [ ! -f "$DIR/compose/.env" ]; then
     sed -e "s|^TZ=.*|TZ=$(host_tz)|" -e "s|^HTTP_PORT=.*|HTTP_PORT=$HTTP_PORT|" \
