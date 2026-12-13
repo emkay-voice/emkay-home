@@ -494,6 +494,10 @@ list – and prints the pairing link:
 python tools/smoke.py 192.168.1.10 --http 8080 --https 8443 [--panel 8500]
 ```
 
+## Questions and ideas
+
+Ask, share an idea or show what you made in [Emkay Home Help](https://github.com/orgs/emkay-voice/discussions/categories/emkay-home-help) in Emkay's discussions – reading needs no account. Something that doesn't work goes in this repo's [issues](https://github.com/emkay-voice/emkay-home/issues).
+
 ## License
 
 Apache 2.0, like OpenVoiceOS.
