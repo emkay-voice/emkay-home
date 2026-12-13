@@ -34,11 +34,12 @@ RUN groupadd --gid 1000 ovos && useradd --uid 1000 --gid 1000 -m ovos \
  && chown -R ovos:ovos /home/ovos
 
 # the alpha channel, as Emkay and the rest of the house follow it;
-# onnx-asr[hub]: it fetches its models from Hugging Face
+# onnx-asr[hub]: it fetches its models from Hugging Face; held below 0.13,
+# which dropped onnx_asr.loader.Resolver that ovos-stt-plugin-onnx-asr uses
 ARG OVOS_RELEASES_REF=main
 # opentelemetry-api held below 1.46, which breaks fastapi 0.165 (panel/Dockerfile)
 RUN pip install --pre ovos-stt-http-server ovos-tts-server "opentelemetry-api<1.46" \
-      ovos-stt-plugin-onnx-asr "onnx-asr[hub]" ovos-tts-plugin-piper \
+      ovos-stt-plugin-onnx-asr "onnx-asr[hub]<0.13" ovos-tts-plugin-piper \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 
 COPY speech/run.sh /opt/emkay/run.sh
