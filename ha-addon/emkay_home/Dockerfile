@@ -79,7 +79,7 @@ RUN python -m venv /opt/panel \
 COPY speech/run.sh /opt/emkay/speech.sh
 RUN python -m venv /opt/speech \
  && /opt/speech/bin/pip install --no-cache-dir --pre ovos-stt-http-server ovos-tts-server "opentelemetry-api<1.46" \
-      ovos-stt-plugin-onnx-asr "onnx-asr[hub]" ovos-tts-plugin-piper -c /tmp/constraints.txt \
+      ovos-stt-plugin-onnx-asr "onnx-asr[hub]<0.13" ovos-tts-plugin-piper -c /tmp/constraints.txt \
  && rm -f /tmp/constraints.txt /tmp/emkay-requirements.txt
 
 COPY caddy/Caddyfile /etc/caddy/Caddyfile
