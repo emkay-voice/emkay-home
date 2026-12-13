@@ -56,12 +56,26 @@ def check_password(state, password):
 
 def seed_ovos_profile():
     """Emkay's OVOS profile (mycroft.conf, skills.list) into the OVOS config,
-    the first time only – after that they are the house's to change."""
+    the first time only – after that they are the house's to change.
+
+    And the skills' settings that differ in a house (profile/skills/<id>/
+    settings.json), also only where there are none yet: the intercom doesn't
+    take messages here, since the house has no speaker – otherwise it would
+    show up under "say it on all devices" and count as delivered without
+    anyone hearing it (#81). It still sends, and delivers to satellites;
+    "Take messages" on its control panel page turns it on for a house that
+    has a speaker."""
     settings.OVOS_CONFIG.mkdir(parents=True, exist_ok=True)
     for name in ("mycroft.conf", "skills.list"):
         dst = settings.OVOS_CONFIG / name
         if not dst.exists() and (PROFILE / name).exists():
             shutil.copy(PROFILE / name, dst)
+            LOG.info("seeded %s", dst)
+    for src in sorted((PROFILE / "skills").glob("*/settings.json")):
+        dst = settings.OVOS_CONFIG / "skills" / src.parent.name / "settings.json"
+        if not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(src, dst)
             LOG.info("seeded %s", dst)
 
 
