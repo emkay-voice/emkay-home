@@ -102,19 +102,52 @@ https:// {
 	# settings shell, emkay_home/web/shell.js). The panel's own pages stay on
 	# their port – they want its root.
 	handle_path /panel/* {
-		# the distribution's name, logo and colours are public in the panel
-		# (its sign-in page wears them), so the house page's sign-in does too
-		@branding path /static/branding.json /static/branding/*
-		handle @branding {
-			reverse_proxy 127.0.0.1:8599
-		}
-		handle {
-			forward_auth 127.0.0.1:{$EMKAY_HOME_PORT:8099} {
-				uri /api/panel-auth
-				header_up X-Forwarded-Proto https
-				copy_headers Authorization
+		route {
+			# an Emkay paired with the house asks with its pairing key – from
+			# app.emkay.ai too, so CORS for it (no cookies are involved)
+			@emkay header Origin https://app.emkay.ai
+			header @emkay Access-Control-Allow-Origin "https://app.emkay.ai"
+			header @emkay Access-Control-Allow-Headers "Authorization, Content-Type"
+			header @emkay Access-Control-Allow-Methods "GET, POST, OPTIONS"
+			header @emkay Access-Control-Allow-Private-Network "true"
+			header @emkay Vary Origin
+			@preflight method OPTIONS
+			respond @preflight 204
+
+			# the distribution's name, logo and colours are public in the panel
+			# (its sign-in page wears them), so the house page's sign-in does too
+			@branding path /static/branding.json /static/branding/*
+			handle @branding {
+				reverse_proxy 127.0.0.1:8599
 			}
-			reverse_proxy 127.0.0.1:8599
+
+			# with a key (checked by emkay_home): a page can't send one across
+			# sites without the preflight above, so the panel's own cross-site
+			# check goes by the key – it passes a request that says nothing of
+			# where it came from but carries a token
+			@key header Authorization "Bearer *"
+			handle @key {
+				forward_auth 127.0.0.1:{$EMKAY_HOME_PORT:8099} {
+					uri /api/panel-auth
+					header_up X-Forwarded-Proto https
+					copy_headers Authorization
+				}
+				reverse_proxy 127.0.0.1:8599 {
+					header_up -Sec-Fetch-Site
+					header_up -Origin
+					header_up -Referer
+				}
+			}
+
+			# signed in to the house page (its cookie)
+			handle {
+				forward_auth 127.0.0.1:{$EMKAY_HOME_PORT:8099} {
+					uri /api/panel-auth
+					header_up X-Forwarded-Proto https
+					copy_headers Authorization
+				}
+				reverse_proxy 127.0.0.1:8599
+			}
 		}
 	}
 

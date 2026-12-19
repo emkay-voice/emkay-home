@@ -307,6 +307,17 @@ talk to `emkay_home` over OpenVoiceOS' message bus
 Every setting is a form on its page, never JSON. The home's brands are on
 the home's own page, **Home** (ovos-PHAL-plugin-home's).
 
+**On an Emkay's screen too.** An Emkay that thinks in the house (a
+satellite) draws the same pages on its own ⚙: the house tells it where the
+panel's API is (`panel_api` in `/api/house-info`: `https://<house>/panel/`),
+and it asks with its pairing key as a Bearer token – the house lets a paired
+Emkay's key through `forward_auth` as it lets the house page's sign-in
+(not Emkay Code's keys: those may send skills, not run the house). From
+app.emkay.ai that is a cross-site request, so `/panel/` answers its CORS
+preflight, and a request with a key reaches the panel without the headers of
+where it came from: a page can't send a key across sites without that
+preflight, and the panel then goes by the key.
+
 ### Speech: on the devices, or in the house
 
 Every Emkay can hear and speak by itself, in the browser – that works
