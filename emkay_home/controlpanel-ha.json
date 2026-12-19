@@ -1,0 +1,56 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-ha",
+ "title": "emkay-home.ha.title",
+ "group": "emkay-home",
+ "order": 70,
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.ha.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.ha.status",
+   "refresh": 10,
+   "rows": [
+    {
+     "value": "{state@emkay-home.ha.state}"
+    }
+   ],
+   "actions": [
+    {
+     "label": "emkay-home.ha.login",
+     "send": "ovos.emkay_home.ha.login",
+     "host": true,
+     "open": "url",
+     "when": "can_login"
+    },
+    {
+     "label": "emkay-home.ha.disconnect",
+     "send": "ovos.emkay_home.ha.disconnect",
+     "confirm": "emkay-home.ha.confirm",
+     "when": "connected"
+    }
+   ]
+  },
+  {
+   "type": "form",
+   "query": "ovos.emkay_home.ha.get",
+   "show": "!connected",
+   "fields": [
+    {
+     "name": "url",
+     "label": "emkay-home.ha.url",
+     "type": "url",
+     "required": true,
+     "hint": "emkay-home.ha.hint"
+    }
+   ],
+   "save": {
+    "send": "ovos.emkay_home.ha.set"
+   }
+  }
+ ]
+}

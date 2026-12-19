@@ -25,4 +25,4 @@ packages = ["emkay_home"]
 version = { attr = "emkay_home.__version__" }
 
 [tool.setuptools.package-data]
-emkay_home = ["web/*", "web/icons/*", "profile/*", "profile/skills/*/*", "locale/*/*.dialog", "locale/*/controlpanel.json", "controlpanel.json", "controlpanel.svg"]
+emkay_home = ["web/*", "web/icons/*", "profile/*", "profile/skills/*/*", "locale/*/*.dialog", "locale/*/controlpanel.json", "controlpanel.json", "controlpanel-*.json", "controlpanel.svg"]

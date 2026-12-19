@@ -1,0 +1,79 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-assistant",
+ "title": "emkay-home.assistant.title",
+ "group": "emkay-home",
+ "order": 60,
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.assistant.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.assistant.status",
+   "refresh": 10,
+   "rows": [
+    {
+     "value": "{state@emkay-home.assistant.state}",
+     "when": "on"
+    },
+    {
+     "value": "{found@emkay-home.assistant.found}"
+    },
+    {
+     "label": "emkay-home.assistant.models_label",
+     "value": "{models}",
+     "when": "models"
+    },
+    {
+     "text": "emkay-home.assistant.suggest",
+     "when": "suggested"
+    }
+   ]
+  },
+  {
+   "type": "form",
+   "query": "ovos.emkay_home.assistant.get",
+   "fields": [
+    {
+     "name": "where",
+     "label": "emkay-home.assistant.title",
+     "type": "select",
+     "required": true,
+     "options": [
+      {
+       "value": "off",
+       "label": "emkay-home.assistant.off"
+      },
+      {
+       "value": "server",
+       "label": "emkay-home.assistant.server"
+      }
+     ]
+    },
+    {
+     "name": "url",
+     "label": "emkay-home.assistant.url",
+     "type": "url",
+     "hint": "emkay-home.assistant.server_lead",
+     "show_when": {
+      "where": "server"
+     }
+    },
+    {
+     "name": "model",
+     "label": "emkay-home.assistant.model",
+     "max_length": 120,
+     "show_when": {
+      "where": "server"
+     }
+    }
+   ],
+   "save": {
+    "send": "ovos.emkay_home.assistant.set"
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-emkay",
+ "title": "emkay-home.emkay.row",
+ "group": "emkay-home",
+ "order": 100,
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.emkay.status",
+   "refresh": 30,
+   "rows": [
+    {
+     "value": "{state@emkay-home.emkay.state}"
+    },
+    {
+     "text": "emkay-home.blocks.serving",
+     "when": "blocks"
+    },
+    {
+     "text": "emkay-home.emkay.error",
+     "when": "error"
+    }
+   ],
+   "actions": [
+    {
+     "label": "emkay-home.emkay.update",
+     "send": "ovos.emkay_home.emkay.update",
+     "when": "can_update"
+    }
+   ]
+  },
+  {
+   "type": "job",
+   "query": "ovos.emkay_home.emkay.job"
+  }
+ ]
+}

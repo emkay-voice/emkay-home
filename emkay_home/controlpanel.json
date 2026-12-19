@@ -2,11 +2,51 @@
  "controlpanel": 1,
  "id": "emkay-home",
  "title": "emkay-home.title",
- "group": "everyday",
- "order": 25,
+ "group": "emkay-home",
+ "groups": [
+  {
+   "id": "emkay-home",
+   "title": "emkay-home.group",
+   "order": 1,
+   "level": "everyday"
+  }
+ ],
+ "order": 20,
  "icon": "controlpanel.svg",
  "bus": "ovos.emkay_home.",
+ "pages": [
+  "controlpanel-house.json",
+  "controlpanel-skills.json",
+  "controlpanel-guardian.json",
+  "controlpanel-speech.json",
+  "controlpanel-assistant.json",
+  "controlpanel-ha.json",
+  "controlpanel-lang.json",
+  "controlpanel-cert.json",
+  "controlpanel-emkay.json"
+ ],
  "blocks": [
+  {
+   "type": "list",
+   "heading": "emkay-home.join.title",
+   "query": "ovos.emkay_home.joins",
+   "key": "ref",
+   "title": "{name}",
+   "text": "{from}",
+   "empty": "emkay-home.join.empty",
+   "hide_empty": true,
+   "refresh": 5,
+   "actions": [
+    {
+     "label": "emkay-home.join.allow",
+     "send": "ovos.emkay_home.join.allow"
+    },
+    {
+     "label": "emkay-home.join.refuse",
+     "send": "ovos.emkay_home.join.refuse"
+    }
+   ]
+  },
   {
    "type": "qr",
    "heading": "emkay-home.add.title",

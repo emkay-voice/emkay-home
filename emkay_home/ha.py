@@ -70,6 +70,16 @@ def _clean_url(url: str) -> str:
     return f"{parsed.scheme}://{parsed.netloc}"
 
 
+def set_url(ha_url: str) -> None:
+    """Where Home Assistant is, before logging in to it (the control panel's
+    page: the address first, then Log in, which opens Home Assistant's own login)."""
+    ha_url = _clean_url(ha_url)
+    st = load()
+    if st.get("token") and st.get("url") != ha_url:
+        raise ValueError("disconnect first")
+    _save({**st, "url": ha_url})
+
+
 def login_url(ha_url: str, house_base: str) -> str:
     """Where the browser logs in to Home Assistant; it comes back to /ha-auth."""
     ha_url = _clean_url(ha_url)
