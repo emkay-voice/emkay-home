@@ -55,7 +55,10 @@ RUN source /home/ovos/.venv/bin/activate \
 COPY image/requirements.txt /tmp/emkay-requirements.txt
 COPY pyproject.toml README.md LICENSE /src/
 COPY emkay_home /src/emkay_home
-RUN python -m venv /opt/emkay \
+# the house page is ovos-gui-web's settings shell: its library, a pinned release (emkay-home#92)
+COPY tools/fetch_gui_web.py /src/tools/fetch_gui_web.py
+RUN python /src/tools/fetch_gui_web.py /src/emkay_home/web/gui-web \
+ && python -m venv /opt/emkay \
  && /opt/emkay/bin/pip install --no-cache-dir -r /tmp/emkay-requirements.txt \
  && /opt/emkay/bin/pip install --no-cache-dir --no-deps --pre ovos-tts-plugin-piper \
  && /opt/emkay/bin/pip install --no-cache-dir --no-deps /src
@@ -67,7 +70,7 @@ RUN python -m venv /opt/emkay \
 COPY panel/system.conf /opt/emkay/system.conf
 COPY panel/emkay-home-logo.svg /opt/emkay/emkay-home-logo.svg
 RUN python -m venv /opt/panel \
- && /opt/panel/bin/pip install --no-cache-dir --pre "ovos-control-panel>=0.0.1a109" "opentelemetry-api<1.46" \
+ && /opt/panel/bin/pip install --no-cache-dir --pre "ovos-control-panel>=0.0.1a118" "opentelemetry-api<1.46" \
       -c /tmp/constraints.txt \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps /src \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3" \

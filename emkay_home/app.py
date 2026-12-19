@@ -92,6 +92,9 @@ class Base(tornado.web.RequestHandler):
         self.set_header("Content-Security-Policy",
                         "default-src 'self'; img-src 'self' data:; style-src 'self'; "
                         "connect-src 'self' https:; "
+                        # the control panel's own pages, in a page of the house page's look
+                        # (shell.js frameUrl): on its own port, on this address
+                        f"frame-src 'self' https://{self.request.host_name}:{settings.PANEL_PORT}; "
                         # the house's own Emkay may show this page (signing in on the
                         # way to the control panel, inside Emkay) – nobody else
                         f"frame-ancestors 'self' https://{self.request.host_name}:*")
@@ -99,8 +102,20 @@ class Base(tornado.web.RequestHandler):
 
 
 class Root(Base):
+    """The house page: ovos-gui-web's settings shell with the house's pages
+    (web/index.html, shell.js; emkay-home#92). Over http, the welcome page."""
     def get(self):
         self.page("index.html" if self.https else "welcome.html")
+
+
+class Old(Base):
+    """The house page before it became the settings shell, for a while: a
+    way back until the new one has proved itself – and Emkay Code's access
+    (#/code), which only it has yet."""
+    def get(self):
+        if not self.https:
+            return self.redirect("/")
+        self.page("old.html")
 
 
 class Pair(Base):
@@ -808,6 +823,7 @@ def make_app():
     return tornado.web.Application([
         (r"/", Root),
         (r"/pair", Pair),
+        (r"/old/?", Old),
         (r"/ping", Ping),
         (r"/tls-ask", TlsAsk),
         (r"/api/info", Info),

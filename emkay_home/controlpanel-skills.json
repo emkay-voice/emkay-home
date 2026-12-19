@@ -4,6 +4,7 @@
  "title": "emkay-home.skills.title",
  "group": "emkay-home",
  "order": 30,
+ "icon": "controlpanel-skills.svg",
  "bus": "ovos.emkay_home.",
  "blocks": [
   {

@@ -13,6 +13,7 @@ import argparse
 import base64
 import http.cookiejar
 import json
+import re
 import ssl
 import sys
 import tempfile
@@ -136,6 +137,36 @@ def main():
             brand = json.loads(r.read()).get("branding", {})
             assert brand.get("name") == "Emkay Home", f"the panel is called {brand.get('name')!r}"
             assert not brand.get("warnings"), brand["warnings"]
+
+        # the house page is ovos-gui-web's settings shell, drawing the house's pages (emkay-home#92)
+        step("the house page: the settings shell, and ovos-gui-web from the house")
+        with web.open(https_base + "/", timeout=15) as r:
+            assert b"shell.js" in r.read(), "the house page is not the settings shell"
+        with web.open(https_base + "/static/gui-web/ovos-gui-web.js", timeout=15) as r:
+            assert b"mountPages" in r.read(), "ovos-gui-web is not in the house, or too old"
+        with web.open(https_base + "/old/", timeout=15) as r:
+            assert b"home.js" in r.read(), "the old house page is gone"
+
+        step("the panel's API on the house's address: a stranger is sent to sign in")
+        try:
+            stranger.open(https_base + "/panel/", timeout=15)
+            raise AssertionError("/panel/ opened without signing in")
+        except urllib.error.HTTPError as e:
+            assert e.code in (302, 303, 307), e.code
+        with stranger.open(https_base + "/panel/static/branding.json", timeout=15) as r:
+            assert json.loads(r.read()).get("name") == "Emkay Home", "the branding is not public at /panel/"
+
+        step("the panel's API on the house's address: signed in, the house's pages")
+        # the menu every page of the panel carries (#ovos-nav), as ovos-gui-web reads it
+        with web.open(https_base + "/panel/", timeout=30) as r:
+            m = re.search(r'<script[^>]*id="ovos-nav"[^>]*>([\s\S]*?)</script>', r.read().decode())
+        assert m, "the panel's menu is not at /panel/"
+        nav = json.loads(m.group(1))
+        ids = {p["id"] for p in nav.get("pages", [])}
+        want = {"emkay-home", "emkay-home-house", "emkay-home-skills", "emkay-home-guardian", "emkay-home-speech",
+                "emkay-home-assistant", "emkay-home-ha", "emkay-home-lang", "emkay-home-cert", "emkay-home-emkay"}
+        assert want <= ids, f"the house's pages missing: {sorted(want - ids)}"
+        assert "emkay-home" in (nav.get("pinned") or []), "the house's pages are not pinned"
 
     print(json.dumps({"link": link, "ca": f.name, "client_id": me[-1]["id"]}))
 
