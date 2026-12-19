@@ -32,12 +32,14 @@ LOCALE = Path(__file__).parent / "locale"
 
 SESSIONS = {}   # token -> expiry
 INVITES = {}    # code -> {"name", "expires", "paired"}
+JOINS = {}      # a device's secret id -> {"ref", "name", "model", "ip", "host", "expires", "state", "url"}
+JOIN_SECONDS = 600
 SESSION_SECONDS = 7 * 24 * 3600
 
 
 def _prune():
     now = time.time()
-    for d, key in ((SESSIONS, None), (INVITES, "expires")):
+    for d, key in ((SESSIONS, None), (INVITES, "expires"), (JOINS, "expires")):
         for k in [k for k, v in d.items() if (v if key is None else v[key]) < now]:
             del d[k]
 
@@ -591,29 +593,94 @@ class Redeem(Open):
             house.save_state(st)
             self.write({"key": key, "name": inv["name"]})
             return
-        st = house.load_state()
-        link = {
-            "host": self.request.host_name,
-            "port": settings.HTTPS_PORT,
-            "path": settings.HIVEMIND_PATH,
-            "ssl": True,
-            "key": key,
-            "password": password,
-            "siteId": "".join(c if c.isalnum() else "-" for c in inv["name"].lower()).strip("-") or "emkay",
-        }
-        # argon2id: a moment and 64 MiB – not on the page's own thread
-        noise = await asyncio.get_running_loop().run_in_executor(None, hive.psk, password)
-        if noise:
-            link["psk"], link["pskNode"] = noise
-        if st.get("lang"):
-            link["lang"] = st["lang"]
-        sp = speech.for_emkay(self.request.host_name)
-        if sp:
-            link["speech"] = sp
-        link["panel"] = panel_url(self.request.host_name)
-        b64 = base64.b64encode(json.dumps(link).encode()).decode()
-        self.write({"url": f"{site.emkay_url(self.request.host_name)}#hivemind={tornado.escape.url_escape(b64, plus=False)}",
+        self.write({"url": await pairing_link(self.request.host_name, inv["name"], key, password),
                     "name": inv["name"]})
+
+
+async def pairing_link(host: str, name: str, key: str = None, password: str = None) -> str:
+    """The link an Emkay that thinks in the house pairs with (#hivemind=…),
+    for a HiveMind client of its own – a new one unless it is given: a phone
+    that brought a code (Redeem), a device that asked to join (Joins)."""
+    if not key:
+        key, password = hive.add_client(name)
+    st = house.load_state()
+    link = {
+        "host": host,
+        "port": settings.HTTPS_PORT,
+        "path": settings.HIVEMIND_PATH,
+        "ssl": True,
+        "key": key,
+        "password": password,
+        "siteId": "".join(c if c.isalnum() else "-" for c in name.lower()).strip("-") or "emkay",
+    }
+    # argon2id: a moment and 64 MiB – not on the page's own thread
+    noise = await asyncio.get_running_loop().run_in_executor(None, hive.psk, password)
+    if noise:
+        link["psk"], link["pskNode"] = noise
+    if st.get("lang"):
+        link["lang"] = st["lang"]
+    sp = speech.for_emkay(host)
+    if sp:
+        link["speech"] = sp
+    link["panel"] = panel_url(host)
+    b64 = base64.b64encode(json.dumps(link).encode()).decode()
+    return f"{site.emkay_url(host)}#hivemind={tornado.escape.url_escape(b64, plus=False)}"
+
+
+class Join(Open):
+    """A device on the network – a Mark II, a Raspberry Pi with Emkay's image
+    (emkay-voice/emkay-bootable) – asks to be one of the house's Emkays. It
+    shows up on the house page, where someone signed in lets it in or not;
+    the device asks for the answer with the secret id it was given, and gets
+    its pairing link once. The device itself made sure someone in the room
+    asked (it says a code aloud first), the house page that it is the
+    house's people who let it in."""
+    def post(self):
+        self.need_https()
+        _prune()
+        if sum(1 for j in JOINS.values() if j["state"] == "waiting") >= 5:
+            raise tornado.web.HTTPError(429)
+        b = self.body()
+        jid = secrets.token_urlsafe(24)
+        JOINS[jid] = {"ref": secrets.token_hex(6), "name": str(b.get("name") or "").strip()[:40] or "Emkay",
+                      "model": str(b.get("model") or "").strip()[:40],
+                      "ip": self.request.headers.get("X-Forwarded-For", self.request.remote_ip).split(",")[0].strip(),
+                      "host": self.request.host_name, "expires": time.time() + JOIN_SECONDS,
+                      "state": "waiting", "url": None}
+        self.write({"id": jid, "seconds": JOIN_SECONDS})
+
+    def get(self):
+        self.need_https()
+        _prune()
+        j = JOINS.get(self.get_query_argument("id", ""))
+        if not j:
+            raise tornado.web.HTTPError(410)
+        out = {"state": j["state"]}
+        if j["state"] == "allowed":
+            out["url"], j["url"], j["state"] = j["url"], None, "done"   # handed over once
+        self.write(out)
+
+
+class Joins(Base):
+    """For the house page: the devices asking to join, and the answer."""
+    def get(self):
+        self.need_login()
+        _prune()
+        self.write({"joins": [{k: j[k] for k in ("ref", "name", "model", "ip")}
+                              for j in JOINS.values() if j["state"] == "waiting"]})
+
+    async def post(self):
+        self.need_login()
+        b = self.body()
+        j = next((j for j in JOINS.values() if j["ref"] == b.get("ref") and j["state"] == "waiting"), None)
+        if not j:
+            raise tornado.web.HTTPError(410)
+        if b.get("allow"):
+            j["url"] = await pairing_link(j["host"], j["name"])
+            j["state"] = "allowed"
+        else:
+            j["state"] = "refused"
+        self.write({"ok": True})
 
 
 class PeersEmkays(Base):
@@ -753,6 +820,8 @@ def make_app():
         (r"/api/clients/remove", Remove),
         (r"/api/invite", Invite),
         (r"/api/redeem", Redeem),
+        (r"/api/join", Join),
+        (r"/api/joins", Joins),
         (r"/api/emkay", Emkay),
         (r"/api/panel-auth", PanelAuth),
         (r"/api/speech", Speech),

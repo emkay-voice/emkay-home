@@ -220,6 +220,50 @@ async function refresh() {
   );
 }
 
+// --- an Emkay on the network asking to join --------------------------------
+// A Mark II or a Raspberry Pi with Emkay's image asks from its own page
+// ("Where Emkay thinks"); it said a code aloud first, so it was someone in
+// the room. Here the house's people let it in, or not.
+
+async function joins() {
+  let list = [];
+  try { ({ joins: list } = await api("/api/joins")); } catch { return; }
+  show("joins-card", list.length > 0);
+  $("joins").replaceChildren(...list.map((j) => {
+    const li = document.createElement("li");
+    const who = document.createElement("span");
+    who.textContent = j.name;
+    const from = document.createElement("span");
+    from.className = "seen";
+    from.textContent = [j.model, j.ip].filter(Boolean).join(" · ");
+    who.append(from);
+    const decide = (allow) => async () => {
+      await api("/api/joins", { ref: j.ref, allow });
+      joins();
+      if (allow) refresh();
+    };
+    const yes = document.createElement("button");
+    yes.textContent = t("join.allow");
+    yes.onclick = decide(true);
+    const no = document.createElement("button");
+    no.className = "ghost";
+    no.textContent = t("join.refuse");
+    no.onclick = decide(false);
+    const buttons = document.createElement("span");
+    buttons.className = "row";
+    buttons.append(yes, no);
+    li.append(who, buttons);
+    return li;
+  }));
+}
+
+let joinsTimer = null;
+function watchJoins() {
+  clearInterval(joinsTimer);
+  joins();
+  joinsTimer = setInterval(() => { if (!document.hidden) joins(); }, 4000);
+}
+
 // --- add an Emkay -----------------------------------------------------------
 
 let timer = null;
@@ -676,6 +720,7 @@ async function start() {
       return;
     }
     show("house");
+    watchJoins();
     route();
     refresh();
     emkay();

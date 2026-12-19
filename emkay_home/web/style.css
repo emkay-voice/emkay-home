@@ -141,3 +141,6 @@ details.advanced > summary { cursor: pointer; color: var(--muted); font-weight: 
 details.advanced > summary::-webkit-details-marker { display: none; }
 details.advanced > summary::before { content: "▸ "; }
 details.advanced[open] > summary::before { content: "▾ "; }
+
+/* an Emkay on the network asking to join: stands out until answered */
+.card.asking { border: 1px solid var(--accent); }
