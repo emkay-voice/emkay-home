@@ -150,13 +150,18 @@ class Texts(Base):
 
 class PanelAuth(Base):
     """Caddy's forward_auth for the control panel (panel.py): signed in to
-    Emkay Home → 200 with the panel's token for Caddy to pass on; not → to
-    the house page to sign in, and back."""
+    Emkay Home – or an Emkay paired with the house, with its pairing key as a
+    Bearer token (a satellite's ⚙ draws the house's pages, #93) – → 200 with
+    the panel's token for Caddy to pass on; not → to the house page to sign
+    in, and back. A key that isn't the house's is refused (401): a page
+    asking with one can't sign in there."""
     def get(self):
-        if self.https and self.current_user and panel.token():
+        if self.https and panel.token() and (self.current_user or _satellite(self)):
             self.set_header("Authorization", f"Bearer {panel.token()}")
             self.set_status(200)
             return
+        if _bearer(self):
+            raise tornado.web.HTTPError(401)
         port = "" if settings.HTTPS_PORT == 443 else f":{settings.HTTPS_PORT}"
         # where the browser was going on the panel, so it gets there after
         # signing in (a path only)
@@ -336,6 +341,13 @@ class SpeechAuth(Base):
         self.set_status(200 if ok else 401)
 
 
+def _satellite(handler):
+    """Whether the request carries the key of an Emkay paired with the house
+    (not one of Emkay Code's keys: those may send skills, not run the house)."""
+    key = _bearer(handler)
+    return bool(key) and hive.has_key(key) and hive.client_id(key) not in house.load_state().get("code_clients", [])
+
+
 def panel_url(host):
     return f"https://{host}:{settings.PANEL_PORT}/"
 
@@ -349,8 +361,11 @@ class HouseInfo(Open):
         if not hive.has_key(_bearer(self)):
             raise tornado.web.HTTPError(401)
         host = self.request.host_name
+        port = "" if settings.HTTPS_PORT == 443 else f":{settings.HTTPS_PORT}"
         self.write({"speech": speech.for_emkay(host), "speech_state": speech.status()["state"],
-                    "panel": panel_url(host)})
+                    "panel": panel_url(host),
+                    # the panel's API, for the Emkay's ⚙ to draw the house's pages (its key signs in)
+                    "panel_api": f"https://{host}{port}/panel/"})
 
 
 class HomeNames(HouseInfo):
