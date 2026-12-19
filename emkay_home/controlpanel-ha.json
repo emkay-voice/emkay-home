@@ -4,6 +4,7 @@
  "title": "emkay-home.ha.title",
  "group": "emkay-home",
  "order": 70,
+ "icon": "controlpanel-ha.svg",
  "bus": "ovos.emkay_home.",
  "blocks": [
   {

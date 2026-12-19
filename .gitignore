@@ -4,3 +4,5 @@ __pycache__/
 build/
 dist/
 compose/.env
+# ovos-gui-web's library, fetched when an image is built (tools/fetch_gui_web.py)
+emkay_home/web/gui-web/

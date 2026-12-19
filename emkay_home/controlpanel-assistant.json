@@ -4,6 +4,7 @@
  "title": "emkay-home.assistant.title",
  "group": "emkay-home",
  "order": 60,
+ "icon": "controlpanel-assistant.svg",
  "bus": "ovos.emkay_home.",
  "blocks": [
   {

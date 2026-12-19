@@ -125,7 +125,12 @@ def house_status() -> dict:
             problem, brand = "brand_error", broken[0].get("display_name") or ""
         elif em.get("state") == "error" or (em.get("blocks") or {}).get("state") == "error":
             problem = "emkay_error"
-    n = len(devices()["items"])
+    # one part that can't be read (the Emkays' list while hivemind-core starts) costs its own line, not the card
+    try:
+        n = len(devices()["items"])
+    except Exception as e:  # noqa: BLE001
+        LOG.warning("the house's status: the Emkays could not be counted: %s", e)
+        n = None
     g = guardian.today()
     if g["new"]:
         line, hosts = "new", ", ".join(g["new"][:3])
@@ -134,7 +139,7 @@ def house_status() -> dict:
     else:
         line, hosts = "quiet", 0
     return {"problem": problem, "brand": brand, "ok": not problem,
-            "emkays": "none" if n == 0 else "one" if n == 1 else "many", "n": n,
+            "emkays": "" if n is None else "none" if n == 0 else "one" if n == 1 else "many", "n": n,
             "speech": "speech_house" if sp["where"] == "house" else "speech_devices",
             "ha": bool(h.get("connected")),
             "guardian": line, "requests": g["requests"], "hosts": hosts}
