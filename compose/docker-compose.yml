@@ -62,6 +62,18 @@ services:
     <<: *hardened
     container_name: ovos_core
     image: docker.io/smartgic/ovos-core:${OVOS_VERSION:-alpha}
+    # ovos-docker's entrypoint installs skills.list only when it differs from
+    # the copy it keeps in ~/.local/state – a volume here – but the skills are
+    # installed in the container. A new container (a new image) kept the copy
+    # and lost the skills, so the house ran with none. The copy is forgotten
+    # once in each new container, so its first start installs them again.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - >-
+        m=/home/ovos/.venv/.emkay-skills-installed;
+        [ -e "$$m" ] || { rm -f /home/ovos/.local/state/mycroft/skills.state; touch "$$m"; };
+        exec /bin/bash /usr/local/bin/entrypoint.sh
     restart: unless-stopped
     network_mode: host
     logging: *logging
