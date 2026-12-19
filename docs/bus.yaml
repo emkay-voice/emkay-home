@@ -1,0 +1,31 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.ha_link.satellite.forget:
+    when: 'an Emkay was removed from the house: its device goes from Home Assistant'
+    data: '{id}'
+  ovos.peers.house.pair.response:
+    when: answers ovos.peers.house.pair
+    data: '{code, seconds}'
+listens:
+  ovos.emkay_home.device.ask:
+    does: 'control panel: lets an Emkay that thinks for itself only ask the home'
+  ovos.emkay_home.device.control:
+    does: 'control panel: lets an Emkay that thinks for itself control the home'
+  ovos.emkay_home.device.remove:
+    does: 'control panel: removes an Emkay from the house'
+  ovos.emkay_home.device.rename:
+    does: 'control panel: names an Emkay'
+  ovos.emkay_home.devices:
+    does: 'control panel''s "Emkays in the house" page: the Emkays, and how each thinks'
+  ovos.emkay_home.pair:
+    does: 'control panel: makes a one-time code to add an Emkay, shown as a QR code'
+  ovos.home.changed:
+    does: passes the home's changes on to Blocks (/api/home/events)
+  ovos.home.event:
+    does: passes the home's events on to Blocks (/api/home/events)
+  ovos.network.request:
+    does: reads the network log's entries (what was sent out, and by whom)
+  ovos.peers.house.pair:
+    does: the house's peers code, for a new Emkay that thinks for itself
