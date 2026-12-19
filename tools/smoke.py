@@ -168,6 +168,37 @@ def main():
         assert want <= ids, f"the house's pages missing: {sorted(want - ids)}"
         assert "emkay-home" in (nav.get("pinned") or []), "the house's pages are not pinned"
 
+        # a satellite's ⚙ draws the house's pages, signed with its pairing key (emkay-home#93)
+        step("a paired Emkay: the house says where its panel's API is")
+        keyed = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx), NoRedirect)
+
+        def as_emkay(path, key=link["key"], method="GET", headers=None):
+            req = urllib.request.Request(https_base + path, method=method,
+                                         headers={"Authorization": f"Bearer {key}", **(headers or {})})
+            return keyed.open(req, timeout=30)
+
+        with as_emkay("/api/house-info") as r:
+            assert json.loads(r.read()).get("panel_api", "").endswith("/panel/"), "no panel_api in /api/house-info"
+
+        step("a paired Emkay: its key opens the house's pages, from app.emkay.ai too")
+        with as_emkay("/panel/api/cp/emkay-home-house/page?lang=en", headers={"Origin": "https://app.emkay.ai"}) as r:
+            assert json.loads(r.read())["page"]["id"] == "emkay-home-house"
+            assert r.headers.get("Access-Control-Allow-Origin") == "https://app.emkay.ai", "no CORS for app.emkay.ai"
+        with as_emkay("/panel/static/i18n/en.json") as r:
+            assert json.loads(r.read()), "the panel's words don't come with the key"
+        pre = urllib.request.Request(https_base + "/panel/api/cp/emkay-home-house/page", method="OPTIONS", headers={
+            "Origin": "https://app.emkay.ai", "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization"})
+        with keyed.open(pre, timeout=15) as r:
+            assert r.status == 204 and "Authorization" in r.headers.get("Access-Control-Allow-Headers", ""), "no preflight"
+
+        step("a key that isn't the house's is refused")
+        try:
+            as_emkay("/panel/api/cp/emkay-home-house/page", key="not-the-house-s")
+            raise AssertionError("a wrong key opened the house's pages")
+        except urllib.error.HTTPError as e:
+            assert e.code == 401, e.code
+
     print(json.dumps({"link": link, "ca": f.name, "client_id": me[-1]["id"]}))
 
 
