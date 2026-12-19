@@ -1,0 +1,73 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-skills",
+ "title": "emkay-home.skills.title",
+ "group": "emkay-home",
+ "order": 30,
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.skills.lead"
+  },
+  {
+   "type": "actions",
+   "actions": [
+    {
+     "label": "emkay-home.skills.new",
+     "send": "ovos.emkay_home.skills.new",
+     "host": true,
+     "open": "url"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "query": "ovos.emkay_home.skills.list",
+   "key": "name",
+   "title": "{title}",
+   "text": "{description}",
+   "meta": "emkay-home.skills.saved",
+   "empty": "emkay-home.skills.empty",
+   "search": true,
+   "actions": [
+    {
+     "label": "emkay-home.skills.edit",
+     "send": "ovos.emkay_home.skills.edit",
+     "host": true,
+     "open": "url"
+    },
+    {
+     "label": "emkay-home.list.remove",
+     "send": "ovos.emkay_home.skills.remove",
+     "confirm": "emkay-home.skills.confirm"
+    }
+   ]
+  },
+  {
+   "type": "upload",
+   "heading": "emkay-home.skills.upload",
+   "send": "ovos.emkay_home.skills.upload",
+   "accept": [
+    ".zip"
+   ],
+   "max_mb": 10
+  },
+  {
+   "type": "form",
+   "heading": "emkay-home.skills.github",
+   "fields": [
+    {
+     "name": "url",
+     "label": "emkay-home.skills.github_label",
+     "type": "url",
+     "required": true
+    }
+   ],
+   "save": {
+    "send": "ovos.emkay_home.skills.github",
+    "label": "emkay-home.skills.add"
+   }
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-house",
+ "title": "emkay-home.house.title",
+ "group": "emkay-home",
+ "order": 10,
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.house.status",
+   "refresh": 30,
+   "rows": [
+    {
+     "value": "{problem@emkay-home.status}",
+     "when": "problem"
+    },
+    {
+     "text": "emkay-home.house.ok",
+     "when": "ok"
+    },
+    {
+     "label": "emkay-home.house.emkays_label",
+     "value": "{emkays@emkay-home.house.emkays}"
+    },
+    {
+     "label": "emkay-home.speech.title",
+     "value": "{speech@emkay-home.house}"
+    },
+    {
+     "label": "emkay-home.ha.title",
+     "text": "emkay-home.house.ha",
+     "when": "ha"
+    },
+    {
+     "label": "emkay-home.house.guardian_label",
+     "value": "{guardian@emkay-home.house.guardian}"
+    }
+   ],
+   "actions": [
+    {
+     "label": "emkay-home.house.open",
+     "send": "ovos.emkay_home.house.emkay",
+     "host": true,
+     "open": "url",
+     "privileged": false
+    },
+    {
+     "label": "emkay-home.house.blocks",
+     "send": "ovos.emkay_home.house.blocks",
+     "host": true,
+     "open": "url"
+    }
+   ]
+  }
+ ]
+}

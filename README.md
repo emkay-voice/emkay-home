@@ -262,14 +262,31 @@ isn't signed in is sent to the house page and back. The panel edits the same
 `mycroft.conf` as `ovos_core` and asks ovos-core to install skills, so they
 land where they run. `PANEL_PORT` in `.env` moves it.
 
-The panel also has a page of the house's own, **Emkays in the house**
-([`emkay_home/controlpanel.json`](emkay_home/controlpanel.json)): add an
-Emkay with a QR code (drawn by the panel, a one-time code that works for ten
-minutes), give the Emkays in the house names, and remove one. It is the same
-as on the house page, and the panel's setup guide has it as a step. The page
-talks to `emkay_home` over OpenVoiceOS' message bus
-([`emkay_home/panelpage.py`](emkay_home/panelpage.py)); the panel only reads
-the file.
+What the house page shows is pages of the panel too, in a group of their own,
+**Emkay Home**, at the top of the menu: so each part of the house exists
+once, and the panel, the house page and an Emkay's ⚙ draw the same page. They
+are described as data ([`emkay_home/controlpanel.json`](emkay_home/controlpanel.json),
+which names the others in `pages`: `controlpanel-house.json`, `-skills`,
+`-guardian`, `-speech`, `-assistant`, `-ha`, `-lang`, `-cert`, `-emkay`), and
+talk to `emkay_home` over OpenVoiceOS' message bus
+([`emkay_home/panelpage.py`](emkay_home/panelpage.py), every message in
+[`docs/bus.yaml`](docs/bus.yaml)); the panel only reads the files.
+
+| Page | What it does |
+| --- | --- |
+| The house | How the house is: "Everything is running", or the first thing that isn't; Open Emkay, and Emkay Blocks for a new skill |
+| Emkays in the house | Add an Emkay with a QR code (a one-time code that works for ten minutes), let in a device that asks to join, name the Emkays and remove one. The panel's setup guide has it as a step |
+| The house's skills | The skills made in Blocks, uploaded as a zip or fetched from GitHub; Edit (back into Blocks) and Remove |
+| Guardian | What the house sent out today, by host, the hosts new this week first |
+| Speech | On the devices or in the house, and the house's voice |
+| The house's assistant | Off, or a model server and its model |
+| Home Assistant | Its address, then Home Assistant's own login; disconnect |
+| Language and place | The house's language and time zone |
+| The house's certificate | Its fingerprint, and a QR code a phone gets it from |
+| Emkay and Blocks | The build the house serves, and looking for a newer one |
+
+Every setting is a form on its page, never JSON. The home's brands are on
+the home's own page, **Home** (ovos-PHAL-plugin-home's).
 
 ### Speech: on the devices, or in the house
 

@@ -1,0 +1,54 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-guardian",
+ "title": "emkay-home.guardian.title",
+ "group": "emkay-home",
+ "order": 40,
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.guardian.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.guardian.status",
+   "refresh": 60,
+   "rows": [
+    {
+     "text": "emkay-home.guardian.off",
+     "when": "!logging"
+    },
+    {
+     "label": "emkay-home.guardian.requests",
+     "value": "{requests}"
+    },
+    {
+     "label": "emkay-home.guardian.places",
+     "value": "{hosts}"
+    },
+    {
+     "label": "emkay-home.guardian.new_label",
+     "value": "{new_hosts}",
+     "when": "new"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "query": "ovos.emkay_home.guardian.hosts",
+   "key": "host",
+   "title": "{host}",
+   "text": "{source}",
+   "meta": "emkay-home.guardian.meta",
+   "empty": "emkay-home.guardian.empty",
+   "search": true,
+   "refresh": 60,
+   "split": {
+    "by": "new",
+    "true": "emkay-home.guardian.new_heading",
+    "false": "emkay-home.guardian.known_heading"
+   }
+  }
+ ]
+}

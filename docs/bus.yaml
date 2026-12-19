@@ -9,6 +9,16 @@ emits:
     when: answers ovos.peers.house.pair
     data: '{code, seconds}'
 listens:
+  ovos.emkay_home.assistant.get:
+    does: 'control panel: the assistant''s settings, for its form'
+  ovos.emkay_home.assistant.set:
+    does: 'control panel: the house''s assistant off, or a model server'
+  ovos.emkay_home.assistant.status:
+    does: 'control panel''s "The house''s assistant" page: how it is'
+  ovos.emkay_home.cert.link:
+    does: 'control panel: where a phone gets the house''s certificate, shown as a QR code'
+  ovos.emkay_home.cert.status:
+    does: 'control panel''s certificate page: its fingerprint'
   ovos.emkay_home.device.ask:
     does: 'control panel: lets an Emkay that thinks for itself only ask the home'
   ovos.emkay_home.device.control:
@@ -19,8 +29,68 @@ listens:
     does: 'control panel: names an Emkay'
   ovos.emkay_home.devices:
     does: 'control panel''s "Emkays in the house" page: the Emkays, and how each thinks'
+  ovos.emkay_home.emkay.job:
+    does: 'control panel: fetching a newer Emkay or Blocks, and how far it is'
+  ovos.emkay_home.emkay.status:
+    does: 'control panel''s "Emkay and Blocks" page: the build the house serves'
+  ovos.emkay_home.emkay.update:
+    does: 'control panel: looks for a newer Emkay and Blocks'
+  ovos.emkay_home.guardian.hosts:
+    does: 'control panel: what the house sent out today, by host'
+  ovos.emkay_home.guardian.status:
+    does: 'control panel''s Guardian page: today in numbers'
+  ovos.emkay_home.ha.disconnect:
+    does: 'control panel: disconnects the house from Home Assistant'
+  ovos.emkay_home.ha.get:
+    does: 'control panel: Home Assistant''s address, for its form'
+  ovos.emkay_home.ha.login:
+    does: 'control panel: Home Assistant''s own login, opened'
+  ovos.emkay_home.ha.set:
+    does: 'control panel: where Home Assistant is, before logging in'
+  ovos.emkay_home.ha.status:
+    does: 'control panel''s Home Assistant page: whether the house is connected'
+  ovos.emkay_home.house.blocks:
+    does: 'control panel: the address of Emkay Blocks for a new skill, opened'
+  ovos.emkay_home.house.emkay:
+    does: 'control panel: the address of Emkay for the reader''s browser, opened'
+  ovos.emkay_home.house.status:
+    does: 'control panel''s "The house" page: how the house is – the first thing that isn''t running, Emkays, speech, Guardian'
+  ovos.emkay_home.join.allow:
+    does: 'control panel: lets a device that asked join the house'
+  ovos.emkay_home.join.refuse:
+    does: 'control panel: refuses a device that asked to join'
+  ovos.emkay_home.joins:
+    does: 'control panel: devices on the network asking to be one of the house''s Emkays'
+  ovos.emkay_home.lang.get:
+    does: 'control panel''s "Language and place" page: the house''s language and time zone'
+  ovos.emkay_home.lang.options:
+    does: 'control panel: the languages the house speaks'
+  ovos.emkay_home.lang.set:
+    does: 'control panel: the house''s language and time zone'
+  ovos.emkay_home.lang.zones:
+    does: 'control panel: the time zones'
   ovos.emkay_home.pair:
     does: 'control panel: makes a one-time code to add an Emkay, shown as a QR code'
+  ovos.emkay_home.skills.edit:
+    does: 'control panel: a skill''s address in Emkay Blocks, opened'
+  ovos.emkay_home.skills.github:
+    does: 'control panel: a skill from GitHub'
+  ovos.emkay_home.skills.list:
+    does: 'control panel''s "The house''s skills" page: the house''s own skills'
+  ovos.emkay_home.skills.new:
+    does: 'control panel: Emkay Blocks'' address for a new skill, opened'
+  ovos.emkay_home.skills.remove:
+    does: 'control panel: removes one of the house''s skills'
+  ovos.emkay_home.skills.upload:
+    does: 'control panel: a skill as a zip, in parts'
+  ovos.emkay_home.speech.get:
+    does: 'control panel: speech''s settings, for its form'
+  ovos.emkay_home.speech.set:
+    does: 'control panel: speech on the devices or in the house, and the house''s voice'
+  ovos.emkay_home.speech.status:
+    does: 'control panel''s Speech page: where speech is, and how it is'
+  ovos.emkay_home.speech.voices:
+    does: 'control panel: the voices for the house''s language'
   ovos.home.changed:
     does: passes the home's changes on to Blocks (/api/home/events)
   ovos.home.event:

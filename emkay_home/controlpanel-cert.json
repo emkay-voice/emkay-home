@@ -1,0 +1,37 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-cert",
+ "title": "emkay-home.ca.title",
+ "group": "emkay-home",
+ "order": 90,
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.ca.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.cert.status",
+   "rows": [
+    {
+     "label": "emkay-home.cert.fp",
+     "value": "{sha256}"
+    }
+   ]
+  },
+  {
+   "type": "qr",
+   "text": "emkay-home.cert.qr_text",
+   "action": {
+    "label": "emkay-home.cert.qr_button",
+    "send": "ovos.emkay_home.cert.link",
+    "host": true,
+    "privileged": false
+   },
+   "field": "url",
+   "note": "emkay-home.cert.qr_note",
+   "link": true
+  }
+ ]
+}

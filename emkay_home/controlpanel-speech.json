@@ -1,0 +1,80 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-speech",
+ "title": "emkay-home.speech.title",
+ "group": "emkay-home",
+ "order": 50,
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.speech.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.speech.status",
+   "refresh": 10,
+   "rows": [
+    {
+     "value": "{state@emkay-home.speech.state}"
+    },
+    {
+     "text": "emkay-home.speech.hears"
+    },
+    {
+     "text": "emkay-home.speech.machine"
+    }
+   ]
+  },
+  {
+   "type": "form",
+   "query": "ovos.emkay_home.speech.get",
+   "fields": [
+    {
+     "name": "where",
+     "label": "emkay-home.speech.where",
+     "type": "select",
+     "required": true,
+     "options": [
+      {
+       "value": "phones",
+       "label": "emkay-home.speech.phones"
+      },
+      {
+       "value": "house",
+       "label": "emkay-home.speech.house"
+      }
+     ]
+    },
+    {
+     "name": "voice",
+     "label": "emkay-home.speech.voice",
+     "type": "select",
+     "hint": "emkay-home.speech.voice_lead",
+     "show_when": {
+      "where": "house"
+     },
+     "options_from": {
+      "query": "ovos.emkay_home.speech.voices",
+      "items": "items",
+      "value": "value",
+      "label": "label"
+     }
+    }
+   ],
+   "save": {
+    "send": "ovos.emkay_home.speech.set"
+   }
+  },
+  {
+   "type": "text",
+   "text": "emkay-home.speech.phones_lead",
+   "advanced": true
+  },
+  {
+   "type": "text",
+   "text": "emkay-home.speech.house_lead",
+   "advanced": true
+  }
+ ]
+}
