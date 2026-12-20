@@ -70,6 +70,7 @@
    "title": "{name}",
    "text": "{status@emkay-home.list.status}",
    "empty": "emkay-home.list.empty",
+   "hide_empty": true,
    "refresh": 10,
    "rename": {
     "field": "name",
