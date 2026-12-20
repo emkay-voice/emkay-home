@@ -9,7 +9,8 @@ connected there with their address and key; Home Assistant uses the house's
 own Home Assistant login (DATA/ha.json), so there is nothing to set up twice. The voice is
 ovos-skill-home, in the house's OVOS (skills.list), so every Emkay can say
 "turn off the light" – and the light in the room that Emkay stands in goes
-off.
+off. Its buttons are ovos-skill-home-panel, there too: the rooms to swipe on a
+screen, and the same buttons on the control panel's page *Home buttons*.
 
 What the manager keeps – the user's names and rooms, where each Emkay
 stands, the brands' keys – is in DATA/home, only readable here.
@@ -20,7 +21,8 @@ import logging
 from . import house, settings
 
 LOG = logging.getLogger("emkay-home")
-SKILL = "ovos-skill-home"
+#: the home's voice and its buttons, in the house's OVOS
+SKILLS = ("ovos-skill-home", "ovos-skill-home-panel")
 _home = {"plugin": None, "bus": None}
 #: what happens in the home (ovos.home.event, ovos.home.changed), for whoever
 #: follows it from outside the house's bus: /api/home/events (Emkay Blocks' dev Emkay)
@@ -39,14 +41,16 @@ def config() -> dict:
 
 
 def ensure_skill() -> None:
-    """ovos-skill-home in the house's OVOS – also in a house set up before it
-    existed (skills.list is seeded only once). ovos_core is restarted if it
-    was added."""
+    """ovos-skill-home and ovos-skill-home-panel in the house's OVOS – also in a
+    house set up before they existed (skills.list is seeded only once).
+    ovos_core is restarted if one was added."""
     lst = settings.OVOS_CONFIG / "skills.list"
     try:
         lines = lst.read_text().splitlines() if lst.exists() else []
-        if SKILL not in (line.strip() for line in lines):
-            lst.write_text("\n".join([*lines, SKILL]) + "\n")
+        have = {line.strip() for line in lines}
+        missing = [s for s in SKILLS if s not in have]
+        if missing:
+            lst.write_text("\n".join([*lines, *missing]) + "\n")
             house.restart_ovos()
     except OSError as e:
         LOG.warning("could not add the home's skill to the house's OVOS: %s", e)
