@@ -961,6 +961,10 @@ wait_house() {
 }
 step wait wait_house || die "$(say wait_fail)"
 
+# Each update pulls new images and leaves the old ones behind, untagged. Once
+# the house is up on the new ones, drop them – or the disk slowly fills up.
+$SUDO docker image prune -f >> "$LOG" 2>&1 || true
+
 # --- done -----------------------------------------------------------------------
 
 printf '\n  %s%s%s\n\n' "$C_BOLD" "$(say "$([ "$UPDATE" = 1 ] && echo updated || echo ready)")" "$C_OFF"
