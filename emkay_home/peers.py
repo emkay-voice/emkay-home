@@ -102,6 +102,7 @@ def _start_now() -> None:
     plugin = PeersPlugin(bus=bus, config=config(), state=state, sync_file=state / "no-my-emkay.json")
     _peers.update(plugin=plugin, bus=bus)
     ensure_house(plugin)
+    tidy_store(plugin)
     use_house_pairing(plugin, bus)
 
 
@@ -283,7 +284,47 @@ def remove(device: str) -> bool:
     link = plugin.exchange.links.get(device)
     if link is not None:
         link.close()
+    _forget_file(device)
     return True
+
+
+#: a removed Emkay's file in the meeting place is taken away once it is this
+#: old (s): it is gone, not just asleep
+GONE_AFTER = 24 * 3600
+
+
+def _forget_file(device: str) -> bool:
+    """Take a removed Emkay's file out of the meeting place, so the other
+    Emkays stop seeing it as one of the house's devices - and stop borrowing
+    from it what it says it lends. If it is still running, it writes it again
+    and is seen as a removed one connecting (expect_emkay)."""
+    folder = store_folder()
+    if not folder:
+        return False
+    try:
+        (STORE / folder / f"{device}.sealed").unlink()
+        return True
+    except FileNotFoundError:
+        return False
+    except OSError as e:
+        LOG.warning("the meeting place: %s", e)
+        return False
+
+
+def tidy_store(plugin) -> None:
+    """At start: the files of Emkays removed from the house that haven't
+    written for a day go."""
+    folder = store_folder()
+    if not folder:
+        return
+    now = time.time()
+    for device in _removed(plugin):
+        f = STORE / folder / f"{device}.sealed"
+        try:
+            if now - f.stat().st_mtime > GONE_AFTER and _forget_file(device):
+                LOG.info("the meeting place: forgot the removed Emkay %s", device)
+        except OSError:
+            pass
 
 
 def summary():
