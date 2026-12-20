@@ -14,6 +14,8 @@ import secrets
 import sys
 from pathlib import Path
 
+from ovos_bus_names import both
+
 from . import settings
 
 LOG = logging.getLogger("emkay-home")
@@ -36,17 +38,19 @@ def client_id(api_key: str) -> str:
 #: gives each Emkay what a satellite sends – the defaults hivemind-core 4 had
 #: – and its answers about itself, which Home Assistant asks for through the
 #: house (ha.py, emkay-voice/ha-ovos-integration#12). Nothing that makes the house
-#: do anything else.
-ALLOWED = ["recognizer_loop:utterance",
-           "recognizer_loop:record_begin",
-           "recognizer_loop:record_end",
-           "recognizer_loop:audio_output_start",
-           "recognizer_loop:audio_output_end",
-           "recognizer_loop:b64_transcribe",
-           "speak:b64_audio",
-           "ovos.common_play.SEI.get.response",
-           "mycroft.volume.get.response",
-           "mycroft.mic.get_status.response"]
+#: do anything else. Each under its Mycroft-era name and its ovos.* one
+#: (ovos-bus-names): an Emkay on OVOS' alpha channel may send either.
+ALLOWED = [name for msg_type in ("recognizer_loop:utterance",
+                                 "recognizer_loop:record_begin",
+                                 "recognizer_loop:record_end",
+                                 "recognizer_loop:audio_output_start",
+                                 "recognizer_loop:audio_output_end",
+                                 "recognizer_loop:b64_transcribe",
+                                 "speak:b64_audio",
+                                 "ovos.common_play.SEI.get.response",
+                                 "mycroft.volume.get.response",
+                                 "mycroft.mic.get_status.response")
+           for name in both(msg_type)]
 
 
 def allow_emkays():
