@@ -61,7 +61,10 @@ jobs:
       - name: Install
         run: bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
       - name: Walk through it
-        run: python3 tools/smoke.py "$(hostname -I | awk '{print $1}')" --panel 8500
+        run: |
+          ENV=/opt/emkay-home/compose/.env
+          HTTP="$(sudo sed -n 's/^HTTP_PORT=//p' $ENV)"; HTTPS="$(sudo sed -n 's/^HTTPS_PORT=//p' $ENV)"
+          python3 tools/smoke.py "$(hostname -I | awk '{print $1}')" --panel 8500 --http "${HTTP:-80}" --https "${HTTPS:-443}"
       - if: always()
         run: cat /tmp/emkay-home-install.log; sudo docker compose --project-directory /opt/emkay-home/compose logs --no-color emkay_home emkay_home_panel caddy | tail -150
 
