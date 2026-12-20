@@ -49,9 +49,11 @@ BROWSER_ONLY = {
 #: ovos-skill-guardian can say what the house's OVOS reached on the internet
 #: (in the browser, the page keeps that log itself); the intercom, which a
 #: browser can't run but a real OVOS can; and the MIDI instrument karaoke and
-#: the jam band play on (KEEP doesn't take PHAL plugins).
+#: the jam band play on (KEEP doesn't take PHAL plugins); and the home's
+#: buttons (ovos-skill-home-panel), since the house always has a home – an
+#: Emkay only gets them once it borrows the house's (emkay's house_home.py).
 #: ovos-skill-home is in Emkay's own list now, so it is no longer added here
-HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi"]
+HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi", "ovos-skill-home-panel"]
 
 
 def main():
