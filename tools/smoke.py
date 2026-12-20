@@ -144,8 +144,6 @@ def main():
             assert b"shell.js" in r.read(), "the house page is not the settings shell"
         with web.open(https_base + "/static/gui-web/ovos-gui-web.js", timeout=15) as r:
             assert b"mountPages" in r.read(), "ovos-gui-web is not in the house, or too old"
-        with web.open(https_base + "/old/", timeout=15) as r:
-            assert b"home.js" in r.read(), "the old house page is gone"
 
         step("the panel's API on the house's address: a stranger is sent to sign in")
         try:

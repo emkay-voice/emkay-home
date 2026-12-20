@@ -108,16 +108,6 @@ class Root(Base):
         self.page("index.html" if self.https else "welcome.html")
 
 
-class Old(Base):
-    """The house page before it became the settings shell, for a while: a
-    way back until the new one has proved itself – and Emkay Code's access
-    (#/code), which only it has yet."""
-    def get(self):
-        if not self.https:
-            return self.redirect("/")
-        self.page("old.html")
-
-
 class Pair(Base):
     def get(self):
         if not self.https:
@@ -838,7 +828,6 @@ def make_app():
     return tornado.web.Application([
         (r"/", Root),
         (r"/pair", Pair),
-        (r"/old/?", Old),
         (r"/ping", Ping),
         (r"/tls-ask", TlsAsk),
         (r"/api/info", Info),
