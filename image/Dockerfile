@@ -33,7 +33,10 @@ RUN pip install --no-deps --pre ovos-tts-plugin-piper
 
 COPY pyproject.toml README.md LICENSE /src/
 COPY emkay_home /src/emkay_home
-RUN pip install --no-deps /src && rm -rf /src
+# the house page is ovos-gui-web's settings shell: its library, a pinned release (emkay-home#92)
+COPY tools/fetch_gui_web.py /src/tools/fetch_gui_web.py
+RUN python /src/tools/fetch_gui_web.py /src/emkay_home/web/gui-web \
+ && pip install --no-deps /src && rm -rf /src
 
 USER emkay
 WORKDIR /home/emkay

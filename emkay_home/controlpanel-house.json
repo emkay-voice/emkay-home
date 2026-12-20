@@ -4,6 +4,7 @@
  "title": "emkay-home.house.title",
  "group": "emkay-home",
  "order": 10,
+ "icon": "controlpanel-house.svg",
  "bus": "ovos.emkay_home.",
  "blocks": [
   {
@@ -21,7 +22,8 @@
     },
     {
      "label": "emkay-home.house.emkays_label",
-     "value": "{emkays@emkay-home.house.emkays}"
+     "value": "{emkays@emkay-home.house.emkays}",
+     "when": "emkays"
     },
     {
      "label": "emkay-home.speech.title",

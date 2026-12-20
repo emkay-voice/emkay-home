@@ -136,13 +136,32 @@ Emkay Home is a profile and a page on top of stock OpenVoiceOS, not a fork:
 
 ### The house page
 
-`https://<house>/` is the light way in; the control panel can do everything.
-On its front: how the house is (*Everything is running*, or the first thing
-that isn't), what it sent out today (Guardian), three things to do – **Add an
-Emkay**, **Open Emkay**, **Make a skill** (Blocks) –, the Emkays, and the
-home in a line. A step further down, **Settings**: the home's brands, speech,
-Home Assistant, language, the house's certificate, Emkay and Blocks from the
-house – and the control panel, for everything else.
+`https://<house>/` is ovos-gui-web's settings shell with no face – the same
+as ⚙ on an Emkay's screen – drawing the house's pages of its control panel
+([The control panel](#the-control-panel)), so there is one of each. Emkay Home
+only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
+
+- **The front**: **Add an Emkay**, then *The house* – how it is (*Everything
+  is running*, or the first thing that isn't), the Emkays, speech, Guardian,
+  **Open Emkay** and **New skill** (Blocks) – then the pinned pages as tiles
+  and *All settings* last. Which pages are pinned is the panel's
+  `webui.pages.pinned` ([`panel/system.conf`](panel/system.conf)); the star
+  on a page's heading in the panel changes it.
+- **All settings**: the panel's whole menu. A page it can't draw opens the
+  panel itself in a page of this one's look (`webui.screen.frame_pages`
+  `"one"`, `?bare=1`), from the panel's own port.
+- **The sign-in** is the shell's lock: the house's one password. The panel's
+  API is at `/panel/` on the house's address, behind the same sign-in as its
+  own port (Caddy's `forward_auth`), so the page reaches it as itself; its
+  name, logo and colours (`webui.branding`) are public, as in the panel.
+- **The first start**: a password for the house, then the panel's setup
+  guide (`webui.setup`): *Language and place*, *Emkays in the house*, *Try a
+  question*.
+
+ovos-gui-web's library is a pinned release, fetched when the image is built
+([`tools/fetch_gui_web.py`](tools/fetch_gui_web.py)). The house page before
+this one is still at `/old/` for a while, as a way back – and for Emkay Code's
+access (`#/code`), which only it has yet.
 
 **Where the house is.** OVOS says the time in its location's time zone, and
 without one it is in Kansas; the machine running the house often knows no

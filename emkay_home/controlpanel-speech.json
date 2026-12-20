@@ -4,6 +4,7 @@
  "title": "emkay-home.speech.title",
  "group": "emkay-home",
  "order": 50,
+ "icon": "controlpanel-speech.svg",
  "bus": "ovos.emkay_home.",
  "blocks": [
   {

@@ -4,6 +4,7 @@
  "title": "emkay-home.ca.title",
  "group": "emkay-home",
  "order": 90,
+ "icon": "controlpanel-cert.svg",
  "bus": "ovos.emkay_home.",
  "blocks": [
   {

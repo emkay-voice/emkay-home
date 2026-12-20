@@ -12,6 +12,8 @@
 #   http(s)://<house>/ca.crt    the house's certificate (the root of its own CA)
 #   https://<house>:8500/       the OpenVoiceOS control panel, behind Emkay
 #                               Home's sign-in (emkay_home/panel.py)
+#   https://<house>/panel/      its API on the house's own address, for the
+#                               house page (the settings shell, shell.js)
 #
 # The certificate comes from Caddy's own CA ("tls internal") – made here,
 # offline, never public. It is made on demand for whatever LAN address or
@@ -92,6 +94,27 @@ https:// {
 				reverse_proxy 127.0.0.1:{$TTS_PORT:8591}
 			}
 			respond 404
+		}
+	}
+
+	# The control panel's API on the house's own address, behind the same
+	# sign-in: the house page draws the panel's pages itself (ovos-gui-web's
+	# settings shell, emkay_home/web/shell.js). The panel's own pages stay on
+	# their port – they want its root.
+	handle_path /panel/* {
+		# the distribution's name, logo and colours are public in the panel
+		# (its sign-in page wears them), so the house page's sign-in does too
+		@branding path /static/branding.json /static/branding/*
+		handle @branding {
+			reverse_proxy 127.0.0.1:8599
+		}
+		handle {
+			forward_auth 127.0.0.1:{$EMKAY_HOME_PORT:8099} {
+				uri /api/panel-auth
+				header_up X-Forwarded-Proto https
+				copy_headers Authorization
+			}
+			reverse_proxy 127.0.0.1:8599
 		}
 	}
 
