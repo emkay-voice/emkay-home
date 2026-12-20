@@ -159,9 +159,9 @@ only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
   question*.
 
 ovos-gui-web's library is a pinned release, fetched when the image is built
-([`tools/fetch_gui_web.py`](tools/fetch_gui_web.py)). The house page before
-this one is still at `/old/` for a while, as a way back – and for Emkay Code's
-access (`#/code`), which only it has yet.
+([`tools/fetch_gui_web.py`](tools/fetch_gui_web.py)). When Emkay Code in VS
+Code asks for the house, it opens `#/code` here: once signed in, the page says
+what Emkay Code gets, and *Allow* sends it back to VS Code with a one-time code.
 
 **Where the house is.** OVOS says the time in its location's time zone, and
 without one it is in Kansas; the machine running the house often knows no

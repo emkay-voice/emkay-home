@@ -9,9 +9,10 @@
 //                    (frame_pages "one", ?bare=1)
 //   the sign-in      the shell's lock: the house's one password (Caddy's forward_auth lets the panel through)
 //   the first start  the password, then the panel's setup guide (webui.setup: language and place, the Emkays)
+//   Emkay Code       VS Code asking for the house (#/code): one page with Allow, once signed in
 //
 // The panel's API is at /panel/ on this address (Caddy, behind the same sign-in); its own pages, for a frame, are
-// on their own port. Emkay Code's access (#/code) is still on the page before this one, at /old/.
+// on their own port.
 import { t, setLang, lang, matchLang } from "./i18n.js";
 
 const lib = await import("./gui-web/ovos-gui-web.js");
@@ -22,12 +23,6 @@ async function api(path, body) {
   });
   if (!r.ok) throw new Error(r.statusText || String(r.status));
   return r.status === 204 ? {} : r.json();
-}
-
-// what only the page before this one does yet: Emkay Code asking for access
-if (location.hash.startsWith("#/code")) {
-  location.replace("/old/" + location.search + location.hash);
-  await new Promise(() => {});
 }
 
 let info = await api("/api/info");
@@ -107,14 +102,13 @@ function front() {
   });
   const foot = document.createElement("div");
   foot.className = "house-foot";
-  const old = Object.assign(document.createElement("a"), { href: "/old/", textContent: t("shell.old") });
   const out = Object.assign(document.createElement("button"), { type: "button", textContent: t("logout") });
   out.addEventListener("click", async () => {
     await api("/api/logout", {}).catch(() => {});
     info = await api("/api/info");
     host.closePage();
   });
-  foot.append(old, out);
+  foot.append(out);
   return { top: [top], bottom: [foot], closed: () => { housePage?.stop(); housePage = null; } };
 }
 
@@ -132,16 +126,78 @@ settings = lib.createSettings(host, {
   frameUrl: (path) => `${panelBase()}/${String(path).replace(/^\//, "")}`,
 });
 
-/** Where the panel can't be read (still starting): say so, with the way to the page before this one. */
+/** Where the panel can't be read (still starting): say so, with a way to try again. */
 function noPanel() {
   const box = document.createElement("div");
   box.className = "cp-pages";
   const p = Object.assign(document.createElement("p"), { className: "house-wait", textContent: t("shell.no_panel") });
   const again = Object.assign(document.createElement("button"), { type: "button", textContent: t("shell.again") });
   again.addEventListener("click", () => void start());
-  const old = Object.assign(document.createElement("a"), { href: "/old/", textContent: t("shell.old") });
-  box.append(p, again, old);
+  box.append(p, again);
   host.showPage(box, { id: "settings", title: "Emkay Home" });
+}
+
+// --- Emkay Code: Connect to your Emkay Home ------------------------------------
+// VS Code opens #/code?cb=<where to go back>; after "Allow" the house makes a
+// one-time code for an "Emkay Code" client (listed with the Emkays) and goes
+// back to VS Code with it – Code trades it for a key over https itself, so
+// the key never passes through anyone's address bar. Only back to VS Code:
+// its own URI schemes, or vscode.dev / github.dev's callback.
+
+/** The way back to VS Code, if it is one. */
+function codeBack() {
+  const cb = new URLSearchParams(location.hash.split("?")[1] || "").get("cb") || "";
+  let u;
+  try { u = new URL(cb); } catch { return null; }
+  if (["vscode:", "vscode-insiders:", "vscodium:", "code-oss:"].includes(u.protocol)) {
+    return u.hostname === "emkay-voice.emkay-code" ? u : null;
+  }
+  const web = /^(vscode\.dev|insiders\.vscode\.dev|[a-z0-9-]+\.github\.dev|[a-z0-9-]+\.app\.github\.dev)$/;
+  return u.protocol === "https:" && web.test(u.hostname) ? u : null;
+}
+
+/** Emkay Code asking for the house: what it gets, and Allow. Closed, it is the front. */
+function codeAccess() {
+  const back = codeBack();
+  history.replaceState(null, "", "/");   // closed or cancelled, the front – not this page again
+  const box = document.createElement("div");
+  box.className = "cp-pages house-code";
+  const say = (key, cls) => Object.assign(document.createElement("p"), { className: cls || "", textContent: t(key) });
+  const bad = say("code.bad", "house-bad");
+  const done = say("code.done");
+  done.hidden = true;
+  const allow = Object.assign(document.createElement("button"), { type: "button", textContent: t("code.allow") });
+  const cancel = Object.assign(document.createElement("button"), { type: "button", className: "ghost", textContent: t("code.cancel") });
+  cancel.addEventListener("click", () => host.closePage());
+  const row = document.createElement("div");
+  row.className = "house-row";
+  row.append(allow, cancel);
+  bad.hidden = !!back;
+  row.hidden = !back;
+  allow.addEventListener("click", async () => {
+    allow.disabled = true;
+    try {
+      const [inv, house] = await Promise.all([api("/api/invite", { name: "Emkay Code", kind: "code" }), api("/api/info")]);
+      const port = house.https_port === 443 ? "" : `:${house.https_port}`;
+      const add = { code: inv.code, house: `https://${location.hostname}${port}`, ca: house.ca?.sha256 || "" };
+      // vscode.dev's callback carries the query for the extension in vscode-query
+      if (back.protocol === "https:") {
+        const q = new URLSearchParams(back.searchParams.get("vscode-query"));
+        for (const [k, v] of Object.entries(add)) q.set(k, v);
+        back.searchParams.set("vscode-query", q.toString());
+      } else {
+        for (const [k, v] of Object.entries(add)) back.searchParams.set(k, v);
+      }
+      row.hidden = true;
+      done.hidden = false;
+      location.href = back.toString();
+    } catch {
+      allow.disabled = false;
+      bad.hidden = false;
+    }
+  });
+  box.append(say("code.lead"), say("code.what", "house-wait"), bad, done, row);
+  host.showPage(box, { id: "emkay-code", title: t("code.title") });
 }
 
 async function start() {
@@ -159,6 +215,10 @@ async function start() {
     }
     if (!(await settings.unlock("Emkay Home"))) return;
     await setTimeZone();
+    if (location.hash.startsWith("#/code")) {
+      codeAccess();
+      return;
+    }
     const q = new URLSearchParams(location.search);
     if (q.get("next") === "panel") {
       // signed in on the way to the control panel: on to where it was going (a path there only)

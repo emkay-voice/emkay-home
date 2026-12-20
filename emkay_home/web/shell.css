@@ -2,10 +2,11 @@
    the pages, the tiles and the head come from ovos-gui-web.css. */
 html, body { margin: 0; background: #05070a; color: #fff; }
 .noscript { padding: 32px; font-family: system-ui, sans-serif; }
-.noscript a { color: #22a7f0; }
 /* the front: Add an Emkay and the house's own page above the tiles */
 .house-front { display: flex; flex-direction: column; gap: 12px; }
 .house-front > .house-add { align-self: flex-start; }
 .house-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 8px; }
-.house-foot a { color: var(--muted); }
 .house-wait { color: var(--muted); }
+/* Emkay Code asking for the house (#/code) */
+.house-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.house-bad { color: #ff6b6b; }
