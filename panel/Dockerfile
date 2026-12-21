@@ -51,7 +51,7 @@ COPY emkay_home /src/emkay_home
 RUN pip install --no-deps /src && rm -rf /src
 # the home (emkay_home/home.py), for its page "Home": only its controlpanel.json
 # is read here; the page talks to the home over the bus
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.2.4"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-home>=0.2.10"
 # lending the home to Emkays that think for themselves (emkay_home/peers.py),
 # for its page "Shared between devices": the house, its code, who may do what
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.3.4"
