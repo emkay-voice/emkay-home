@@ -164,5 +164,12 @@
  "emkay-home.dev.off": "Slå av Emkay Dev",
  "emkay-home.err.dev_off": "Emkay Dev er av. Slå det på først.",
  "emkay-home.about.ovos": "OpenVoiceOS",
- "emkay-home.dev.title": "Emkay Dev"
+ "emkay-home.dev.title": "Emkay Dev",
+ "emkay-home.house.left_out": "Utelatt ved oppdateringen",
+ "emkay-home.kept.title": "Installert i huset",
+ "emkay-home.kept.ok": "Følger med ved oppdateringer",
+ "emkay-home.kept.failed": "Ikke installert: den passer ikke til denne versjonen. Den prøves igjen ved neste oppdatering.",
+ "emkay-home.kept.forget": "Glem den",
+ "emkay-home.kept.confirm": "Den blir ikke prøvd igjen. Glem den?",
+ "emkay-home.kept.version": "{version}"
 }

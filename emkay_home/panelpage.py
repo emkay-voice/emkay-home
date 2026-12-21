@@ -27,6 +27,9 @@ page and an Emkay's ⚙ all show the same. Every message starts with BUS:
     skills.remove {"name"}
     skills.upload {upload, name, part, parts, data}   a zip, in parts
     skills.github {"url"}
+    skills.kept                      -> {"items": [{"name", "version", "state": "ok" | "failed", "failed"}]}: installed
+                                     from the store or in Emkay Terminal, and what an update left out (kept.py)
+    skills.forget {"name"}           one that was left out: not tried again
 
     Guardian (controlpanel-guardian.json)
     guardian.status                  -> today in numbers
@@ -70,7 +73,7 @@ import logging
 import threading
 import time
 
-from . import assistant, guardian, ha, hive, home, house, settings, site, skills, speech, terminal
+from . import assistant, guardian, ha, hive, home, house, kept, settings, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 
@@ -145,7 +148,7 @@ def house_status() -> dict:
         line, hosts = "line", len(g["hosts"])
     else:
         line, hosts = "quiet", 0
-    return {"problem": problem, "brand": brand, "ok": not problem,
+    return {"problem": problem, "brand": brand, "ok": not problem, "left_out": ", ".join(kept.missing(settings.OVOS_CONFIG)),
             "emkays": "" if n is None else "none" if n == 0 else "one" if n == 1 else "many", "n": n,
             "speech": "speech_house" if sp["where"] == "house" else "speech_devices",
             "ha": bool(h.get("connected")),
@@ -298,6 +301,19 @@ def skill_upload(data: dict) -> dict:
         return {"ok": True, "part": part}
     _UPLOADS.pop(uid, None)
     return _added(lambda: skills.from_zip(b"".join(u["parts"]), u["name"]))
+
+
+def skills_kept() -> dict:
+    data = kept.load(settings.OVOS_CONFIG)
+    items = [{"name": i["name"], "version": i.get("version") or "", "state": i.get("state"), "failed": i.get("state") == "failed"}
+             for i in data["items"]]
+    # a line of skills.list that didn't fit: the house's or one of its own skills; removed above, not forgotten here
+    items += [{"name": i["name"], "version": "", "state": "failed", "failed": False} for i in data["house"]]
+    return {"items": sorted(items, key=lambda i: (i["state"] != "failed", i["name"].lower()))}
+
+
+def skill_forget(name: str) -> dict:
+    return {"ok": True} if kept.forget(settings.OVOS_CONFIG, str(name or "")) else {"error": "emkay-home.err.skill_gone"}
 
 
 # --- Guardian: what the house sent out today -----------------------------------------
@@ -580,6 +596,8 @@ def handlers() -> dict:
         "skills.remove": lambda d: skill_remove(g(d, "name")),
         "skills.upload": skill_upload,
         "skills.github": lambda d: skill_github(g(d, "url")),
+        "skills.kept": lambda d: skills_kept(),
+        "skills.forget": lambda d: skill_forget(g(d, "name")),
         "guardian.status": lambda d: guardian_status(),
         "guardian.hosts": lambda d: guardian_hosts(g(d, "search")),
         "speech.status": lambda d: speech_status(),

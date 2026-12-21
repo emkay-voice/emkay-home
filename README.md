@@ -83,8 +83,8 @@ and `pip` – so:
   house's settings with its key, but not the terminal.
 - It uses the address the house already has: no new port, and OpenVoiceOS' bus
   stays on the machine itself.
-- What you `pip install` there is gone when an update gives OpenVoiceOS a new
-  container. Skills that should stay belong in the store or under *Your own skills*.
+- A skill or plugin you `pip install` there comes along in updates, as below. Other
+  Python packages are gone when an update gives OpenVoiceOS a new container.
 
 A new Emkay doesn't need the terminal: open the house's address and tap
 **Add an Emkay**.
@@ -203,6 +203,25 @@ line in `skills.list`) –, with
 its OVOS config volume (`emkay-skills/<package>/<revision>/`) with a line in
 `skills.list`, so ovos_core installs them when it starts; a removed one is
 put on OVOS' blacklist, as ovos_core never uninstalls (`emkay_home/skills.py`).
+
+**The store in the house.** *Skills* on the house page has the Emkay store, with only
+what fits this house: ovos_core looks through it beforehand and tries each package
+out without installing it, with the house's own packages held at their versions. What
+would need an older or a newer one of those isn't shown, and is refused if it is asked
+for anyway; `pip` in Emkay Terminal is held the same way. Until the store has been
+looked through – a few minutes after an update – it is empty. Installing, updating and
+removing takes the house's password: an Emkay's pairing key opens the house's pages,
+but every phone in the house has one, so it installs nothing (`emkay_home/panel.py`).
+To turn installing off altogether, set `skills.installer.allow_pip` to `false`.
+
+**Skills installed by hand stay.** An update gives OpenVoiceOS a new container, and
+what was installed in it goes with the old one. So the house remembers the skills
+and plugins you install in Emkay Terminal or from the store, and installs them again
+(`emkay_home/kept.py`), one at a time, while everything the house already has stays
+at its version. One that doesn't fit the new version is left out, and the rest
+work: the house page names it, *Your own skills* lets you forget it, and it is tried
+again at the next update. The house's own list is treated the same way when
+something in it doesn't fit.
 
 **Guardian for the house.** The house's OpenVoiceOS logs every request it
 makes with ovos-network-log (added to `skills.list` in houses set up before

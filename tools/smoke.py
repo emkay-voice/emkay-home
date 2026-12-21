@@ -198,6 +198,15 @@ def main():
         except urllib.error.HTTPError as e:
             assert e.code == 401, e.code
 
+        step("a paired Emkay: its key installs nothing")
+        for path in ("/panel/api/plugins/install", "/panel/api/cp/skills/act", "/panel/api/cp/emkay-home-skills/upload"):
+            try:
+                as_emkay(path, method="POST")
+            except urllib.error.HTTPError as e:
+                assert e.code == 403 and b"password" in e.read(), f"{path}: {e.code}"
+            else:
+                raise AssertionError(f"an Emkay's key got through to {path}")
+
         # Emkay Terminal for the house (emkay-home#111): the house's sign-in only, and off until Emkay Dev is on
         step("Emkay Terminal: its page and xterm.js, and off by default")
         with web.open(https_base + "/terminal", timeout=15) as r:

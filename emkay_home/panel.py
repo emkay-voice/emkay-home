@@ -15,10 +15,12 @@ changed in the panel itself keeps working.
 """
 import json
 import logging
+import re
 import secrets
 import socket
+from urllib.parse import unquote
 
-from . import settings
+from . import kept, settings
 
 LOG = logging.getLogger("emkay-home")
 
@@ -48,6 +50,8 @@ def prepare():
     if not want <= names:
         webui["hostnames"] = sorted(names | want)
         changed = True
+    if allow_installs(conf):
+        changed = True
     if changed:
         try:
             _conf_path().parent.mkdir(parents=True, exist_ok=True)
@@ -55,6 +59,39 @@ def prepare():
             LOG.info("the control panel's token and names are in mycroft.conf")
         except OSError as e:
             LOG.warning("could not prepare the control panel: %s", e)
+
+
+def allow_installs(conf) -> bool:
+    """The store in the house: ovos-core installs what the control panel asks
+    for, which it doesn't by itself (skills.installer.allow_pip). Who may ask is
+    settled at the door (may_ask below), and what it installs is held to what
+    the house has (kept.py, HOLD). Turned off by hand it stays off."""
+    inst = conf.setdefault("skills", {}).setdefault("installer", {})
+    want = {"constraints": f"{settings.OVOS_CONFIG_IN_OVOS}/{kept.HOLD}", "allow_alphas": True}
+    if "allow_pip" not in inst:
+        want["allow_pip"] = True
+    if all(inst.get(k) == v for k, v in want.items()):
+        return False
+    inst.update(want)
+    return True
+
+
+#: what changes which code runs in the house: installing, updating and removing
+#: packages, a skill of your own, a backup put back
+INSTALLS = re.compile(r"^/api/(?:(?:plugins|updates|restore|backups)(?:/|$)"
+                      r"|cp/(?:(?:skills|plugins|backup)[^/]*|emkay-home-skills)/(?!query$|options$))")
+
+
+def may_ask(method: str, uri: str, signed_in: bool) -> bool:
+    """May this request go on to the panel? Everything for someone signed in with
+    the house's password. An Emkay's pairing key opens the house's pages, but
+    doesn't install anything: every phone in the house has one."""
+    if signed_in or (method or "GET").upper() in ("GET", "HEAD", "OPTIONS"):
+        return True
+    # as the panel's own router reads it: no %-escapes or dots to go around with
+    path = unquote(re.split(r"[?#]", uri or "", maxsplit=1)[0])
+    path = re.sub(r"/+", "/", path)
+    return ".." not in path and "%" not in path and not INSTALLS.match(path)
 
 
 def token():

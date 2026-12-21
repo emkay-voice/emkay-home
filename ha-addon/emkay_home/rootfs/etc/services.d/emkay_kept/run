@@ -1,0 +1,7 @@
+#!/command/with-contenv bash
+# Notices what is installed by hand in the house's OpenVoiceOS, so it comes
+# along in an update (emkay_home/kept.py). In compose it runs beside ovos_core.
+wait-for-house
+export HOME=/data/ovos
+cd "$HOME"
+exec s6-setuidgid ovos /home/ovos/.venv/bin/python "$HOME/.config/mycroft/emkay-kept.py" watch

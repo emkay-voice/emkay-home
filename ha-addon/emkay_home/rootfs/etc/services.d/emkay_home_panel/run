@@ -5,4 +5,4 @@ wait-for-house
 export HOME=/data/ovos OVOS_WEBUI_HOST=127.0.0.1 OVOS_WEBUI_PORT=8599
 export MYCROFT_SYSTEM_CONFIG=/opt/emkay/system.conf
 cd "$HOME"
-exec s6-setuidgid ovos /opt/panel/bin/ovos-control-panel
+exec s6-setuidgid ovos /opt/panel/bin/python -m emkay_home.panelrun
