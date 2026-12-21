@@ -9,4 +9,7 @@ until [ -e "$t" ]; do sleep 2; done
 source /home/ovos/.venv/bin/activate
 python -c "import emkay_terminal.serve" 2>/dev/null \
   || s6-setuidgid ovos uv pip install -q "emkay-terminal[xray]>=0.1.0a42"
+# what is installed there adds to the house and doesn't change it (emkay_home/kept.py)
+h="$HOME/.config/mycroft/emkay-hold.txt"
+[ ! -e "$h" ] || export PIP_CONSTRAINT="$h" UV_CONSTRAINT="$h"
 exec s6-setuidgid ovos python -m emkay_terminal.serve --until "$t" --name home --restart-with ovos.emkay_home.restart

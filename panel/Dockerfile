@@ -86,4 +86,5 @@ ENV OVOS_WEBUI_HOST=127.0.0.1 OVOS_WEBUI_PORT=8599
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8599/healthz', timeout=4)" || exit 1
 
-ENTRYPOINT ["ovos-control-panel"]
+# (with the house's own list of the store, emkay_home/panelrun.py)
+ENTRYPOINT ["python", "-m", "emkay_home.panelrun"]

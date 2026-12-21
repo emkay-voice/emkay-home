@@ -204,6 +204,16 @@ its OVOS config volume (`emkay-skills/<package>/<revision>/`) with a line in
 `skills.list`, so ovos_core installs them when it starts; a removed one is
 put on OVOS' blacklist, as ovos_core never uninstalls (`emkay_home/skills.py`).
 
+**The store in the house.** *Skills* on the house page has the Emkay store, with only
+what fits this house: ovos_core looks through it beforehand and tries each package
+out without installing it, with the house's own packages held at their versions. What
+would need an older or a newer one of those isn't shown, and is refused if it is asked
+for anyway; `pip` in Emkay Terminal is held the same way. Until the store has been
+looked through – a few minutes after an update – it is empty. Installing, updating and
+removing takes the house's password: an Emkay's pairing key opens the house's pages,
+but every phone in the house has one, so it installs nothing (`emkay_home/panel.py`).
+To turn installing off altogether, set `skills.installer.allow_pip` to `false`.
+
 **Skills installed by hand stay.** An update gives OpenVoiceOS a new container, and
 what was installed in it goes with the old one. So the house remembers the skills
 and plugins you install in Emkay Terminal or from the store, and installs them again

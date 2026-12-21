@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: What is installed by hand is kept
-        run: pip install -q pytest && python3 -m pytest -q tools/test_kept.py
+      - name: What is installed by hand is kept, and who may install
+        run: pip install -q pytest && python3 -m pytest -q tools/test_kept.py tools/test_panel_door.py
       - name: Build
         run: |
           docker build -f image/Dockerfile -t emkay-home:ci .

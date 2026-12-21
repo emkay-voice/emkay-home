@@ -16,6 +16,13 @@ one that needs another version of something in the house doesn't fit, and is lef
 out instead of taking the rest down with it. It stays in the list, is told of on
 the house page, and is tried again at the next update.
 
+What the house has is held: HOLD names the version of each of its packages, and
+ovos-core's installer (the store) and pip in Emkay Terminal both follow it, so an
+install can add to the house but never change what is there. And the store is
+looked through beforehand (Core.look_through_store): what wouldn't fit isn't shown.
+
+    emkay-hold.txt    constraints for pip and uv: the house's packages as they are
+    emkay-fits.json   {"hold", "checked", "packages": {name: {"version", "fits", "why"}}, "installed": [names]}
     emkay-kept.json   {"items": [{"name", "spec", "version", "state": "ok" | "failed", "error"}],
                        "house": [{"name", "error"}]}: lines of skills.list that could not be installed
 """
@@ -34,6 +41,12 @@ from pathlib import Path
 LOG = logging.getLogger("emkay-kept")
 FILE = "emkay-kept.json"
 SCRIPT = "emkay-kept.py"
+HOLD = "emkay-hold.txt"
+FITS = "emkay-fits.json"
+#: the store the house's control panel shows, and how a house is called in it
+STORE = "https://store.emkay.ai/data/skills.json"
+DEVICE = "home"
+AGENT = "emkay-home (+https://github.com/emkay-voice/emkay-home)"
 #: a package with entry points in these groups is a skill or a plugin of OVOS'
 GROUPS = ("opm.", "ovos.", "mycroft.")
 
@@ -57,6 +70,41 @@ def save(folder, data: dict) -> None:
     tmp = f.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=1))
     tmp.replace(f)
+
+
+def write(path, text: str) -> None:
+    """Whole or not at all: someone else reads it."""
+    tmp = Path(path).with_suffix(".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+def fits(folder) -> dict:
+    try:
+        return json.loads((Path(folder) / FITS).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def in_store(records: list, device: str = DEVICE) -> list:
+    """The store's records that are for this kind of device and work there."""
+    out = []
+    for r in records if isinstance(records, list) else []:
+        if not isinstance(r, dict) or not isinstance(r.get("package"), str):
+            continue
+        where = r.get("where")
+        if where is not None and device not in where:
+            continue
+        if (r.get("status_by_where") or {}).get(device, r.get("status")) in ("works", "untested", "builtin"):
+            out.append(r)
+    return out
+
+
+def shown(records: list, checked: dict) -> list:
+    """What of the store can be installed in this house: not there yet, and changes nothing that is."""
+    packages, here = checked.get("packages") or {}, set(checked.get("installed") or [])
+    return [r for r in in_store(records)
+            if canon(r["package"]) not in here and (packages.get(canon(r["package"])) or {}).get("fits")]
 
 
 def forget(folder, name: str) -> bool:
@@ -132,6 +180,7 @@ class Core:
         self.mark = Path(prefix or sys.prefix) / ".emkay-kept.json"
         self.channel = ("https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/"
                         f"{os.environ.get('OVOS_RELEASES_REF', 'main')}/constraints-{os.environ.get('OVOS_CHANNEL', 'alpha')}.txt")
+        self.channel_read = (0.0, "")
 
     # what is told apart from the machine, for the tests
     installed = staticmethod(installed)
@@ -144,9 +193,11 @@ class Core:
         print(p.stdout, flush=True)
         return "" if p.returncode == 0 else (p.stdout.strip()[-600:] or "it failed")
 
-    def fetch(self, url: str):
+    def fetch(self, url: str, accept="*/*"):
         try:
-            with urllib.request.urlopen(url, timeout=10) as r:
+            # by name: the store turns Python's own away
+            req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": accept})
+            with urllib.request.urlopen(req, timeout=10) as r:
                 return r.read().decode("utf-8", "replace")
         except (OSError, ValueError):
             return None
@@ -170,10 +221,15 @@ class Core:
         return [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("#")]
 
     def hold(self) -> str:
-        """Constraints: everything here stays the version it is, and what isn't here follows OVOS' channel."""
+        """Constraints: the house's packages stay the version they are, and what isn't here follows
+        OVOS' channel. What was installed by hand isn't held: it can be updated, and removed
+        (ovos-core removes nothing that its constraints name)."""
         here = self.installed()
-        pins = [f"{p['name']}=={p['version']}" for p in here.values() if not p["url"]]
-        for ln in (self.fetch(self.channel) or "").splitlines():
+        mine = {canon(i["name"]) for i in load(self.conf)["items"]}
+        pins = sorted(f"{p['name']}=={p['version']}" for n, p in here.items() if not p["url"] and n not in mine)
+        if time.time() - self.channel_read[0] > 3600 or not self.channel_read[1]:
+            self.channel_read = (time.time(), self.fetch(self.channel) or self.channel_read[1])
+        for ln in self.channel_read[1].splitlines():
             m = re.match(r"[A-Za-z0-9._-]+", ln.strip())
             if m and canon(m.group(0)) not in here:
                 pins.append(ln.strip())
@@ -206,8 +262,16 @@ class Core:
             if new:
                 self.note(restore=True)
                 self.restore()
+            self.write_hold()
         finally:
             self.note(busy=False)
+
+    def write_hold(self) -> str:
+        text = self.hold()
+        f = self.conf / HOLD
+        if not f.exists() or f.read_text() != text:
+            write(f, text)
+        return text
 
     def install_list(self) -> None:
         """skills.list, all at once as ovos-docker does; when that doesn't work out, line by
@@ -280,12 +344,77 @@ class Core:
         if items != data["items"]:
             LOG.info("kept through updates: %s", ", ".join(i["name"] for i in items) or "nothing")
             save(self.conf, {**data, "items": items})
+        self.write_hold()
+
+    # -- the store --
+    def newest(self, name: str):
+        """The newest release, alphas too: what the control panel asks for on OVOS' alpha channel."""
+        text = self.fetch(f"https://pypi.org/simple/{name}/", "application/vnd.pypi.simple.v1+json")
+        try:
+            from packaging.version import InvalidVersion, Version
+            files = json.loads(text or "")["files"]
+        except (ValueError, KeyError, ImportError):
+            return None
+        found = []
+        for f in files:
+            m = re.match(r".+?-(\d[^-]*?)(?:-.*\.whl|\.tar\.gz|\.zip)$", f["filename"])
+            if m and not f.get("yanked"):
+                try:
+                    found.append(Version(m.group(1)))
+                except InvalidVersion:
+                    pass
+        return str(max(found)) if found else None
+
+    def try_out(self, spec: str) -> str:
+        """Would it install with the house as it is? "" or why not. Nothing is installed, and no
+        package's own code runs (--no-build); one that can't be told that way counts as fitting,
+        as it is held to the same when it is installed."""
+        uv = shutil.which("uv")
+        if not uv:
+            return ""
+        p = subprocess.run([uv, "pip", "install", "--dry-run", "--no-build", "--prerelease=allow", spec,
+                            "-c", str(self.conf / HOLD)],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        if p.returncode == 0 or re.search(r"[Bb]uilding (source distributions|from source)\s+is\s+disabled|--no-build", p.stdout):
+            return ""
+        return p.stdout.strip()[-600:] or "it failed"
+
+    def look_through_store(self) -> None:
+        """Which of the store's packages fit this house. Again when the house changed, and once a day."""
+        import hashlib
+        if self.notes().get("busy", True) or not (self.conf / HOLD).exists():
+            return
+        hold = hashlib.sha256((self.conf / HOLD).read_bytes()).hexdigest()
+        old = fits(self.conf)
+        here = self.installed()
+        fresh = time.time() - old.get("checked", 0) < 24 * 3600
+        if fresh and old.get("hold") == hold and old.get("installed") == sorted(here):
+            return
+        try:
+            records = in_store(json.loads(self.fetch(STORE) or ""))
+        except ValueError:
+            return                      # no network: what was found before stands
+        packages = {}
+        for name in sorted({canon(r["package"]) for r in records} - set(here)):
+            known = (old.get("packages") or {}).get(name) or {}
+            version = known.get("version") if fresh and known else self.newest(name)
+            if not version:
+                continue
+            if old.get("hold") == hold and known.get("version") == version:
+                packages[name] = known
+                continue
+            why = self.try_out(f"{name}=={version}")
+            packages[name] = {"version": version, "fits": not why, "why": why}
+        LOG.info("the store: %s of %s fit this house", sum(p["fits"] for p in packages.values()), len(packages))
+        write(self.conf / FITS, json.dumps({"hold": hold, "checked": old["checked"] if fresh else time.time(),
+                                            "installed": sorted(here), "packages": packages}))
 
     def watch(self, seconds=20) -> None:
         while True:
             time.sleep(seconds)
             try:
                 self.look()
+                self.look_through_store()
             except Exception:  # noqa: BLE001 - OVOS runs on without it
                 LOG.exception("could not look at what is installed")
 

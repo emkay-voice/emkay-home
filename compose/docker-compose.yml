@@ -81,6 +81,7 @@ services:
         t=/home/ovos/.config/mycroft/emkay-terminal.until;
         ( while sleep 2; do [ -e "$$t" ] || continue;
         python -c "import emkay_terminal.serve" 2>/dev/null || uv pip install -q "emkay-terminal[xray]>=0.1.0a42";
+        h=/home/ovos/.config/mycroft/emkay-hold.txt; [ ! -e "$$h" ] || export PIP_CONSTRAINT="$$h" UV_CONSTRAINT="$$h";
         python -m emkay_terminal.serve --until "$$t" --name home --restart-with ovos.emkay_home.restart;
         done ) &
         k=/home/ovos/.config/mycroft/emkay-kept.py;

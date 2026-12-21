@@ -62,7 +62,8 @@ jobs:
           DC="sudo docker compose --project-directory /opt/emkay-home/compose"
           in_core() { sudo docker exec ovos_core "$@"; }
           kept=/home/ovos/.config/mycroft/emkay-kept.json
-          in_core uv pip install -q ovos-skill-moviemaster
+          for i in $(seq 1 60); do in_core test -e /home/ovos/.config/mycroft/emkay-fits.json && break; sleep 5; done
+          python3 tools/store_install.py "$(hostname -I | awk '{print $1}')" pairing.json ovos-skill-moviemaster
           for i in $(seq 1 12); do in_core grep -q moviemaster $kept 2>/dev/null && break; sleep 5; done
           in_core cat $kept
           sudo docker exec -i ovos_core python - <<'EOF'

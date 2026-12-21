@@ -171,6 +171,42 @@ def test_what_the_house_has_is_held(first):
     assert "ovos-core==3.0" in hold and "ovos-core==2.0" not in hold and "ovos-new==5.0" in hold
 
 
+def test_what_is_installed_by_hand_is_not_held(first):
+    """So it can be updated, and ovos-core lets it be removed again."""
+    first.run(["ovos-skill-b"])
+    first.look()
+    hold = (first.conf / kept.HOLD).read_text()
+    assert "ovos-core==3.0" in hold and "ovos-skill-a==1.0" in hold and "ovos-skill-b" not in hold
+
+
+def test_the_store_shows_what_fits(first, monkeypatch):
+    import json
+    store = [{"package": "ovos-skill-a", "status": "works"},                                   # there already
+             {"package": "ovos-skill-fits", "status": "works", "where": ["home"]},
+             {"package": "ovos_skill_old", "status": "works"},                                  # would change the house
+             {"package": "ovos-skill-browser", "status": "works", "where": ["emkay"]},
+             {"package": "ovos-skill-broken", "status": "works", "status_by_where": {"home": "broken"}},
+             {"package": "ovos-skill-gone", "status": "works"}]                                 # not on PyPI
+    monkeypatch.setattr(first, "fetch", lambda url: json.dumps(store) if url == kept.STORE else "")
+    monkeypatch.setattr(first, "newest", lambda n: None if n.endswith("gone") else "2.0a1")
+    tried = []
+    monkeypatch.setattr(first, "try_out", lambda spec: tried.append(spec) or ("needs an older ovos-workshop" if "old" in spec else ""))
+    first.look()
+    first.look_through_store()
+    assert [r["package"] for r in kept.shown(store, kept.fits(first.conf))] == ["ovos-skill-fits"]
+    assert tried == ["ovos-skill-fits==2.0a1", "ovos-skill-old==2.0a1"]
+    first.look_through_store()
+    assert len(tried) == 2                      # nothing changed: not looked through again
+    first.box["ovos-core"] = pkg("ovos-core", "4.0")
+    first.look()
+    first.look_through_store()
+    assert len(tried) == 4
+
+
+def test_before_the_store_is_looked_through_nothing_is_shown():
+    assert kept.shown([{"package": "ovos-skill-a", "status": "works"}], {}) == []
+
+
 def test_how_it_is_installed_again():
     git = {"url": "https://github.com/a/b", "vcs_info": {"vcs": "git", "requested_revision": "dev"}}
     assert kept.spec_of(pkg("b", url=git)) == "b @ git+https://github.com/a/b@dev"

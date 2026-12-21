@@ -22,11 +22,12 @@ import time
 from pathlib import Path
 
 import tornado.iostream
+import tornado.httpclient
 import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import assistant, guardian, ha, hive, home, house, panel, peers, settings, site, skills, speech, terminal
+from . import assistant, guardian, ha, hive, home, house, kept, panel, peers, settings, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -235,6 +236,12 @@ class PanelAuth(Base):
     asking with one can't sign in there."""
     def get(self):
         if self.https and panel.token() and (self.current_user or _satellite(self)):
+            h = self.request.headers
+            if not panel.may_ask(h.get("X-Forwarded-Method", ""), h.get("X-Forwarded-Uri", ""), bool(self.current_user)):
+                words = locale_texts()
+                lang = house.load_state().get("lang") or "en-us"
+                self.set_status(403)
+                return self.write({"detail": words.get(lang, words["en-us"])["panel.password_only"]})
             self.set_header("Authorization", f"Bearer {panel.token()}")
             self.set_status(200)
             return
@@ -247,6 +254,30 @@ class PanelAuth(Base):
         uri = uri if uri.startswith("/") and not uri.startswith("//") else "/"
         q = tornado.escape.url_escape(uri, plus=False)
         self.redirect(f"https://{self.request.host_name}{port}/?next=panel&uri={q}")
+
+
+class Store(Base):
+    """The Emkay store as this house's control panel shows it: only what can be
+    installed here without changing anything the house has (kept.py). For the
+    panel, on this machine; Caddy's requests say where they came from."""
+    read = {"t": 0.0, "records": None}
+
+    async def get(self):
+        if self.request.headers.get("X-Forwarded-Proto"):
+            raise tornado.web.HTTPError(404)
+        checked = kept.fits(settings.OVOS_CONFIG)
+        if not checked:
+            raise tornado.web.HTTPError(503, reason="the store is being looked through")
+        if self.read["records"] is None or time.time() - self.read["t"] > 6 * 3600:
+            try:
+                r = await tornado.httpclient.AsyncHTTPClient().fetch(kept.STORE, request_timeout=20, user_agent=kept.AGENT)
+                self.read.update(t=time.time(), records=json.loads(r.body))
+            except Exception as e:  # noqa: BLE001 - what was read before still does
+                LOG.warning("the store could not be read: %s", e)
+                if self.read["records"] is None:
+                    raise tornado.web.HTTPError(502)
+        self.set_header("Content-Type", "application/json; charset=utf-8")
+        self.write(json.dumps(kept.shown(self.read["records"], checked), ensure_ascii=False))
 
 
 class Ping(Base):
@@ -916,6 +947,7 @@ def make_app():
     return tornado.web.Application([
         (r"/", Root),
         (r"/pair", Pair),
+        (r"/api/store\.json", Store),
         (r"/terminal", TerminalPage),
         (r"/api/terminal", TerminalState),
         (r"/api/terminal/ws", TerminalSocket),
