@@ -164,5 +164,12 @@
  "emkay-home.dev.off": "Itzali Emkay Dev",
  "emkay-home.err.dev_off": "Emkay Dev itzalita dago. Piztu ezazu lehenik.",
  "emkay-home.about.ovos": "OpenVoiceOS",
- "emkay-home.dev.title": "Emkay Dev"
+ "emkay-home.dev.title": "Emkay Dev",
+ "emkay-home.house.left_out": "Eguneratzean kanpoan utzia",
+ "emkay-home.kept.title": "Etxean instalatuta",
+ "emkay-home.kept.ok": "Eguneratzeetan mantentzen da",
+ "emkay-home.kept.failed": "Instalatu gabe: ez dator bat bertsio honekin. Hurrengo eguneratzean berriro saiatuko da.",
+ "emkay-home.kept.forget": "Ahaztu",
+ "emkay-home.kept.confirm": "Ez da berriro saiatuko. Ahaztu?",
+ "emkay-home.kept.version": "{version}"
 }

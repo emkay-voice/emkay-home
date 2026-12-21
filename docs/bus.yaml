@@ -100,8 +100,12 @@ listens:
     does: 'starts the house''s OpenVoiceOS again, for `reboot` in Emkay Terminal (only while Emkay Dev is on)'
   ovos.emkay_home.skills.edit:
     does: 'control panel: a skill''s address in Emkay Blocks, opened'
+  ovos.emkay_home.skills.forget:
+    does: 'control panel: a skill an update left out is not tried again'
   ovos.emkay_home.skills.github:
     does: 'control panel: a skill from GitHub'
+  ovos.emkay_home.skills.kept:
+    does: 'control panel: the skills installed by hand, and those an update left out'
   ovos.emkay_home.skills.list:
     does: 'control panel''s "The house''s skills" page: the house''s own skills'
   ovos.emkay_home.skills.new:

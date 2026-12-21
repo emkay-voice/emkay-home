@@ -3,4 +3,7 @@
 wait-for-house
 export HOME=/data/ovos
 cd "$HOME"
+# what was installed by hand, again after an update (emkay_home/kept.py)
+k="$HOME/.config/mycroft/emkay-kept.py"
+[ ! -e "$k" ] || s6-setuidgid ovos /home/ovos/.venv/bin/python "$k" start
 exec s6-setuidgid ovos bash /usr/local/bin/entrypoint.sh

@@ -164,5 +164,12 @@
  "emkay-home.dev.off": "Desactiva Emkay Dev",
  "emkay-home.err.dev_off": "Emkay Dev està desactivat. Activa’l primer.",
  "emkay-home.about.ovos": "OpenVoiceOS",
- "emkay-home.dev.title": "Emkay Dev"
+ "emkay-home.dev.title": "Emkay Dev",
+ "emkay-home.house.left_out": "Omès en l’actualització",
+ "emkay-home.kept.title": "Instal·lat a la casa",
+ "emkay-home.kept.ok": "Es conserva en les actualitzacions",
+ "emkay-home.kept.failed": "No instal·lat: no encaixa amb aquesta versió. Es tornarà a provar en la propera actualització.",
+ "emkay-home.kept.forget": "Oblida’l",
+ "emkay-home.kept.confirm": "No es tornarà a provar. Vols oblidar-lo?",
+ "emkay-home.kept.version": "{version}"
 }

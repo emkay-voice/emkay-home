@@ -70,6 +70,8 @@ services:
     # once in each new container, so its first start installs them again.
     # Beside it, Emkay Terminal for the house's page: only while Emkay Dev is on
     # (emkay-terminal.until, emkay_home/terminal.py), installed the first time.
+    # And what was installed by hand, from the store or in the terminal: installed
+    # again in a new container, each by itself (emkay-kept.py, emkay_home/kept.py).
     entrypoint:
       - /bin/bash
       - -c
@@ -81,6 +83,8 @@ services:
         python -c "import emkay_terminal.serve" 2>/dev/null || uv pip install -q "emkay-terminal[xray]>=0.1.0a42";
         python -m emkay_terminal.serve --until "$$t" --name home --restart-with ovos.emkay_home.restart;
         done ) &
+        k=/home/ovos/.config/mycroft/emkay-kept.py;
+        [ ! -e "$$k" ] || { python "$$k" start; python "$$k" watch & };
         exec /bin/bash /usr/local/bin/entrypoint.sh
     restart: unless-stopped
     network_mode: host

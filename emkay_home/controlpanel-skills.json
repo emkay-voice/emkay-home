@@ -46,6 +46,25 @@
    ]
   },
   {
+   "type": "list",
+   "heading": "emkay-home.kept.title",
+   "query": "ovos.emkay_home.skills.kept",
+   "key": "name",
+   "title": "{name}",
+   "text": "{state@emkay-home.kept}",
+   "meta": "emkay-home.kept.version",
+   "empty": "emkay-home.skills.empty",
+   "hide_empty": true,
+   "actions": [
+    {
+     "label": "emkay-home.kept.forget",
+     "send": "ovos.emkay_home.skills.forget",
+     "when": "failed",
+     "confirm": "emkay-home.kept.confirm"
+    }
+   ]
+  },
+  {
    "type": "upload",
    "heading": "emkay-home.skills.upload",
    "send": "ovos.emkay_home.skills.upload",

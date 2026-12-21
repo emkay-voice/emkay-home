@@ -164,5 +164,12 @@
  "emkay-home.dev.off": "Emkay Dev uitzetten",
  "emkay-home.err.dev_off": "Emkay Dev staat uit. Zet het eerst aan.",
  "emkay-home.about.ovos": "OpenVoiceOS",
- "emkay-home.dev.title": "Emkay Dev"
+ "emkay-home.dev.title": "Emkay Dev",
+ "emkay-home.house.left_out": "Weggelaten bij de update",
+ "emkay-home.kept.title": "In het huis geïnstalleerd",
+ "emkay-home.kept.ok": "Gaat mee bij updates",
+ "emkay-home.kept.failed": "Niet geïnstalleerd: past niet bij deze versie. Bij de volgende update wordt het opnieuw geprobeerd.",
+ "emkay-home.kept.forget": "Vergeten",
+ "emkay-home.kept.confirm": "Het wordt niet opnieuw geprobeerd. Vergeten?",
+ "emkay-home.kept.version": "{version}"
 }

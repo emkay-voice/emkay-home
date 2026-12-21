@@ -55,6 +55,35 @@ jobs:
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
           node tools/terminal.mjs "$(hostname -I | awk '{print $1}')"
 
+      # What is installed by hand comes along in an update (emkay_home/kept.py): a skill
+      # that fits and one that never can, and ovos_core made anew
+      - name: An update keeps what was installed by hand
+        run: |
+          DC="sudo docker compose --project-directory /opt/emkay-home/compose"
+          in_core() { sudo docker exec ovos_core "$@"; }
+          kept=/home/ovos/.config/mycroft/emkay-kept.json
+          in_core uv pip install -q ovos-skill-moviemaster
+          for i in $(seq 1 12); do in_core grep -q moviemaster $kept 2>/dev/null && break; sleep 5; done
+          in_core cat $kept
+          sudo docker exec -i ovos_core python - <<'EOF'
+          import json, pathlib
+          f = pathlib.Path("/home/ovos/.config/mycroft/emkay-kept.json"); d = json.loads(f.read_text())
+          assert [i["name"].lower().replace("_", "-") for i in d["items"]] == ["ovos-skill-moviemaster"], d
+          # one that wants another ovos-core than the house has
+          d["items"].append({"name": "too-old", "spec": "ovos-core==0.0.7", "version": "1", "state": "ok", "error": ""})
+          f.write_text(json.dumps(d))
+          EOF
+          $DC up -d --no-build --force-recreate --no-deps ovos_core
+          for i in $(seq 1 90); do [ "$($DC ps --format '{{.Health}}' ovos_core)" = healthy ] && break; sleep 5; done
+          sudo docker exec -i ovos_core python - <<'EOF'
+          import json, pathlib
+          from importlib import metadata
+          items = {i["name"]: i["state"] for i in json.loads(pathlib.Path("/home/ovos/.config/mycroft/emkay-kept.json").read_text())["items"]}
+          print(items, metadata.version("ovos-skill-moviemaster"), metadata.version("ovos-core"))
+          assert sorted(items.values()) == ["failed", "ok"] and items["too-old"] == "failed"
+          assert metadata.version("ovos-core") != "0.0.7"
+          EOF
+
       # The house in Danish, as a person sets it up: the language on the page –
       # emkay_home then has ovos_core restarted (emkay_home_restarter) to load
       # its skills in that language.

@@ -21,6 +21,11 @@
      "when": "ok"
     },
     {
+     "label": "emkay-home.house.left_out",
+     "value": "{left_out}",
+     "when": "left_out"
+    },
+    {
      "label": "emkay-home.house.emkays_label",
      "value": "{emkays@emkay-home.house.emkays}",
      "when": "emkays"
