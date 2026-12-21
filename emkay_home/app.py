@@ -22,9 +22,11 @@ import time
 from pathlib import Path
 
 import tornado.iostream
+import tornado.ioloop
 import tornado.web
+import tornado.websocket
 
-from . import assistant, guardian, ha, hive, home, house, panel, peers, settings, site, skills, speech
+from . import assistant, guardian, ha, hive, home, house, panel, peers, settings, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -87,11 +89,12 @@ class Base(tornado.web.RequestHandler):
         if not self.current_user:
             raise tornado.web.HTTPError(401)
 
-    def page(self, name):
+    def page(self, name, style="'self'"):
         self.set_header("Content-Type", "text/html; charset=utf-8")
         self.set_header("Content-Security-Policy",
-                        "default-src 'self'; img-src 'self' data:; style-src 'self'; "
-                        "connect-src 'self' https:; "
+                        f"default-src 'self'; img-src 'self' data:; style-src {style}; "
+                        # wss: named for the browsers whose 'self' is https only (the terminal)
+                        f"connect-src 'self' https: wss://{self.request.host}; "
                         # the control panel's own pages, in a page of the house page's look
                         # (shell.js frameUrl): on its own port, on this address
                         f"frame-src 'self' https://{self.request.host_name}:{settings.PANEL_PORT}; "
@@ -113,6 +116,91 @@ class Pair(Base):
         if not self.https:
             return self.redirect("/")   # the fragment (#t=…) stays in the browser
         self.page("pair.html")
+
+
+class TerminalPage(Base):
+    """Emkay Terminal for the house (web/terminal.js, #111). The page is only a
+    window; the terminal behind it wants the sign-in and Emkay Dev (below)."""
+    def get(self):
+        if not self.https:
+            return self.redirect("/")
+        # xterm.js writes its colours in a <style> of its own
+        self.page("terminal.html", style="'self' 'unsafe-inline'")
+
+
+class TerminalState(Base):
+    """For the terminal's page: is Emkay Dev on?"""
+    def get(self):
+        self.need_login()
+        self.write({"on": terminal.on()})
+
+
+class TerminalSocket(tornado.websocket.WebSocketHandler, Base):
+    """A terminal in the house's OpenVoiceOS, for its page (terminal.py). Only
+    for someone signed in to the house with its password – not with an Emkay's
+    pairing key – while Emkay Dev is on, and only from the house's own page
+    (tornado refuses another page's Origin). Signed out, or Emkay Dev off: it closes.
+
+        page  -> {"open": {cols, rows, lang}} | {"data": keys} | {"size": [cols, rows]}
+        house -> {"data": screen}; closed with 4001 (Emkay Dev is off), 4002
+                 (signed out), 4003 (it could not be opened) or 1000 (exit)
+    """
+    shell = timer = None
+
+    async def get(self, *args, **kwargs):
+        self.need_login()
+        if not terminal.on():
+            raise tornado.web.HTTPError(403)
+        await super().get(*args, **kwargs)
+
+    def _may(self):
+        if not self.get_current_user():
+            self.close(4002)
+        elif not terminal.on():
+            self.close(4001)
+        else:
+            return True
+        return False
+
+    def _alive(self):
+        if self._may():
+            self.shell.alive()
+
+    def _say(self, text):
+        try:
+            self.write_message({"data": text})
+        except tornado.websocket.WebSocketClosedError:
+            pass
+
+    async def on_message(self, message):
+        try:
+            m = json.loads(message)
+        except ValueError:
+            return
+        if not isinstance(m, dict) or not self._may():
+            return
+        if "open" in m and self.shell is None:
+            o = m["open"] if isinstance(m["open"], dict) else {}
+            lang = o.get("lang") if o.get("lang") in settings.LANGS else None
+            self.shell = terminal.Shell(self._say, lambda: self.close(1000 if terminal.on() else 4001))
+            if await self.shell.start(o.get("cols"), o.get("rows"), lang):
+                self.close(4003 if terminal.on() else 4001)
+                return
+            if self.ws_connection is None:      # the page went while it opened
+                self.shell.close()
+                return
+            self.timer = tornado.ioloop.PeriodicCallback(self._alive, 5000)
+            self.timer.start()
+        elif self.shell is not None and isinstance(m.get("data"), str):
+            self.shell.input(m["data"])
+        elif self.shell is not None and isinstance(m.get("size"), list) and len(m["size"]) == 2:
+            self.shell.resize(*m["size"])
+
+    def on_close(self):
+        if self.timer:
+            self.timer.stop()
+        if self.shell:
+            self.shell.close()
 
 
 def locale_texts():
@@ -828,6 +916,9 @@ def make_app():
     return tornado.web.Application([
         (r"/", Root),
         (r"/pair", Pair),
+        (r"/terminal", TerminalPage),
+        (r"/api/terminal", TerminalState),
+        (r"/api/terminal/ws", TerminalSocket),
         (r"/ping", Ping),
         (r"/tls-ask", TlsAsk),
         (r"/api/info", Info),
@@ -865,4 +956,4 @@ def make_app():
         (r"/ha-auth", HomeAssistantAuth),
         (r"/static/texts\.json", Texts),
         (r"/static/(.*)", tornado.web.StaticFileHandler, {"path": str(WEB)}),
-    ], xheaders=False)
+    ], xheaders=False, websocket_ping_interval=20)

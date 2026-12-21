@@ -70,8 +70,21 @@ commands as in Emkay's browser – `help`, `ls-skills`, `ovos-say-to "…"`,
 `man <command>` explains each in plain words. It is put there the first time you
 open it. `emkay-home shell -c "emkay status"` runs a single line. When you log
 in over ssh, a short greeting with the little face says whether the house is
-running and where to go from here. There's no terminal on the house's web
-pages: a shell on the network would be a risk for little gain.
+running and where to go from here.
+
+The same terminal is on the house's page too, for those who make skills or want
+to look under the hood: **About Emkay Home → Turn on Emkay Dev → Open Emkay
+Terminal**. It is the real thing – the house's OpenVoiceOS with its files, logs
+and `pip` – so:
+
+- Emkay Dev is off until you turn it on, and turns itself off when it hasn't been
+  used for an hour. Off, nothing in the house listens for a terminal.
+- It takes the house's password. An Emkay paired with the house can open the
+  house's settings with its key, but not the terminal.
+- It uses the address the house already has: no new port, and OpenVoiceOS' bus
+  stays on the machine itself.
+- What you `pip install` there is gone when an update gives OpenVoiceOS a new
+  container. Skills that should stay belong in the store or under *Your own skills*.
 
 A new Emkay doesn't need the terminal: open the house's address and tap
 **Add an Emkay**.

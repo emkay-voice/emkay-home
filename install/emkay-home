@@ -36,7 +36,7 @@ case "${1:-status}" in
   shell|terminal)
     # Emkay Terminal (emkay-voice/terminal) in the assistant's own container, where
     # the skills and the bus are; put there the first time (and after an update,
-    # which gives the container anew). Never a shell on the network.
+    # which gives the container anew). On the house's page it is behind Emkay Dev (#111).
     shift
     tty=-i; [ -t 0 ] && [ -t 1 ] && tty=-it
     exec $SUDO docker exec $tty -e LANG="${LANG:-C.UTF-8}" ovos_core sh -c '

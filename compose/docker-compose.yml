@@ -68,12 +68,19 @@ services:
     # installed in the container. A new container (a new image) kept the copy
     # and lost the skills, so the house ran with none. The copy is forgotten
     # once in each new container, so its first start installs them again.
+    # Beside it, Emkay Terminal for the house's page: only while Emkay Dev is on
+    # (emkay-terminal.until, emkay_home/terminal.py), installed the first time.
     entrypoint:
       - /bin/bash
       - -c
       - >-
         m=/home/ovos/.venv/.emkay-skills-installed;
         [ -e "$$m" ] || { rm -f /home/ovos/.local/state/mycroft/skills.state; touch "$$m"; };
+        t=/home/ovos/.config/mycroft/emkay-terminal.until;
+        ( while sleep 2; do [ -e "$$t" ] || continue;
+        python -c "import emkay_terminal.serve" 2>/dev/null || uv pip install -q "emkay-terminal[xray]>=0.1.0a42";
+        python -m emkay_terminal.serve --until "$$t" --name home --restart-with ovos.emkay_home.restart;
+        done ) &
         exec /bin/bash /usr/local/bin/entrypoint.sh
     restart: unless-stopped
     network_mode: host

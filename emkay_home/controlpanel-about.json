@@ -1,0 +1,89 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-about",
+ "title": "emkay-home.about.title",
+ "group": "emkay-home",
+ "order": 110,
+ "icon": "controlpanel-about.svg",
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.about.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.about.status",
+   "rows": [
+    {
+     "label": "emkay-home.about.version",
+     "value": "{version}"
+    },
+    {
+     "text": "emkay-home.about.newer",
+     "when": "newer"
+    },
+    {
+     "label": "emkay-home.about.ovos",
+     "value": "{ovos@emkay-home.about.ovos}"
+    },
+    {
+     "label": "emkay-home.about.home",
+     "value": "{home}",
+     "when": "home"
+    },
+    {
+     "label": "emkay-home.speech.title",
+     "value": "{speech@emkay-home.house}"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "emkay-home.about.more",
+   "link": {
+    "url": "https://github.com/emkay-voice/emkay-home"
+   }
+  },
+  {
+   "type": "text",
+   "heading": "emkay-home.dev.title",
+   "text": "emkay-home.dev.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.dev.status",
+   "refresh": 30,
+   "rows": [
+    {
+     "text": "emkay-home.dev.until",
+     "when": "on"
+    },
+    {
+     "text": "emkay-home.dev.is_off",
+     "when": "!on"
+    }
+   ],
+   "actions": [
+    {
+     "label": "emkay-home.dev.on",
+     "send": "ovos.emkay_home.dev.on",
+     "when": "!on",
+     "confirm": "emkay-home.dev.confirm"
+    },
+    {
+     "label": "emkay-home.dev.terminal",
+     "send": "ovos.emkay_home.dev.terminal",
+     "when": "on",
+     "host": true,
+     "open": "url"
+    },
+    {
+     "label": "emkay-home.dev.off",
+     "send": "ovos.emkay_home.dev.off",
+     "when": "on"
+    }
+   ]
+  }
+ ]
+}

@@ -60,6 +60,13 @@ jobs:
         run: echo "EMKAY_HOME_BUILD=1" >> "$GITHUB_ENV"
       - name: Install
         run: bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
+      # the image pulled is the one published before this change, so it is walked
+      # through as that one was made: a page this change adds isn't in it yet
+      - name: The walk-through of the published image
+        if: matrix.image == 'pull' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BEFORE/tools/smoke.py" -o tools/smoke.py
       - name: Walk through it
         run: |
           ENV=/opt/emkay-home/compose/.env
@@ -103,6 +110,7 @@ jobs:
           context: .
           file: ${{ matrix.file }}
           platforms: linux/amd64,linux/arm64
+          build-args: COMMIT=${{ github.sha }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

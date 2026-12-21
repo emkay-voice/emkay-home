@@ -162,7 +162,8 @@ def main():
         nav = json.loads(m.group(1))
         ids = {p["id"] for p in nav.get("pages", [])}
         want = {"emkay-home", "emkay-home-house", "emkay-home-skills", "emkay-home-guardian", "emkay-home-speech",
-                "emkay-home-assistant", "emkay-home-ha", "emkay-home-lang", "emkay-home-cert", "emkay-home-emkay"}
+                "emkay-home-assistant", "emkay-home-ha", "emkay-home-lang", "emkay-home-cert", "emkay-home-emkay",
+                "emkay-home-about"}
         assert want <= ids, f"the house's pages missing: {sorted(want - ids)}"
         assert "emkay-home" in (nav.get("pinned") or []), "the house's pages are not pinned"
 
@@ -196,6 +197,26 @@ def main():
             raise AssertionError("a wrong key opened the house's pages")
         except urllib.error.HTTPError as e:
             assert e.code == 401, e.code
+
+        # Emkay Terminal for the house (emkay-home#111): the house's sign-in only, and off until Emkay Dev is on
+        step("Emkay Terminal: its page and xterm.js, and off by default")
+        with web.open(https_base + "/terminal", timeout=15) as r:
+            assert b"terminal.js" in r.read(), "no page for the terminal"
+        with web.open(https_base + "/static/xterm/xterm.mjs", timeout=15) as r:
+            assert r.status == 200
+        assert api("/api/terminal") == {"on": False}, "Emkay Dev is on by itself"
+
+        def refused(path, code, **kw):
+            try:
+                as_emkay(path, **kw) if kw else web.open(https_base + path, timeout=15)
+            except urllib.error.HTTPError as e:
+                assert e.code == code, f"{path}: {e.code}, not {code}"
+            else:
+                raise AssertionError(f"{path} was not refused")
+        refused("/api/terminal/ws", 403)                       # signed in, but Emkay Dev is off
+        step("Emkay Terminal: not with an Emkay's pairing key")
+        refused("/api/terminal", 401, key=link["key"])
+        refused("/api/terminal/ws", 401, key=link["key"])
 
     print(json.dumps({"link": link, "ca": f.name, "client_id": me[-1]["id"]}))
 

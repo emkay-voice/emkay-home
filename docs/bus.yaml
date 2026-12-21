@@ -2,6 +2,21 @@
 # (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
 
 emits:
+  ovos.emkay_terminal.alive:
+    when: "keeps a page's terminal open, while the page is"
+    data: '{sid}'
+  ovos.emkay_terminal.close:
+    when: "a page's terminal was closed"
+    data: '{sid}'
+  ovos.emkay_terminal.input:
+    when: "someone types in the terminal on the house's page"
+    data: '{sid, n, data}'
+  ovos.emkay_terminal.open:
+    when: "the terminal's page was opened (signed in, with Emkay Dev on)"
+    data: '{sid, cols, rows, lang}'
+  ovos.emkay_terminal.resize:
+    when: "the terminal's window changed size"
+    data: '{sid, cols, rows}'
   ovos.ha_link.satellite.forget:
     when: 'an Emkay was removed from the house: its device goes from Home Assistant'
     data: '{id}'
@@ -9,6 +24,8 @@ emits:
     when: answers ovos.peers.house.pair
     data: '{code, seconds}'
 listens:
+  ovos.emkay_home.about.status:
+    does: 'control panel''s "About Emkay Home" page: the house''s version and what it runs'
   ovos.emkay_home.assistant.get:
     does: 'control panel: the assistant''s settings, for its form'
   ovos.emkay_home.assistant.set:
@@ -19,6 +36,14 @@ listens:
     does: 'control panel: where a phone gets the house''s certificate, shown as a QR code'
   ovos.emkay_home.cert.status:
     does: 'control panel''s certificate page: its fingerprint'
+  ovos.emkay_home.dev.off:
+    does: 'control panel: Emkay Dev off, and the terminals closed'
+  ovos.emkay_home.dev.on:
+    does: 'control panel: Emkay Dev on, for an hour from when it was last used'
+  ovos.emkay_home.dev.status:
+    does: 'control panel: whether Emkay Dev is on, and until when'
+  ovos.emkay_home.dev.terminal:
+    does: 'control panel: the address of Emkay Terminal for the house, opened'
   ovos.emkay_home.device.ask:
     does: 'control panel: lets an Emkay that thinks for itself only ask the home'
   ovos.emkay_home.device.control:
@@ -71,6 +96,8 @@ listens:
     does: 'control panel: the time zones'
   ovos.emkay_home.pair:
     does: 'control panel: makes a one-time code to add an Emkay, shown as a QR code'
+  ovos.emkay_home.restart:
+    does: 'starts the house''s OpenVoiceOS again, for `reboot` in Emkay Terminal (only while Emkay Dev is on)'
   ovos.emkay_home.skills.edit:
     does: 'control panel: a skill''s address in Emkay Blocks, opened'
   ovos.emkay_home.skills.github:
@@ -99,3 +126,9 @@ listens:
     does: reads the network log's entries (what was sent out, and by whom)
   ovos.peers.house.pair:
     does: the house's peers code, for a new Emkay that thinks for itself
+  ovos.emkay_terminal.closed:
+    does: closes the page's terminal
+    data: '{sid}'
+  ovos.emkay_terminal.output:
+    does: the terminal's screen, on to its page
+    data: '{sid, n, data}'

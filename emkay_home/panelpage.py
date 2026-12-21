@@ -53,6 +53,13 @@ page and an Emkay's ⚙ all show the same. Every message starts with BUS:
     Emkay and Blocks from the house (controlpanel-emkay.json)
     emkay.status / emkay.job / emkay.update
 
+    About Emkay Home (controlpanel-about.json)
+    about.status                     -> the house's version, what it runs
+    dev.status / dev.on / dev.off    Emkay Dev, for an hour (terminal.py)
+    dev.terminal {"host"}            -> {"url"}: Emkay Terminal for the house (opened; it asks for the
+                                     house's own sign-in)
+    restart                          `reboot` in that terminal: OpenVoiceOS starts again
+
 The panel asks for a change only with its access token (Caddy adds it for
 whoever is signed in to the house). A failure answers {"error": <a label of
 the page>}, which the panel shows in the reader's language.
@@ -63,7 +70,7 @@ import logging
 import threading
 import time
 
-from . import assistant, guardian, ha, hive, home, house, settings, site, skills, speech
+from . import assistant, guardian, ha, hive, home, house, settings, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 
@@ -499,6 +506,46 @@ def emkay_update() -> dict:
     return {"ok": True}
 
 
+# --- About Emkay Home, and Emkay Dev ------------------------------------------------
+
+def about_status() -> dict:
+    from importlib import metadata
+
+    from . import about
+    try:
+        the_home = metadata.version("ovos-PHAL-plugin-home")
+    except metadata.PackageNotFoundError:
+        the_home = ""
+    skills_there = terminal.ask("skillmanager.list", answer="mycroft.skills.list")
+    return {"version": about.version(), "newer": about.newer(), "home": the_home,
+            "ovos": "ready" if skills_there else "waiting", "skills": len(skills_there or {}),
+            "speech": "speech_house" if speech.current()["where"] == "house" else "speech_devices"}
+
+
+def dev_status() -> dict:
+    until = terminal.until()
+    return {"on": bool(until), "until": until}
+
+
+def dev_turn(on: bool) -> dict:
+    terminal.turn(on)
+    LOG.info("Emkay Dev turned %s", "on" if on else "off")
+    return {"ok": True}
+
+
+def dev_terminal(host: str) -> dict:
+    if not terminal.on():
+        return {"error": "emkay-home.err.dev_off"}
+    return {"url": f"{_base(host)}/terminal"}
+
+
+def restart() -> dict:
+    if not terminal.on():       # only the terminal asks for it
+        return {"error": "emkay-home.err.dev_off"}
+    house.restart_ovos()
+    return {"ok": True}
+
+
 # --- the bus --------------------------------------------------------------------
 
 def _answer(bus, message, work):
@@ -556,6 +603,12 @@ def handlers() -> dict:
         "emkay.status": lambda d: emkay_status(),
         "emkay.job": lambda d: emkay_job(),
         "emkay.update": lambda d: emkay_update(),
+        "about.status": lambda d: about_status(),
+        "dev.status": lambda d: dev_status(),
+        "dev.on": lambda d: dev_turn(True),
+        "dev.off": lambda d: dev_turn(False),
+        "dev.terminal": lambda d: dev_terminal(g(d, "host")),
+        "restart": lambda d: restart(),
     }
 
 
@@ -563,6 +616,7 @@ def attach(bus) -> None:
     """Answer the pages' messages on ``bus``."""
     for name, fn in handlers().items():
         bus.on(BUS + name, lambda m, fn=fn: _answer(bus, m, lambda: fn(m.data or {})))
+    terminal.attach(bus)
 
 
 def start() -> None:

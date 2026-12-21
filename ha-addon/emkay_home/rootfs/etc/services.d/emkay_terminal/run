@@ -1,0 +1,12 @@
+#!/command/with-contenv bash
+# Emkay Terminal for the house's page (emkay_home/terminal.py): only while
+# Emkay Dev is on; installed the first time. In compose it runs beside ovos_core.
+wait-for-house
+export HOME=/data/ovos
+cd "$HOME"
+t="$HOME/.config/mycroft/emkay-terminal.until"
+until [ -e "$t" ]; do sleep 2; done
+source /home/ovos/.venv/bin/activate
+python -c "import emkay_terminal.serve" 2>/dev/null \
+  || s6-setuidgid ovos uv pip install -q "emkay-terminal[xray]>=0.1.0a42"
+exec s6-setuidgid ovos python -m emkay_terminal.serve --until "$t" --name home --restart-with ovos.emkay_home.restart
