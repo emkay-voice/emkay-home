@@ -48,6 +48,13 @@ jobs:
           node tools/ask.mjs pairing.json "what time is it" 60 | tee ask-warm.txt
           echo "**The house answers** (warm): $(grep -o 'answered in [0-9.]* s' ask-warm.txt)" >> "$GITHUB_STEP_SUMMARY"
 
+      # Emkay Terminal on the house's page (emkay-home#111): Emkay Dev on, a line
+      # in ovos_core, off again
+      - name: Emkay Terminal in the house
+        run: |
+          export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
+          node tools/terminal.mjs "$(hostname -I | awk '{print $1}')"
+
       # The house in Danish, as a person sets it up: the language on the page –
       # emkay_home then has ovos_core restarted (emkay_home_restarter) to load
       # its skills in that language.

@@ -23,7 +23,8 @@
   "controlpanel-ha.json",
   "controlpanel-lang.json",
   "controlpanel-cert.json",
-  "controlpanel-emkay.json"
+  "controlpanel-emkay.json",
+  "controlpanel-about.json"
  ],
  "blocks": [
   {

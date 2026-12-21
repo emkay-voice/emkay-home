@@ -108,7 +108,9 @@ function front() {
     info = await api("/api/info");
     host.closePage();
   });
-  foot.append(out);
+  const about = Object.assign(document.createElement("button"), { type: "button", textContent: t("about.title") });
+  about.addEventListener("click", () => void settings.page({ id: "emkay-home-about", path: "/emkay-home-about", label: t("about.title") }, () => void start()));
+  foot.append(about, out);
   return { top: [top], bottom: [foot], closed: () => { housePage?.stop(); housePage = null; } };
 }
 
@@ -224,6 +226,10 @@ async function start() {
       // signed in on the way to the control panel: on to where it was going (a path there only)
       const uri = q.get("uri") || "/";
       location.href = panelBase() + (/^\/(?!\/)/.test(uri) ? uri : "/");
+      return;
+    }
+    if (q.get("next") === "terminal") {
+      location.href = "/terminal";     // signed in on the way to Emkay Terminal (terminal.js)
       return;
     }
     if (q.get("ha")) {

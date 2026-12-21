@@ -6,3 +6,5 @@ dist/
 compose/.env
 # ovos-gui-web's library, fetched when an image is built (tools/fetch_gui_web.py)
 emkay_home/web/gui-web/
+# xterm.js, the same way (tools/fetch_xterm.py)
+emkay_home/web/xterm/

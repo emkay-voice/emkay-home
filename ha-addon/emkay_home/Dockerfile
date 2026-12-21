@@ -57,7 +57,10 @@ COPY pyproject.toml README.md LICENSE /src/
 COPY emkay_home /src/emkay_home
 # the house page is ovos-gui-web's settings shell: its library, a pinned release (emkay-home#92)
 COPY tools/fetch_gui_web.py /src/tools/fetch_gui_web.py
+# and xterm.js for Emkay Terminal's window (emkay-home#111)
+COPY tools/fetch_xterm.py /src/tools/fetch_xterm.py
 RUN python /src/tools/fetch_gui_web.py /src/emkay_home/web/gui-web \
+ && python /src/tools/fetch_xterm.py /src/emkay_home/web/xterm \
  && python -m venv /opt/emkay \
  && /opt/emkay/bin/pip install --no-cache-dir -r /tmp/emkay-requirements.txt \
  && /opt/emkay/bin/pip install --no-cache-dir --no-deps --pre ovos-tts-plugin-piper \
