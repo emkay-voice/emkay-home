@@ -143,10 +143,13 @@ only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
 
 - **The front**: **Add an Emkay**, then *The house* – how it is (*Everything
   is running*, or the first thing that isn't), the Emkays, speech, Guardian,
-  **Open Emkay** and **New skill** (Blocks) – then the pinned pages as tiles
+  **Open Emkay** and **Make a skill in Emkay Blocks** – then the pinned pages as tiles
   and *All settings* last. Which pages are pinned is the panel's
   `webui.pages.pinned` ([`panel/system.conf`](panel/system.conf)); the star
-  on a page's heading in the panel changes it.
+  on a page's heading in the panel changes it. The panel's own *Skills* page
+  is one of them: it finds skills in the Emkay store (`webui.stores`, the
+  ones marked for the house) and installs them in ovos_core, and a skill's
+  own page follows by itself (`webui.pages.mirror`).
 - **All settings**: the panel's whole menu. A page it can't draw opens the
   panel itself in a page of this one's look (`webui.screen.frame_pages`
   `"one"`, `?bare=1`), from the panel's own port.
@@ -183,7 +186,7 @@ sent to the house (🏠 *To the house*, in Blocks served from the house) – or
 uploaded as a zip, or given as a link to GitHub (a `git+https://github.com/…`
 line in `skills.list`) –, with
 *Edit* – back into Blocks, from the blocks they were made from – *Remove*
-(after a warning: they are deleted) and *New skill*. The house keeps them in
+(after a warning: they are deleted) and *Make one in Emkay Blocks*. The house keeps them in
 its OVOS config volume (`emkay-skills/<package>/<revision>/`) with a line in
 `skills.list`, so ovos_core installs them when it starts; a removed one is
 put on OVOS' blacklist, as ovos_core never uninstalls (`emkay_home/skills.py`).
@@ -295,7 +298,7 @@ talk to `emkay_home` over OpenVoiceOS' message bus
 | --- | --- |
 | The house | How the house is: "Everything is running", or the first thing that isn't; Open Emkay, and Emkay Blocks for a new skill |
 | Emkays in the house | Add an Emkay with a QR code (a one-time code that works for ten minutes), let in a device that asks to join, name the Emkays and remove one. The panel's setup guide has it as a step |
-| The house's skills | The skills made in Blocks, uploaded as a zip or fetched from GitHub; Edit (back into Blocks) and Remove |
+| Your own skills | The skills made in Blocks, uploaded as a zip or fetched from GitHub; Edit (back into Blocks) and Remove |
 | Guardian | What the house sent out today, by host, the hosts new this week first |
 | Speech | On the devices or in the house, and the house's voice |
 | The house's assistant | Off, or a model server and its model |
