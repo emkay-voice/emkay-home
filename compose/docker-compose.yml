@@ -38,6 +38,7 @@ volumes:
   speech_cache:         # the Whisper models (downloaded the first time)
   speech_share:         # the Piper voices
   emkay_home_music: # the music folder, when EMKAY_HOME_MUSIC doesn't name one
+  panel_pages:      # the control panel's copies of the skills' pages (the skills run in ovos_core)
   caddy_data:       # the house's certificate authority – keep it, or every device must trust a new one
   caddy_config:
 
@@ -170,6 +171,8 @@ services:
       - ovos_config:/home/ovos/.config/mycroft
       - ovos_persona:/home/ovos/.config/ovos_persona
       - ovos_share:/home/ovos/.local/share/mycroft
+      # the pages of the skills in ovos_core (webui.pages.mirror in system.conf)
+      - panel_pages:/home/ovos/.local/share/ovos-control-panel
     depends_on:
       emkay_home:
         condition: service_healthy
