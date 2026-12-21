@@ -62,6 +62,11 @@ RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.3" "ovos-calenda
 # the house's network (emkay_home/netscan.py), for its page "On the network": only
 # its controlpanel.json is read here; the page talks to the plugin over the bus
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-network-scanner>=0.1.2"
+# the skills in the house's OVOS that bring a page of their own (profile/skills.list):
+# the house's buttons, "Home buttons" (which pages, which meters), and "About Emkay".
+# Only their controlpanel.json is read here; what a page saves goes to the skill's
+# settings in the shared configuration, and the skill in ovos_core follows it
+RUN pip install --no-deps --pre "ovos-skill-home-panel>=0.1.0a4" "ovos-skill-about-emkay>=0.1.2"
 # the house's speakers (emkay_home/speakers.py), for its page "Speakers": only
 # its controlpanel.json is read here; the page talks to the manager over the bus
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-media-output>=0.1.3"
