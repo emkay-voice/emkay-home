@@ -17,7 +17,7 @@ house's own come back with the next update, so they are turned off instead.
 import logging
 import time
 
-from . import asks, house, kept, settings, skills, terminal
+from . import asks, house, kept, panel, settings, skills, terminal
 
 LOG = logging.getLogger("emkay-home")
 #: removed from here: ovos_core's own look at it (kept.py) comes a little later
@@ -55,6 +55,8 @@ def everything() -> list:
     for name, p in here.items():
         if name in _gone and name not in own:
             continue
+        if panel.STORE_BY_VOICE in p["ids"]:        # not to be turned on in a house (panel.py)
+            continue
         s = own.pop(name, None)
         # taken away here, but in OpenVoiceOS' container until that is made anew (skills.remove)
         if s is None and p.get("folder"):
@@ -88,7 +90,7 @@ def turn(package: str, on: bool) -> bool:
     """On or off: the blacklist, for the next start, and OpenVoiceOS told on the bus, for now. One that was off
     when OpenVoiceOS started isn't loaded, and it reads the blacklist only then: it is started again."""
     s = _one(package)
-    if s is None or not s["ids"]:
+    if s is None or not s["ids"] or (on and panel.STORE_BY_VOICE in s["ids"]):
         return False
     for i in s["ids"]:
         skills._blacklist(i, not on)

@@ -33,3 +33,14 @@ def test_installing_is_on_unless_turned_off():
     conf["skills"]["installer"]["allow_pip"] = False
     panel.allow_installs(conf)
     assert conf["skills"]["installer"]["allow_pip"] is False
+
+
+def test_nothing_is_installed_by_voice(monkeypatch, tmp_path):
+    from emkay_home import house, settings
+    restarts = []
+    monkeypatch.setattr(settings, "OVOS_CONFIG", tmp_path)
+    monkeypatch.setattr(house, "restart_ovos", lambda: restarts.append(1))
+    (tmp_path / "mycroft.conf").write_text('{"skills": {"blacklisted_skills": ["ovos-skill-x.y"]}}')
+    panel.prepare()
+    panel.prepare()
+    assert panel._load()["skills"]["blacklisted_skills"] == ["ovos-skill-x.y", panel.STORE_BY_VOICE] and len(restarts) == 1
