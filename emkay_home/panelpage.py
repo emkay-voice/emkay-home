@@ -58,6 +58,7 @@ page and an Emkay's ⚙ all show the same. Every message starts with BUS:
 
     About Emkay Home (controlpanel-about.json)
     about.status                     -> the house's version, what it runs
+    about.panel {"host"}             -> {"url"}: the stock control panel, on its own port, behind the house's sign-in
     dev.status / dev.on / dev.off    Emkay Dev, for an hour (terminal.py)
     dev.terminal {"host"}            -> {"url"}: Emkay Terminal for the house (opened; it asks for the
                                      house's own sign-in)
@@ -538,6 +539,10 @@ def about_status() -> dict:
             "speech": "speech_house" if speech.current()["where"] == "house" else "speech_devices"}
 
 
+def about_panel(host: str) -> dict:
+    return {"url": f"https://{_host(host)}:{settings.PANEL_PORT}/"}
+
+
 def dev_status() -> dict:
     until = terminal.until()
     return {"on": bool(until), "until": until}
@@ -622,6 +627,7 @@ def handlers() -> dict:
         "emkay.job": lambda d: emkay_job(),
         "emkay.update": lambda d: emkay_update(),
         "about.status": lambda d: about_status(),
+        "about.panel": lambda d: about_panel(g(d, "host")),
         "dev.status": lambda d: dev_status(),
         "dev.on": lambda d: dev_turn(True),
         "dev.off": lambda d: dev_turn(False),

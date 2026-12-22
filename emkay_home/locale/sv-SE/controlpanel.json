@@ -154,6 +154,7 @@
  "emkay-home.about.ovos.ready": "Igång, med {skills} skills",
  "emkay-home.about.ovos.waiting": "Startar, eller svarar inte",
  "emkay-home.about.home": "Hemmet",
+ "emkay-home.about.panel": "Hela kontrollpanelen (för OVOS-kännare)",
  "emkay-home.about.more": "Källkoden, och vad som har ändrats.",
  "emkay-home.dev.lead": "För den som gör skills eller vill titta under huven. Det stänger av sig självt när det inte har använts på en timme.",
  "emkay-home.dev.until": "På till {until:time} – längre medan du använder det.",

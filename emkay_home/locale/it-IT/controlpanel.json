@@ -154,6 +154,7 @@
  "emkay-home.about.ovos.ready": "In funzione, con {skills} skill",
  "emkay-home.about.ovos.waiting": "In avvio, o non risponde",
  "emkay-home.about.home": "La casa connessa",
+ "emkay-home.about.panel": "Il pannello di controllo completo (per chi conosce OVOS)",
  "emkay-home.about.more": "Il codice sorgente, e che cosa è cambiato.",
  "emkay-home.dev.lead": "Per chi crea skill o vuole guardare sotto il cofano. Si spegne da solo dopo un'ora senza essere usato.",
  "emkay-home.dev.until": "Attivo fino a {until:time}, di più finché lo usi.",

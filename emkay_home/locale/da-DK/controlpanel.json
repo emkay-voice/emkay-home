@@ -154,6 +154,7 @@
  "emkay-home.about.ovos.ready": "Kører, med {skills} skills",
  "emkay-home.about.ovos.waiting": "Starter, eller svarer ikke",
  "emkay-home.about.home": "Hjemmet",
+ "emkay-home.about.panel": "Hele kontrolpanelet (for OVOS-kendte)",
  "emkay-home.about.more": "Kildekoden, og hvad der er ændret.",
  "emkay-home.dev.lead": "Til dem, der laver skills eller vil kigge under motorhjelmen. Det slår sig selv fra, når det ikke har været brugt i en time.",
  "emkay-home.dev.until": "Slået til indtil {until:time} – længere, mens du bruger det.",

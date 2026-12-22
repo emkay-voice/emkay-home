@@ -154,6 +154,7 @@
  "emkay-home.about.ovos.ready": "Martxan, {skills} skillekin",
  "emkay-home.about.ovos.waiting": "Abiarazten, edo ez du erantzuten",
  "emkay-home.about.home": "Etxea",
+ "emkay-home.about.panel": "Kontrol-panel osoa (OVOS ezagutzen dutenentzat)",
  "emkay-home.about.more": "Iturburu-kodea, eta zer aldatu den.",
  "emkay-home.dev.lead": "Skillak egiten dituztenentzat, edo barrutik begiratu nahi dutenentzat. Bere kabuz itzaltzen da ordubetez erabili ez denean.",
  "emkay-home.dev.until": "Piztuta {until:time} arte; luzaroago erabiltzen duzun bitartean.",
