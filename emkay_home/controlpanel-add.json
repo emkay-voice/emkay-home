@@ -1,0 +1,24 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-add",
+ "title": "emkay-home.add.title",
+ "group": "emkay-home",
+ "order": 1,
+ "icon": "controlpanel-emkay.svg",
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "qr",
+   "text": "emkay-home.add.intro",
+   "action": {
+    "label": "emkay-home.add.show",
+    "send": "ovos.emkay_home.pair",
+    "host": true
+   },
+   "field": "url",
+   "expires": "seconds",
+   "note": "emkay-home.add.note",
+   "link": true
+  }
+ ]
+}
