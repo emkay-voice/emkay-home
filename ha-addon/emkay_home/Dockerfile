@@ -86,7 +86,8 @@ COPY speech/run.sh /opt/emkay/speech.sh
 RUN python -m venv /opt/speech \
  && /opt/speech/bin/pip install --no-cache-dir --pre ovos-stt-http-server ovos-tts-server "opentelemetry-api<1.46" \
       ovos-stt-plugin-onnx-asr "onnx-asr[hub]<0.13" ovos-tts-plugin-piper \
-      "ovos-plugin-wyoming @ https://github.com/emkay-voice/ovos-plugin-wyoming/archive/3a3326a946fdf423603b069c3b9ab6d87c2d9c06.tar.gz" -c /tmp/constraints.txt \
+      "ovos-stt-plugin-wyoming @ https://github.com/emkay-voice/ovos-stt-plugin-wyoming/archive/6a1fc74fb8f1ab80edecf28758ece062052037d8.tar.gz" \
+      "ovos-tts-plugin-wyoming @ https://github.com/emkay-voice/ovos-tts-plugin-wyoming/archive/161d2fc2586133293ed7164d2ce514b5c4626764.tar.gz" -c /tmp/constraints.txt \
  && rm -f /tmp/constraints.txt /tmp/emkay-requirements.txt
 
 COPY caddy/Caddyfile /etc/caddy/Caddyfile

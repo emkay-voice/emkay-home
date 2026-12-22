@@ -40,7 +40,8 @@ ARG OVOS_RELEASES_REF=main
 # opentelemetry-api held below 1.46, which breaks fastapi 0.165 (panel/Dockerfile)
 RUN pip install --pre ovos-stt-http-server ovos-tts-server "opentelemetry-api<1.46" \
       ovos-stt-plugin-onnx-asr "onnx-asr[hub]<0.13" ovos-tts-plugin-piper \
-      "ovos-plugin-wyoming @ https://github.com/emkay-voice/ovos-plugin-wyoming/archive/3a3326a946fdf423603b069c3b9ab6d87c2d9c06.tar.gz" \
+      "ovos-stt-plugin-wyoming @ https://github.com/emkay-voice/ovos-stt-plugin-wyoming/archive/6a1fc74fb8f1ab80edecf28758ece062052037d8.tar.gz" \
+      "ovos-tts-plugin-wyoming @ https://github.com/emkay-voice/ovos-tts-plugin-wyoming/archive/161d2fc2586133293ed7164d2ce514b5c4626764.tar.gz" \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 
 COPY speech/run.sh /opt/emkay/run.sh
