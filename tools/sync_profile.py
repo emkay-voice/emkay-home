@@ -66,9 +66,6 @@ HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi"
 #: the first version that does here what the house needs of it: ovos-skill-store asks the house, and installs nothing
 AT_LEAST = {"ovos-skill-store": "0.2.0", "ovos-media-provider-peer": "0.3.0"}
 
-#: the first version that does here what the house needs of it: ovos-skill-store asks the house, and installs nothing
-AT_LEAST = {"ovos-skill-store": "0.2.0", "ovos-media-provider-peer": "0.3.0"}
-
 
 def main():
     p = argparse.ArgumentParser()

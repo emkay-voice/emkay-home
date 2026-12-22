@@ -19,6 +19,7 @@ ovos-skill-knockknock
 ovos-common-reading-pipeline-plugin
 ovos-media-provider-pyradios
 ovos-media-provider-news
+ovos-media-provider-my-radio>=0.1.0
 ovos-media-provider-local
 ovos-media-provider-peer>=0.3.0
 ovos-skill-wikidata
