@@ -68,4 +68,4 @@ ovos-media-output-plugin-ha>=0.1.0
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
 ovos-network-log>=0.1.0
 # Home Assistant's own Whisper and Piper: what they have (speech.py)
-ovos-stt-plugin-wyoming>=0.1.0a1
+ovos-stt-plugin-wyoming>=0.1.0a2
