@@ -90,15 +90,15 @@ class Base(tornado.web.RequestHandler):
         if not self.current_user:
             raise tornado.web.HTTPError(401)
 
-    def page(self, name, style="'self'"):
+    def page(self, name, style="'self'", pictures="", frames=""):
         self.set_header("Content-Type", "text/html; charset=utf-8")
         self.set_header("Content-Security-Policy",
-                        f"default-src 'self'; img-src 'self' data:; style-src {style}; "
+                        f"default-src 'self'; img-src 'self' data: {pictures}; style-src {style}; "
                         # wss: named for the browsers whose 'self' is https only (the terminal)
                         f"connect-src 'self' https: wss://{self.request.host}; "
                         # the control panel's own pages, in a page of the house page's look
                         # (shell.js frameUrl): on its own port, on this address
-                        f"frame-src 'self' https://{self.request.host_name}:{settings.PANEL_PORT}; "
+                        f"frame-src 'self' https://{self.request.host_name}:{settings.PANEL_PORT} {frames}; "
                         # the house's own Emkay may show this page (signing in on the
                         # way to the control panel, inside Emkay) – nobody else
                         f"frame-ancestors 'self' https://{self.request.host_name}:*")
@@ -109,7 +109,8 @@ class Root(Base):
     """The house page: ovos-gui-web's settings shell with the house's pages
     (web/index.html, shell.js; emkay-home#92). Over http, the welcome page."""
     def get(self):
-        self.page("index.html" if self.https else "welcome.html")
+        # the Emkay store in a frame, and a skill's picture on its page (shell.js)
+        self.page("index.html" if self.https else "welcome.html", pictures="https:", frames="https://store.emkay.ai")
 
 
 class Pair(Base):
@@ -278,6 +279,17 @@ class Store(Base):
                     raise tornado.web.HTTPError(502)
         self.set_header("Content-Type", "application/json; charset=utf-8")
         self.write(json.dumps(kept.shown(self.read["records"], checked), ensure_ascii=False))
+
+
+class StoreHouse(Base):
+    """For the store shown on the house page (shell.js): what is installed here
+    and what fits. "fits" is null while the store is being looked through."""
+    def get(self):
+        self.need_login()
+        checked = kept.fits(settings.OVOS_CONFIG)
+        packages = checked.get("packages") or {}
+        self.write({"installed": checked.get("installed") or [],
+                    "fits": sorted(n for n, p in packages.items() if p.get("fits")) if checked else None})
 
 
 class Ping(Base):
@@ -948,6 +960,7 @@ def make_app():
         (r"/", Root),
         (r"/pair", Pair),
         (r"/api/store\.json", Store),
+        (r"/api/store/house", StoreHouse),
         (r"/terminal", TerminalPage),
         (r"/api/terminal", TerminalState),
         (r"/api/terminal/ws", TerminalSocket),

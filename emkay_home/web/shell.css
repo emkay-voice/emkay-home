@@ -10,3 +10,6 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 /* Emkay Code asking for the house (#/code) */
 .house-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .house-bad { color: #ff6b6b; }
+/* the skill store in a frame: all the room the page has */
+.house-store { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.house-store iframe { flex: 1; width: 100%; min-height: calc(100dvh - 130px); border: 0; border-radius: 16px; background: #000; }

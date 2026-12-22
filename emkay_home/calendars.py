@@ -3,7 +3,8 @@
 ovos-PHAL-plugin-calendar (the manager) runs here, in emkay_home, on the
 house's bus – like the home (home.py). Its page *Calendar* on the house's
 control panel makes the family's calendars and schedules and adds calendar
-addresses (ovos-calendar-plugin-ics, installed with the house). The voice is
+addresses (ovos-calendar-plugin-ics) and calendars on a server (CalDAV,
+ovos-calendar-plugin-caldav), both installed with the house. The voice is
 the three skills in the house's OVOS (skills.list) – the calendar, the lists
 and the schedules – with ovos-skill-alerts' own calendar and list intents
 left out, so a sentence has one answer (the calendar's SPEC.md part 6).

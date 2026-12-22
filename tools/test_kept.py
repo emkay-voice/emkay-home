@@ -186,6 +186,7 @@ def test_the_store_shows_what_fits(first, monkeypatch):
              {"package": "ovos_skill_old", "status": "works"},                                  # would change the house
              {"package": "ovos-skill-browser", "status": "works", "where": ["emkay"]},
              {"package": "ovos-skill-broken", "status": "works", "status_by_where": {"home": "broken"}},
+             {"package": "ovos-calendar-plugin-x", "kind": "calendar", "status": "works"},     # not ovos_core's
              {"package": "ovos-skill-gone", "status": "works"}]                                 # not on PyPI
     monkeypatch.setattr(first, "fetch", lambda url: json.dumps(store) if url == kept.STORE else "")
     monkeypatch.setattr(first, "newest", lambda n: None if n.endswith("gone") else "2.0a1")

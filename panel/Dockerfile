@@ -61,7 +61,7 @@ RUN pip install --no-deps --pre "ovos-PHAL-plugin-peers>=0.3.5"
 # the family's calendars (emkay_home/calendars.py), for its page "Calendar": only
 # its controlpanel.json is read here; the page talks to the manager over the bus.
 # ics too, so the page knows calendar addresses can be added
-RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.3" "ovos-calendar-plugin-ics>=0.1.0a1"
+RUN pip install --no-deps --pre "ovos-PHAL-plugin-calendar>=0.1.3" "ovos-calendar-plugin-ics>=0.1.0a1" "ovos-calendar-plugin-caldav>=0.1.0a1"
 # the house's network (emkay_home/netscan.py), for its page "On the network": only
 # its controlpanel.json is read here; the page talks to the plugin over the bus
 RUN pip install --no-deps --pre "ovos-PHAL-plugin-network-scanner>=0.1.2"
