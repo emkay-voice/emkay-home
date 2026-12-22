@@ -1,0 +1,18 @@
+# What is new in Emkay Home
+
+## Next
+
+The first version with a number of its own: from now on Home Assistant tells you when there is a new one.
+
+- **A new front page.** Emkays, Skills, The home, Speech and answers, Privacy – each says how it is, and what the house needs an answer to is at the top.
+- **Skills.** Every skill in the house, where it came from, and a page for each. Turn one off, or remove one you installed yourself.
+- **The skill store** is on the house page, and shows only what fits your house. What you install comes along in an update.
+- **An Emkay can ask for a skill**, and someone signed in to the house says yes. Nobody installs by voice.
+- **More skills come with the house** – also in a house that has been there a while. New ones are marked as new.
+- **More hubs:** openHAB, Homey Pro, Hubitat, Zigbee2MQTT and LK IHC, next to Home Assistant, DIRIGERA, Hue and Shelly.
+- **CalDAV calendars**, next to calendar links.
+- **About Emkay Home**, with a button to the full OpenVoiceOS control panel, and Emkay Dev with a terminal for those who want to look under the hood.
+- **Speech with Home Assistant's own Whisper and Piper**, if they run beside the house. The house's own is still the default.
+- **In Home Assistant's side menu.** Turn on *Show in sidebar*, and the house page is there. The house still asks for its own password.
+- **Forgotten the house's password?** Write a new one in the app's settings in Home Assistant. The settings have proper names now, in fourteen languages.
+- **Assist can be Emkay.** Choose Emkay Home as the conversation agent under *Settings → Voice assistants*. It takes version 0.10.0 of the OpenVoiceOS integration.

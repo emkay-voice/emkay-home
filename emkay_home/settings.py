@@ -27,6 +27,15 @@ SPEECH_CONFIG = Path(os.environ.get("EMKAY_HOME_SPEECH", "/speech"))
 STT_PORT = _int("STT_PORT", 8590)
 TTS_PORT = _int("TTS_PORT", 8591)
 
+#: The house is a Home Assistant app: Home Assistant shows the house page itself too, in its
+#: side menu (ingress; Caddy, ha-addon/emkay_home/rootfs/etc/caddy/ingress.caddy)
+SUPERVISOR_TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
+#: Home Assistant's own Whisper and Piper (speech.py): its apps reach each other
+#: by name, so they are looked for when the house is one of them. host:port, or "".
+_APP = bool(SUPERVISOR_TOKEN)
+HA_WHISPER = os.environ.get("EMKAY_HOME_HA_WHISPER", "core-whisper:10300" if _APP else "")
+HA_PIPER = os.environ.get("EMKAY_HOME_HA_PIPER", "core-piper:10200" if _APP else "")
+
 #: The house's personas (~/.config/ovos_persona of ovos_core, the ovos_persona
 #: volume): assistant.py writes the house's assistant there when it is turned on.
 PERSONA_DIR = Path(os.environ.get("EMKAY_HOME_PERSONAS", "/ovos-persona"))

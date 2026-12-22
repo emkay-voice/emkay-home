@@ -17,8 +17,12 @@ import { t, setLang, lang, matchLang, when } from "./i18n.js";
 
 const lib = await import("./gui-web/ovos-gui-web.js");
 
+// where the house is on this address: "" – or, in Home Assistant's side menu, a folder of Home Assistant's own
+const base = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
+const at = (path) => base + path;
+
 async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : {
+  const r = await fetch(at(path), body === undefined ? {} : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   if (!r.ok) throw new Error(r.statusText || String(r.status));
@@ -44,8 +48,10 @@ async function setTimeZone() {
   if (info.logged_in && !info.timezone && tz) await api("/api/location", { timezone: tz }).catch(() => {});
 }
 
-const panelBase = () => `https://${location.hostname}:${info.panel_port}`;
-const panel = lib.httpPanel("/panel/");
+/** The house's own name on the network: this page's – but not in Home Assistant, which may be opened from outside. */
+const houseHost = () => info.host || location.hostname;
+const panelBase = () => `https://${houseHost()}:${info.panel_port}`;
+const panel = lib.httpPanel(at("/panel/"));
 let busy = false;
 let settings;
 
@@ -157,7 +163,7 @@ function front() {
 /** Emkay, or Blocks with a new skill: the address is the house's to say (panelpage.py), the window is opened in the tap. */
 async function openFromPanel(what, more = {}) {
   const tab = window.open("", "_blank");
-  const got = await api("/api/open", { what, host: location.hostname, ...more }).catch(() => null);
+  const got = await api("/api/open", { what, host: houseHost(), ...more }).catch(() => null);
   if (got?.url && tab) { tab.opener = null; tab.location = got.url; } else tab?.close();
   return got;
 }
@@ -448,7 +454,7 @@ async function skillsNow() {
 const skillFrom = (s) => (s.from === "house" ? t("skill.house") : s.from === "hand" ? t("skill.hand") : s.from === "own" ? t("skill.own") : t("skill.github"));
 const skillState = (s) => (s.state === "on" ? t("skill.on") : s.state === "off" ? t("front.off") : s.state === "idle" ? t("skill.idle")
   : s.state === "coming" ? t("skill.coming") : s.state === "failed" ? w("emkay-home.kept.failed") : "");
-const skillRow = (s, group) => ({ id: `skill-${pipName(s.package)}`, label: s.name, group, image: s.image, icon: "/static/nav/page-skill.svg",
+const skillRow = (s, group) => ({ id: `skill-${pipName(s.package)}`, label: s.name, group, image: s.image, icon: at("/static/nav/page-skill.svg"),
   line: [["on", ""].includes(s.state) ? "" : skillState(s), s.from === "house" ? s.text : skillFrom(s)].filter(Boolean).join(" · "),
   open: (back) => openSkill(s, back) });
 
@@ -490,13 +496,13 @@ const openSkills = () => skillList("house-skills", w("nav.skills") || "Skills", 
   const came = all.filter((s) => s.from === "house");
   const paged = came.filter((s) => s.pages.length && !s.new);
   return [
-    { id: "store", label: t("front.get"), icon: "/static/nav/library.svg", line: how?.fits ? t("front.fits", { n: how.fits }) : "", open: () => void openStore() },
-    { id: "blocks", label: t("front.make"), icon: "/static/nav/page-skill.svg", line: "Emkay Blocks", open: () => void openFromPanel("house.blocks") },
+    { id: "store", label: t("front.get"), icon: at("/static/nav/library.svg"), line: how?.fits ? t("front.fits", { n: how.fits }) : "", open: () => void openStore() },
+    { id: "blocks", label: t("front.make"), icon: at("/static/nav/page-skill.svg"), line: "Emkay Blocks", open: () => void openFromPanel("house.blocks") },
     // what an update brought, once: gone back from the page, it is one of the others
     ...came.filter((s) => s.new).map((s) => skillRow(s, t("skill.new"))),
     ...all.filter((s) => s.from !== "house").map((s) => skillRow(s, t("skill.mine"))),
     ...paged.map((s) => skillRow(s, t("skill.house"))),
-    ...(came.length ? [{ id: "all-skills", label: t("skill.all", { n: came.length }), icon: "/static/nav/more.svg", group: t("skill.house"),
+    ...(came.length ? [{ id: "all-skills", label: t("skill.all", { n: came.length }), icon: at("/static/nav/more.svg"), group: t("skill.house"),
       open: (back) => skillList("house-skills-all", t("skill.house"), (now) => now.filter((s) => s.from === "house").map((s) => skillRow(s)), back, true) }] : []),
     { id: "emkay-home-skills", label: t("skill.other"), group: t("skill.more") },
   ];
@@ -596,7 +602,7 @@ const hubs = {
       { id: "home", label: t("front.devices"), line: how?.devices ? t("front.home.n", { devices: how.devices, rooms: how.rooms }) : "" },
       ...rest,
       ...((how?.hubs ?? []).filter((b) => b.on).map((b) => hubRow(b, "Hubs"))),
-      { id: "add-hub", page: "home", label: t("front.hub.add"), icon: "/static/nav/more.svg", group: "Hubs",
+      { id: "add-hub", page: "home", label: t("front.hub.add"), icon: at("/static/nav/more.svg"), group: "Hubs",
         line: (how?.hubs ?? []).filter((b) => !b.on).map((b) => b.name).join(", "),
         open: (back) => list("house-hubs", t("front.hub.add"), () => (how?.hubs ?? []).filter((b) => !b.on).map((b) => hubRow(b)), back) },
     ]);
@@ -639,7 +645,9 @@ settings = lib.createSettings(host, {
   // "Everything else" is what isn't under a tile already; the whole panel, its last row, has it all
   leaveOut: (p) => p.group === "home" || PLACED.has(p.id),
   // the panel's own pages, in a page of this one's look, from the panel's own port (its pages want its root)
-  frameInPage: true,
+  // (in Home Assistant they are opened beside it: that address has a certificate and a sign-in of its own)
+  frameInPage: !info.ingress,
+  ...(info.ingress ? { openFrame: (path) => void window.open(`${panelBase()}/${String(path).replace(/^\//, "")}`, "_blank", "noopener") } : {}),
   frameUrl: (path) => `${panelBase()}/${String(path).replace(/^\//, "")}`,
 });
 
@@ -820,7 +828,7 @@ function codeBack() {
 /** Emkay Code asking for the house: what it gets, and Allow. Closed, it is the front. */
 function codeAccess() {
   const back = codeBack();
-  history.replaceState(null, "", "/");   // closed or cancelled, the front – not this page again
+  history.replaceState(null, "", at("/"));   // closed or cancelled, the front – not this page again
   const box = document.createElement("div");
   box.className = "cp-pages house-code";
   const say = (key, cls) => Object.assign(document.createElement("p"), { className: cls || "", textContent: t(key) });
@@ -840,7 +848,7 @@ function codeAccess() {
     try {
       const [inv, house] = await Promise.all([api("/api/invite", { name: "Emkay Code", kind: "code" }), api("/api/info")]);
       const port = house.https_port === 443 ? "" : `:${house.https_port}`;
-      const add = { code: inv.code, house: `https://${location.hostname}${port}`, ca: house.ca?.sha256 || "" };
+      const add = { code: inv.code, house: `https://${houseHost()}${port}`, ca: house.ca?.sha256 || "" };
       // vscode.dev's callback carries the query for the extension in vscode-query
       if (back.protocol === "https:") {
         const q = new URLSearchParams(back.searchParams.get("vscode-query"));
@@ -888,12 +896,12 @@ async function start() {
       return;
     }
     if (q.get("next") === "terminal") {
-      location.href = "/terminal";     // signed in on the way to Emkay Terminal (terminal.js)
+      location.href = at("/terminal");     // signed in on the way to Emkay Terminal (terminal.js)
       return;
     }
     if (q.get("ha")) {
       // back from Home Assistant's own login
-      history.replaceState(null, "", "/");
+      history.replaceState(null, "", at("/"));
       await settings.page({ id: "emkay-home-ha", path: "/emkay-home-ha", label: "Home Assistant" }, () => void start());
       return;
     }

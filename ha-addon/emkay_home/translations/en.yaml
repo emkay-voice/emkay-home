@@ -1,0 +1,16 @@
+configuration:
+  https_port:
+    name: "House port (https)"
+    description: "Where the house page and the Emkays are. If you change it, the paired Emkays have to be added again."
+  http_port:
+    name: "Welcome page port (http)"
+    description: "Where a device gets the house's certificate."
+  panel_port:
+    name: "Control panel port (https)"
+    description: "OpenVoiceOS' own control panel."
+  names:
+    name: "More names"
+    description: "Other names the house may be opened by, with commas between."
+  new_password:
+    name: "New password"
+    description: "Forgotten the house's password? Write a new one here (at least 6 characters) and restart the app. It is taken out of here again. Everything else is set on the house page."

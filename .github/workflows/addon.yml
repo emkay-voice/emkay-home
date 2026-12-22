@@ -1,8 +1,10 @@
 # Emkay Home as a Home Assistant add-on (ha-addon/emkay_home): built and
 # started the way the Supervisor starts it – host network, its options in
 # /data/options.json – and walked through like the normal house
-# (tools/smoke.py); published to ghcr.io/emkay-voice/emkay-home-addon,
-# tagged with the add-on's version, for amd64 and aarch64, from main.
+# (tools/smoke.py), and an older one updated to it; published to
+# ghcr.io/emkay-voice/emkay-home-addon for amd64 and aarch64 from main, as
+# latest and by its commit. The versions Home Assistant offers are made of
+# those once a night (app-release.yml).
 name: Add-on
 
 on:
@@ -26,7 +28,11 @@ jobs:
           docker volume create addon_data
           docker run --rm -v addon_data:/data alpine sh -c \
             'echo "{\"https_port\": 8443, \"http_port\": 8480, \"panel_port\": 8500, \"names\": \"\"}" > /data/options.json'
-          docker run -d --name addon --network host -v addon_data:/data emkay-home-addon:ci
+          # Home Assistant's own Whisper and Piper apps are these two; and an app always has a token
+          docker run -d --name whisper -p 127.0.0.1:10300:10300 rhasspy/wyoming-whisper --model tiny-int8 --language en
+          docker run -d --name piper -p 127.0.0.1:10200:10200 rhasspy/wyoming-piper --voice en_US-lessac-medium
+          docker run -d --name addon --network host -v addon_data:/data \
+            -e SUPERVISOR_TOKEN=ci -e EMKAY_HOME_HA_WHISPER=127.0.0.1:10300 -e EMKAY_HOME_HA_PIPER=127.0.0.1:10200 emkay-home-addon:ci
           for i in $(seq 90); do curl -sf http://127.0.0.1:8480/ca.crt >/dev/null && break; sleep 2; done
       - name: Wait for OpenVoiceOS (skills installed and loaded)
         run: |
@@ -48,6 +54,14 @@ jobs:
         run: |
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
           node tools/terminal.mjs "$(hostname -I | awk '{print $1}')" --https 8443
+      - name: The house page in Home Assistant's side menu
+        run: python3 tools/ingress_check.py
+      - name: The house's own skills are the house's, and what it has
+        run: python3 tools/app_update_check.py "$(hostname -I | awk '{print $1}')" pairing.json
+      - name: Speech with Home Assistant's Whisper and Piper
+        run: |
+          python3 tools/speak.py "$(hostname -I | awk '{print $1}')" pairing.json --https 8443 --ha || { docker logs --tail 30 whisper; docker logs --tail 30 piper; exit 1; }
+          docker exec addon cat /data/speech/mycroft.conf
       - name: A restart asked for by the house page (what compose's restarter does)
         run: |
           before="$(docker exec addon /command/s6-svstat -p /run/service/ovos_core)"
@@ -71,16 +85,74 @@ jobs:
           name: addon-log
           path: addon.log
 
-  publish:
-    if: github.event_name == 'push'
-    needs: smoke
+  # An app that has been there a while gets this one, as Home Assistant updates it:
+  # a new container on the same /data. From the one before this, and from one of
+  # 5 December – before the store, Emkay Terminal and today's list of skills.
+  update:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - from: latest
+            image: ghcr.io/emkay-voice/emkay-home-addon:latest
+          - from: december
+            image: ghcr.io/emkay-voice/emkay-home-addon@sha256:acf54cba71e86b6cebaecde5479fcf0d8ef4e314df703301cb9d811a5927f154
     steps:
       - uses: actions/checkout@v4
-      - id: version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build this one
+        run: docker build -f ha-addon/emkay_home/Dockerfile -t emkay-home-addon:ci .
+      - name: What starts an app, and waits for its OpenVoiceOS
         run: |
-          v=$(python3 -c "import yaml; print(yaml.safe_load(open('ha-addon/emkay_home/config.yaml'))['version'])")
-          echo "version=$v" >> "$GITHUB_OUTPUT"
+          cat > start.sh <<'EOF'
+          docker run -d --name addon --network host -v addon_data:/data "$1"
+          for i in $(seq 120); do docker exec addon ovos-hc -s skills >/dev/null 2>&1 && exit 0; sleep 10; done
+          echo "ovos_core never became healthy"; docker logs --tail 80 addon; exit 1
+          EOF
+      - name: The old one
+        run: |
+          docker volume create addon_data
+          docker run --rm -v addon_data:/data alpine sh -c \
+            'echo "{\"https_port\": 8443, \"http_port\": 8480, \"panel_port\": 8500, \"names\": \"\"}" > /data/options.json'
+          bash start.sh ${{ matrix.image }}
+          python3 tools/smoke.py "$(hostname -I | awk '{print $1}')" --http 8480 --https 8443 > pairing.json
+      - name: A skill installed by hand in it
+        if: matrix.from == 'latest'
+        run: |
+          docker exec -u 1000 -e HOME=/data/ovos addon uv pip install -q ovos-skill-moviemaster
+          sleep 60; docker exec addon cat /data/ovos/.config/mycroft/emkay-kept.json
+      - name: The update
+        run: |
+          docker stop -t 30 addon; docker rm addon
+          bash start.sh emkay-home-addon:ci
+      - name: Is it still the same house, with what is new in it?
+        run: |
+          ip="$(hostname -I | awk '{print $1}')"
+          python3 tools/app_update_check.py "$ip" pairing.json ${{ matrix.from == 'latest' && '--by-hand ovos-skill-moviemaster' || '' }}
+          export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
+          node tools/ask.mjs pairing.json "what time is it" 120
+          node tools/terminal.mjs "$ip" --https 8443
+      - if: always()
+        run: docker logs addon > addon.log 2>&1; tail -150 addon.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-log-${{ matrix.from }}
+          path: addon.log
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [smoke, update]
+    runs-on: ubuntu-latest
+    # one at a time, so the newest is the one that ends up as latest
+    concurrency:
+      group: addon-publish
+    steps:
+      - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -95,7 +167,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |
-            ghcr.io/emkay-voice/emkay-home-addon:${{ steps.version.outputs.version }}
+            ghcr.io/emkay-voice/emkay-home-addon:sha-${{ github.sha }}
             ghcr.io/emkay-voice/emkay-home-addon:latest
           cache-from: type=gha,scope=emkay-home-addon
           cache-to: type=gha,mode=max,scope=emkay-home-addon
