@@ -44,7 +44,6 @@ BROWSER_ONLY = {
     "ovos-skill-yatzy",
     "ovos-skill-drawing",
     "ovos-skill-hygge",
-    "ovos-media-provider-peer",
     "ovos-media-provider-ha-music",
 }
 #: what the house adds: Emkay's network log for an ordinary OVOS, so
@@ -56,14 +55,16 @@ BROWSER_ONLY = {
 #: Emkay only gets them once it borrows the house's (emkay's house_home.py).
 #: ovos-skill-home is in Emkay's own list now, so it is no longer added here.
 #: And how fast the house's connection is, which a browser can't measure; and
+#: plans for later, which a closed tab can't keep (deliver.py says them on an Emkay); and
 #: Build Buddy with LEGO's and IKEA's instructions, which a browser can't read –
 #: the Emkays borrow them (peers.py) – with Bricks, which hands over to it
 HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi", "ovos-skill-home-panel",
               "ovos-skill-speedtest", "ovos-skill-bricks", "ovos-skill-build-buddy[pages]>=0.1.0a2",
-              "ovos-build-buddy-plugin-lego", "ovos-build-buddy-plugin-ikea>=0.1.0a2"]
+              "ovos-build-buddy-plugin-lego", "ovos-build-buddy-plugin-ikea>=0.1.0a2",
+              "ovos-skill-when>=0.1.0a10"]
 
 #: the first version that does here what the house needs of it: ovos-skill-store asks the house, and installs nothing
-AT_LEAST = {"ovos-skill-store": "0.2.0"}
+AT_LEAST = {"ovos-skill-store": "0.2.0", "ovos-media-provider-peer": "0.3.0"}
 
 
 def main():

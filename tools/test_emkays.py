@@ -74,6 +74,14 @@ def test_who_is_here(the_house):
     assert not one(CID)["here"] and not one(CID)["say"]
 
 
+def test_heard_before_it_came(the_house):
+    """The bus' handlers run side by side: its first message can be there first."""
+    emkays.heard(msg(source=f"{WAY}::abc"))
+    assert not one(CID)["say"]
+    emkays.came(msg({"key": KEY, "peer": f"{WAY}::default"}))
+    assert one(CID)["here"] and one(CID)["say"]
+
+
 def test_a_room(the_house):
     the_home, _ = the_house
     assert emkays.put(CID, "home:stue") and one(CID)["room"] == "home:stue"
