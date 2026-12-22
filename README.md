@@ -6,9 +6,9 @@ Emkay itself: open the page, tap here and there, and you're up.
 
 > **Status: early alpha.** Docker compose with OVOS, hivemind-core and the
 > house page; "Add an Emkay" with a QR code; the house's own certificate;
-> Emkay itself served from the house; speech in the house; the one-line
-> install script; in all of Emkay's languages. Also as a
-> [Home Assistant app](ha-addon/emkay_home/README.md).
+> Emkay itself served from the house; speech in the house; in all of Emkay's
+> languages. There are [five ways to get one](#get-it): one line, a Raspberry Pi
+> image, a PC image, a Home Assistant app, or on the computer you already have.
 > Background and decisions: [emkay-voice/emkay#33](https://github.com/emkay-voice/emkay/issues/33).
 
 ## What it is
@@ -28,14 +28,56 @@ Emkay Home:
   a satellite of the house. Nobody sees the word HiveMind, a key or a
   password, and nothing goes by mail (a pairing link in a mail can end up in
   someone's link scanner – the QR code goes straight from screen to device).
-- A list of the paired Emkays (kitchen tablet, bedroom phone, the living-room TV…), and a way to
-  remove one.
+- The paired Emkays by room (kitchen tablet, bedroom phone, the living-room TV…), with who is
+  here now, and a way to remove one.
 
 ## Get it
 
-You need a machine in the house that is always on – a Raspberry Pi 4/5
-(64-bit), an old PC, a VM or a Proxmox LXC container – with Linux on it.
-Then one line ([emkay.ai/home](https://emkay.ai/home/) explains it all):
+Five ways to the same house. Pick the one that fits the machine you have; each has its own
+guide on [emkay.ai/home](https://emkay.ai/home/), step by step.
+
+| | For | Guide |
+|---|---|---|
+| [One line in a terminal](#on-a-linux-machine) | A Linux machine that is always on: a Raspberry Pi, an old PC, a VM or a Proxmox container | [line](https://emkay.ai/home/line/) |
+| [Raspberry Pi image](#an-image-for-a-raspberry-pi-or-an-old-pc) | A Raspberry Pi 4 or 5 with nothing on it – no terminal | [pi](https://emkay.ai/home/pi/) |
+| [PC or VM image](#an-image-for-a-raspberry-pi-or-an-old-pc) | An old PC, a mini PC or a virtual machine – no terminal | [pc](https://emkay.ai/home/pc/) |
+| [Home Assistant app](#in-home-assistant) | Home Assistant OS or Supervised, on a machine with power to spare | [ha-app](https://emkay.ai/home/ha-app/) |
+| [On Windows, Mac or Linux](#on-the-computer-you-already-have) | The computer you already have – good for trying it | [app](https://emkay.ai/home/app/) |
+
+### In Home Assistant
+
+For Home Assistant OS and Supervised; with Home Assistant Container or Core, use the one line
+on the same machine or another.
+
+1. **Settings → Apps → ⋮ → Repositories** (*Add-ons* before Home Assistant 2026.2): add
+   `https://github.com/emkay-voice/emkay-home`.
+2. Install **Emkay Home**, start it, and open its web page. *Show in sidebar* puts the house
+   page in Home Assistant's side menu.
+
+New versions come as updates in Home Assistant, and everything the house keeps is in its
+backups. If the Whisper or Piper app runs there too, the house can use it for its speech.
+More in [the app's own guide](ha-addon/emkay_home/DOCS.md).
+
+### An image for a Raspberry Pi or an old PC
+
+[emkay-home-bootable](https://github.com/emkay-voice/emkay-home-bootable) has Emkay Home ready
+to write: one image for a Raspberry Pi 4 or 5, and one for a PC or a VM. Write it, start the
+machine, open `http://emkay-home.local`, and the page shows the house getting ready.
+
+These are early: the first start fetches the house from the internet, a PC needs a cable to
+the router, and the PC image can't be updated yet other than by writing a new one. Images with
+everything in them, that work without the internet and update with a way back, are being made.
+
+### On the computer you already have
+
+[emkay-home-portable](https://github.com/emkay-voice/emkay-home-portable) has *Start Emkay Home*
+and *Stop Emkay Home* for Windows, macOS and Linux: unzip and double-click. When the computer
+sleeps, so does the house.
+
+### On a Linux machine
+
+A Raspberry Pi 4/5 (64-bit), an old PC, a VM or a Proxmox LXC container with Linux on it.
+Then one line:
 
 ```sh
 curl -fsSL https://emkay.ai/home.sh | bash
@@ -164,6 +206,11 @@ only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
   what came with the house: those with settings of their own, and the rest under *Show all*.
   Each has a page: what it does, what to say to it, its settings, and *Turn off*. What you
   fetched or made can be removed; what came with the house can't, as the next update would bring it back.
+- **Emkays** is who lives in the house (`/api/emkays`, [`emkay_home/emkays.py`](emkay_home/emkays.py)): a device
+  that asks to come in, *Add an Emkay*, and then each Emkay by the room it stands in, with whether it
+  is here now and whether it thinks in the house or for itself. Each has a page: its name, its room – "turn off the light" said there is
+  the light in that room –, *Say something here* to find out which it is, and *Remove*. Every Emkay has
+  a place of its own that it and the house both work out from its key, so there is nothing to set up.
 - **The home** and **Speech and answers** are short lists of the pages that
   belong together, each with its own line. Under *The home* are the hubs it uses, all alike: Home Assistant, openHAB, Homey,
   Hue and the rest that are connected, each with how it is, and *Add a hub* with the others.
@@ -227,6 +274,15 @@ To turn installing off altogether, set `skills.installer.allow_pip` to `false`.
 with the Emkay's name, and nothing is installed before someone signed in there says yes. An
 Emkay's key can't say yes, only what fits the house can be asked for, and a question waits for
 a day.
+
+**By voice it is asked for too.** "Install the chess skill", said to an Emkay that thinks in the
+house, shows the same question on the house page, and the answer is said on that Emkay. A yes said
+aloud installs nothing, as it could be anyone's (`skills.installer.ask` in `mycroft.conf`,
+[ovos-skill-store](https://github.com/emkay-voice/ovos-skill-store)).
+
+**What a browser can't do itself.** Some skills need the house: *Build Buddy* fetches LEGO's and
+IKEA's building instructions, which a web page may not read, and shows them a step at a time. An
+Emkay that thinks for itself borrows that from the house (`emkay_home/peers.py`).
 
 **Skills installed by hand stay.** An update gives OpenVoiceOS a new container, and
 what was installed in it goes with the old one. So the house remembers the skills
@@ -334,7 +390,7 @@ What the house page shows is pages of the panel too, in a group of their own,
 **Emkay Home**, at the top of the menu: so each part of the house exists
 once, and the panel, the house page and an Emkay's ⚙ draw the same page. They
 are described as data ([`emkay_home/controlpanel.json`](emkay_home/controlpanel.json),
-which names the others in `pages`: `controlpanel-house.json`, `-skills`,
+which names the others in `pages`: `controlpanel-add.json`, `-house`, `-skills`,
 `-guardian`, `-speech`, `-assistant`, `-ha`, `-lang`, `-cert`, `-emkay`), and
 talk to `emkay_home` over OpenVoiceOS' message bus
 ([`emkay_home/panelpage.py`](emkay_home/panelpage.py), every message in
@@ -344,6 +400,7 @@ talk to `emkay_home` over OpenVoiceOS' message bus
 | --- | --- |
 | The house | How the house is: "Everything is running", or the first thing that isn't; Open Emkay, and Emkay Blocks for a new skill |
 | Emkays in the house | Add an Emkay with a QR code (a one-time code that works for ten minutes), let in a device that asks to join, name the Emkays and remove one. The panel's setup guide has it as a step |
+| Add an Emkay | Only the QR code, as the house page opens it |
 | Your own skills | The skills made in Blocks, uploaded as a zip or fetched from GitHub; Edit (back into Blocks) and Remove |
 | Guardian | What the house sent out today, by host, the hosts new this week first |
 | Speech | On the devices or in the house, and the house's voice |
@@ -455,7 +512,7 @@ blocks.emkay.ai a browser keeps that pairing apart.
 ### Languages
 
 Emkay Home speaks Emkay's languages – English, Danish, German, Spanish,
-Catalan, Galician, Basque, French, Italian, Dutch and Portuguese (Portugal
+Catalan, Galician, Basque, French, Italian, Dutch, Swedish and Portuguese (Portugal
 and Brazil) – with Emkay's words for things, so the house page and the Emkays
 read alike. The texts are in [`emkay_home/locale/`](emkay_home/locale), one
 `.dialog` file per text like an OVOS skill (and like Emkay), so OVOS'
