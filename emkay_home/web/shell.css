@@ -2,9 +2,21 @@
    the pages, the tiles and the head come from ovos-gui-web.css. */
 html, body { margin: 0; background: #05070a; color: #fff; }
 .noscript { padding: 32px; font-family: system-ui, sans-serif; }
-/* the front: Add an Emkay and the house's own page above the tiles */
-.house-front { display: flex; flex-direction: column; gap: 12px; }
-.house-front > .house-add { align-self: flex-start; }
+/* the front: how the house is, what it needs an answer to, and one kind of tile */
+.house-front { display: flex; flex-direction: column; gap: 14px; }
+.house-front:has(> .house-asks:empty) { gap: 0; }
+.house-state { margin: 0; min-height: 1.4em; color: var(--muted, #a3aebd); }
+.house-state:not(:empty)::before { content: "●"; margin-inline-end: 8px; color: #3ddc84; }
+.house-state.house-bad:not(:empty)::before { color: #ff6b6b; }
+#house .cp-pinned .cp-tiles { gap: 14px; }
+#house .cp-pinned button.cp-tile { align-items: flex-start; justify-content: flex-start; text-align: start; gap: 4px; padding: 20px; min-height: 132px; }
+#house .cp-pinned .cp-tile .cp-icon { margin-bottom: 10px; background: #22a7f0; }
+#house .cp-pinned .cp-tile .cp-name { font-size: 1.05em; }
+#house .cp-pinned .cp-tile .cp-from { font-size: .88em; line-height: 1.35; }
+@media (max-width: 620px) {
+  #house .cp-pinned .cp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #house .cp-pinned button.cp-tile { padding: 14px; min-height: 116px; }
+}
 .house-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 8px; }
 .house-wait { color: var(--muted); }
 /* Emkay Code asking for the house (#/code) */
@@ -22,4 +34,5 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 .house-ask > div:not(.house-row) { flex: 1 1 260px; min-width: 0; }
 .house-ask p { margin: 4px 0; color: var(--muted); }
 .house-ask p.house-bad { color: #ff6b6b; }
-.house-ask small { color: var(--muted); }
+.house-ask small { display: block; color: var(--muted); }
+#house .house-ask button.house-yes { background: #1478c8; border-color: #1478c8; color: #fff; }

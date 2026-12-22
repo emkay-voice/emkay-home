@@ -154,16 +154,18 @@ as ⚙ on an Emkay's screen – drawing the house's pages of its control panel
 ([The control panel](#the-control-panel)), so there is one of each. Emkay Home
 only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
 
-- **The front**: **Add an Emkay**, then *The house* – how it is (*Everything
-  is running*, or the first thing that isn't), the Emkays, speech, Guardian,
-  **Open Emkay** and **Make a skill in Emkay Blocks** – then the pinned pages as tiles
-  and *All settings* last. Which pages are pinned is the panel's
-  `webui.pages.pinned` ([`panel/system.conf`](panel/system.conf)); the star
-  on a page's heading in the panel changes it. The panel's own *Skills* page
-  is one of them: it finds skills in the Emkay store (`webui.stores`, the
-  ones marked for the house) and installs them in ovos_core, and a skill's
-  own page follows by itself (`webui.pages.mirror`).
-- **All settings**: the panel's whole menu. A page it can't draw opens the
+- **The front** has one kind of thing: tiles. Each is a place to go, and says itself how
+  it is there (`/api/front`): *Emkays*, *Skills*, *The home*, *Speech and answers*,
+  *Privacy* and *Everything else*. Above them is one line on how the house is, and what it
+  needs an answer to: an Emkay that wants in, or a skill an Emkay asks for. With no Emkay
+  in the house yet, adding one is there too.
+- **Skills**, **The home** and **Speech and answers** are short lists of the pages that
+  belong together, each with its own line. The skill store and Emkay Blocks are under
+  *Skills*, Home Assistant under *The home*.
+- The tiles are the panel's pinned pages (`webui.pages.pinned` in
+  [`panel/system.conf`](panel/system.conf)). A page pinned with the star in the panel
+  gets a tile too.
+- **Everything else**: the panel's whole menu. A page it can't draw opens the
   panel itself in a page of this one's look (`webui.screen.frame_pages`
   `"one"`, `?bare=1`), from the panel's own port.
 - **The sign-in** is the shell's lock: the house's one password. The panel's

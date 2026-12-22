@@ -27,7 +27,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import asks, assistant, guardian, ha, hive, home, house, kept, panel, peers, settings, site, skills, speech, terminal
+from . import asks, assistant, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -834,6 +834,24 @@ class Joins(Base):
         self.write({"ok": True})
 
 
+class OpenOne(Base):
+    """An address the house page opens in a window of its own: Emkay, or Emkay Blocks with a new skill."""
+    def post(self):
+        self.need_login()
+        b = self.body()
+        go = {"house.emkay": panelpage.open_emkay, "house.blocks": panelpage.open_blocks}.get(b.get("what"))
+        if go is None:
+            raise tornado.web.HTTPError(404)
+        self.write(go(str(b.get("host") or "")))
+
+
+class Front(Base):
+    """The house page's front: a line for each of its tiles (panelpage.front)."""
+    async def get(self):
+        self.need_login()
+        self.write(await asyncio.get_running_loop().run_in_executor(None, panelpage.front))
+
+
 class SkillAsk(Open):
     """A paired Emkay (Bearer: its key) asks for a skill in the house (asks.py):
     ?package= says whether it can, POST {"package"} asks, ?id= is the answer."""
@@ -1007,6 +1025,8 @@ def make_app():
         (r"/pair", Pair),
         (r"/api/store\.json", Store),
         (r"/api/store/house", StoreHouse),
+        (r"/api/front", Front),
+        (r"/api/open", OpenOne),
         (r"/api/skill-ask", SkillAsk),
         (r"/api/skill-asks", SkillAsks),
         (r"/terminal", TerminalPage),
