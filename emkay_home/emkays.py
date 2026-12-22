@@ -20,6 +20,7 @@ NOWHERE = ("", "emkay", "unknown", "default")
 _bus = {"bus": None}
 _here = {}      # client id -> how many connections it has
 _ways = {}      # a peer without its session -> client id
+_early = {}     # a peer without its session -> the peer, for one heard before it was said to have come
 _peer = {}      # client id -> its peer, as it last sent something
 _site = {}      # client id -> the site it says it is, when that is one of its own choosing
 
@@ -42,6 +43,8 @@ def came(message) -> None:
     _here[cid] = _here.get(cid, 0) + 1
     if isinstance(peer, str) and "::" in peer:
         _ways[_way(peer)] = cid
+        if _way(peer) in _early:
+            _peer[cid] = _early.pop(_way(peer))
 
 
 def left(message) -> None:
@@ -64,6 +67,8 @@ def heard(message) -> None:
     source = context.get("source")
     cid = _ways.get(_way(source)) if isinstance(source, str) and "::" in source else None
     if cid is None:
+        if isinstance(source, str) and "::" in source and len(_early) < 100:
+            _early[_way(source)] = source
         return
     _peer[cid] = source
     session = context.get("session")
@@ -88,7 +93,7 @@ def whose(message) -> str:
 
 def nobody() -> None:
     """hivemind-core stopped: everyone comes again."""
-    for d in (_here, _ways, _peer):
+    for d in (_here, _ways, _early, _peer):
         d.clear()
 
 
