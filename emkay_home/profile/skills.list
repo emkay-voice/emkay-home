@@ -1,6 +1,6 @@
 # Emkay's skills, for the house (ovos_core installs these at start).
 # Made by tools/sync_profile.py from emkay-voice/emkay/main/requirements (browser.txt, browser-nodeps.txt)
-# – edit Emkay's list, not this one. Left out here: ovos-media-provider-ha-music, ovos-media-provider-peer, ovos-skill-autovolume, ovos-skill-drawing, ovos-skill-homescreen, ovos-skill-hygge, ovos-skill-kiosk, ovos-skill-ludo, ovos-skill-my-devices, ovos-skill-yatzy (browser-only). Added: ovos-network-log, ovos-skill-intercom, ovos-phal-plugin-midi, ovos-skill-home-panel, ovos-skill-speedtest.
+# – edit Emkay's list, not this one. Left out here: ovos-media-provider-ha-music, ovos-media-provider-peer, ovos-skill-autovolume, ovos-skill-drawing, ovos-skill-homescreen, ovos-skill-hygge, ovos-skill-kiosk, ovos-skill-ludo, ovos-skill-my-devices, ovos-skill-yatzy (browser-only). Added: ovos-network-log, ovos-skill-intercom, ovos-phal-plugin-midi, ovos-skill-home-panel, ovos-skill-speedtest, ovos-skill-bricks, ovos-skill-build-buddy[pages]>=0.1.0a2, ovos-build-buddy-plugin-lego, ovos-build-buddy-plugin-ikea>=0.1.0a2.
 ovos-common-query-pipeline-plugin
 ovos-skill-fallback-unknown
 ovos-skill-alerts
@@ -49,3 +49,7 @@ ovos-network-log
 ovos-phal-plugin-midi
 ovos-skill-home-panel
 ovos-skill-speedtest
+ovos-skill-bricks
+ovos-skill-build-buddy[pages]>=0.1.0a2
+ovos-build-buddy-plugin-lego
+ovos-build-buddy-plugin-ikea>=0.1.0a2

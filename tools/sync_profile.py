@@ -54,9 +54,12 @@ BROWSER_ONLY = {
 #: buttons (ovos-skill-home-panel), since the house always has a home – an
 #: Emkay only gets them once it borrows the house's (emkay's house_home.py).
 #: ovos-skill-home is in Emkay's own list now, so it is no longer added here.
-#: And how fast the house's connection is, which a browser can't measure
+#: And how fast the house's connection is, which a browser can't measure; and
+#: Build Buddy with LEGO's and IKEA's instructions, which a browser can't read –
+#: the Emkays borrow them (peers.py) – with Bricks, which hands over to it
 HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi", "ovos-skill-home-panel",
-              "ovos-skill-speedtest"]
+              "ovos-skill-speedtest", "ovos-skill-bricks", "ovos-skill-build-buddy[pages]>=0.1.0a2",
+              "ovos-build-buddy-plugin-lego", "ovos-build-buddy-plugin-ikea>=0.1.0a2"]
 
 
 def main():
@@ -80,7 +83,7 @@ def main():
         if req and KEEP.match(req) and name not in BROWSER_ONLY:
             keep.append(req)
     here = {re.split(r"[<>=!~\[ ;]", req, maxsplit=1)[0] for req in keep}
-    keep += [name for name in HOUSE_ONLY if name not in here]
+    keep += [req for req in HOUSE_ONLY if re.split(r"[<>=!~\[ ;]", req, maxsplit=1)[0] not in here]
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
