@@ -156,6 +156,21 @@ def house_status() -> dict:
             "guardian": line, "requests": g["requests"], "hosts": hosts}
 
 
+def front() -> dict:
+    """What the tiles of the house page's front say (shell.js): each part of the house in a line. It waits
+    for OpenVoiceOS on the bus, so it is asked in a thread."""
+    g = guardian.today()
+    checked = kept.fits(settings.OVOS_CONFIG)
+    the_home = home.summary() or {}
+    a = assistant.current()
+    there = terminal.ask("skillmanager.list", answer="mycroft.skills.list")
+    return {"house": house_status(), "places": len(g["hosts"]),
+            "skills": len(there) if there else None,
+            "fits": sum(1 for p in (checked.get("packages") or {}).values() if p.get("fits")) if checked else None,
+            "devices": the_home.get("devices", 0), "rooms": the_home.get("rooms", 0),
+            "assistant": (assistant.status().get("model") or a["model"] or "") if a["where"] == "server" else ""}
+
+
 def open_emkay(host: str) -> dict:
     return {"url": site.emkay_url(_host(host))}
 

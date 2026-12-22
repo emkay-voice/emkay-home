@@ -84,53 +84,149 @@ const lock = {
   }),
 };
 
-// the house's own page on the front: drawn once each time the front is shown, stopped when it goes
-let housePage = null;
+// --- the front ------------------------------------------------------------------
+// One kind of thing: a tile is always a place to go, and says itself how it is there (/api/front). What the house
+// needs an answer to – an Emkay that wants in, a skill one asks for – is above them, and only then.
+let words = {};      // the panel's own words, with the house's pages' among them
+let how = null;      // the last answer of /api/front
+
+const el = (tag, className, textContent) => Object.assign(document.createElement(tag), { className, ...(textContent === undefined ? {} : { textContent }) });
+const w = (key, vars = {}) => String(words[key] ?? "").replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+const first = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** A line for each tile, by its page. */
+function lines() {
+  if (!how) return {};
+  const h = how.house;
+  return {
+    "emkay-home": h.emkays ? w(`emkay-home.house.emkays.${h.emkays}`, { n: h.n }) : "",
+    skills: how.skills == null ? "" : t("front.skills.n", { n: how.skills }),
+    home: how.devices ? t("front.home.n", { devices: how.devices, rooms: how.rooms }) : h.ha ? "Home Assistant" : t("front.home.none"),
+    "emkay-home-speech": first(w(`emkay-home.house.${h.speech}`)),
+    "emkay-home-guardian": how.places ? t("front.private.n", { n: how.places }) : w("emkay-home.house.guardian.quiet"),
+    "": t("front.more.hint"),
+  };
+}
+
 function front() {
-  housePage?.stop();
-  housePage = null;
-  const top = document.createElement("div");
-  top.className = "house-front";
-  const add = Object.assign(document.createElement("button"), { type: "button", className: "house-add", textContent: `＋ ${t("add.title")}` });
-  add.addEventListener("click", () => void settings.page({ id: "emkay-home", path: "/emkay-home", label: t("add.title") }, () => void start()));
-  const shop = Object.assign(document.createElement("button"), { type: "button", className: "house-add", textContent: t("menu.store") });
-  shop.addEventListener("click", () => void openStore());
-  const row = document.createElement("div");
-  row.className = "house-row";
-  row.append(add, shop);
-  const asked = document.createElement("div");
-  asked.className = "house-asks";
-  top.append(row, asked);
-  const stopAsks = showAsks(asked);
-  void lib.openPanelPage(panel, "emkay-home-house", { lang: lang() }).then((d) => {
-    if (!d) return;
-    d.el.querySelector("h1")?.remove();   // its title would say "The house" under "Emkay Home"
-    housePage = d;
-    top.append(d.el);
-  });
-  const foot = document.createElement("div");
-  foot.className = "house-foot";
-  const out = Object.assign(document.createElement("button"), { type: "button", textContent: t("logout") });
+  const top = el("div", "house-front");
+  const state = el("p", "house-state");
+  state.setAttribute("role", "status");
+  const asked = el("div", "house-asks");
+  top.append(state, asked);
+  const paint = () => {
+    if (!how) return;
+    const h = how.house;
+    state.classList.toggle("house-bad", !h.ok);
+    state.textContent = h.ok ? w("emkay-home.house.ok") : w(`emkay-home.status.${h.problem}`, { brand: h.brand });
+    if (h.left_out) state.textContent += ` · ${w("emkay-home.house.left_out")}: ${h.left_out}`;
+    const said = lines();
+    for (const tile of document.querySelectorAll("#house .cp-pinned .cp-tile")) {
+      const line = said[tile.dataset.page ?? ""];
+      if (line === undefined) continue;
+      let hint = tile.querySelector(".cp-from");
+      if (!hint) tile.append(hint = el("span", "cp-from"));
+      hint.textContent = line;
+    }
+  };
+  const stopAsks = showAsks(asked, () => how?.house.n === 0);
+  let stopped = false;
+  const look = async () => {
+    const now = await api("/api/front").catch(() => null);
+    if (!now || stopped) return;
+    how = now;
+    paint();
+  };
+  setTimeout(paint, 0);      // what was known the last time, at once
+  void look();
+  const timer = setInterval(() => { if (!document.hidden) void look(); }, 15000);
+  const foot = el("div", "house-foot");
+  const open = el("button", "", w("emkay-home.house.open"));
+  open.addEventListener("click", () => void openFromPanel("house.emkay"));
+  const out = el("button", "", t("logout"));
   out.addEventListener("click", async () => {
     await api("/api/logout", {}).catch(() => {});
     info = await api("/api/info");
     host.closePage();
   });
-  const about = Object.assign(document.createElement("button"), { type: "button", textContent: t("about.title") });
-  about.addEventListener("click", () => void settings.page({ id: "emkay-home-about", path: "/emkay-home-about", label: t("about.title") }, () => void start()));
-  foot.append(about, out);
-  return { top: [top], bottom: [foot], closed: () => { stopAsks(); housePage?.stop(); housePage = null; } };
+  for (const b of [open, out]) b.type = "button";
+  foot.append(open, out);
+  return { top: [top], bottom: [foot], closed: () => { stopped = true; stopAsks(); clearInterval(timer); } };
 }
+
+/** Emkay, or Blocks with a new skill: the address is the house's to say (panelpage.py), the window is opened in the tap. */
+async function openFromPanel(what) {
+  const tab = window.open("", "_blank");
+  const got = await api("/api/open", { what, host: location.hostname }).catch(() => null);
+  if (got?.url && tab) { tab.opener = null; tab.location = got.url; } else tab?.close();
+  return got;
+}
+
+/** A tile's pages as a list: each a row with its name and how it is – drawn as the panel's own menu. */
+async function hub(id, title, rows) {
+  const nav = await panel.nav();
+  const byId = new Map(nav.pages.map((p) => [p.id, p]));
+  const pages = [];
+  const opens = {};
+  for (const r of rows) {
+    const p = byId.get(r.id);
+    if (!p && !r.open) continue;      // that part isn't in this house
+    pages.push({ ...p, id: r.id, key: r.label ? undefined : p.key, label: r.label ?? p.label, icon: r.icon ?? p?.icon, from: r.line || undefined, group: r.group ?? "everyday", described: true });
+    opens[r.id] = r.open ?? (() => void settings.page({ ...p, label: r.label ?? p.label, key: r.label ? undefined : p.key }, () => void hub(id, title, rows)));
+  }
+  const list = lib.menuOf(panel, { groups: [{ id: "everyday" }, { id: "more", label: " " }], pages, pinned: [] }, words,
+    { lang: lang(), favourites: false, onOpen: (p) => opens[p.id]() });
+  host.showPage(list, { id, title, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: () => void openFront() });
+}
+
+const hubs = {
+  skills: () => hub("house-skills", w("nav.skills") || "Skills", [
+    { id: "store", label: t("front.get"), icon: "/static/nav/library.svg", line: how?.fits ? t("front.fits", { n: how.fits }) : "", open: () => void openStore() },
+    { id: "blocks", label: t("front.make"), icon: "/static/nav/page-skill.svg", line: "Emkay Blocks", open: () => void openFromPanel("house.blocks") },
+    { id: "skills", label: t("front.installed"), line: how?.skills ? String(how.skills) : "" },
+    { id: "emkay-home-skills" },
+  ]),
+  home: async () => {
+    const nav = await panel.nav();
+    const rest = nav.pages.filter((p) => p.group === "home" && p.id !== "home").map((p) => ({ id: p.id }));
+    return hub("house-home", (await pageName("home")), [
+      { id: "home", label: t("front.devices"), line: how?.devices ? t("front.home.n", { devices: how.devices, rooms: how.rooms }) : "" },
+      { id: "emkay-home-ha", line: how ? (t(how.house.ha ? "front.connected" : "front.home.none")) : "" },
+      ...rest,
+    ]);
+  },
+  "emkay-home-speech": () => hub("house-talk", t("front.talk"), [
+    { id: "emkay-home-speech", line: how ? first(w(`emkay-home.house.${how.house.speech}`)) : "" },
+    { id: "emkay-home-assistant", line: how ? how.assistant || t("front.off") : "" },
+  ]),
+};
+async function pageName(id) {
+  const p = (await panel.nav()).pages.find((x) => x.id === id);
+  return (p?.key && words[p.key]) || p?.label || id;
+}
+
+/** How a pinned page is shown on the front. The three that have their place inside another tile are left out. */
+const TILES = {
+  "emkay-home": () => ({ label: "Emkays" }),
+  skills: () => ({ open: () => void hubs.skills() }),
+  home: () => ({ open: () => void hubs.home() }),
+  "emkay-home-speech": () => ({ label: t("front.talk"), open: () => void hubs["emkay-home-speech"]() }),
+  "emkay-home-guardian": () => ({ label: t("front.private") }),
+  "emkay-home-assistant": () => ({ hidden: true }),
+  "emkay-home-ha": () => ({ hidden: true }),
+  "emkay-home-lang": () => ({ hidden: true }),
+};
 
 settings = lib.createSettings(host, {
   panel,
   lang: () => lang(),
   lock,
   words: () => ({
-    settings: "Emkay Home", all: t("shell.all"), close: t("shell.close"), back: t("nav.back"),
+    settings: "Emkay Home", all: t("front.more"), close: t("shell.close"), back: t("nav.back"),
     setup: t("shell.setup"), panel: t("shell.panel"),
   }),
   around: front,
+  tile: (p) => TILES[p.id]?.() ?? null,
   // the panel's own pages, in a page of this one's look, from the panel's own port (its pages want its root)
   frameInPage: true,
   frameUrl: (path) => `${panelBase()}/${String(path).replace(/^\//, "")}`,
@@ -155,51 +251,64 @@ async function storeEntry(pkg) {
   return { entry, texts: all[matchLang(lang(), Object.keys(all)) || "en-us"] || all["en-us"] || {} };
 }
 
-/** The skills Emkays in the house ask for (asks.py), with yes and no: on the front, while it is shown. */
-function showAsks(box) {
+/** What the house needs an answer to, on the front while it is shown: an Emkay that wants to be one of the house's
+ * (app.py Joins), and a skill an Emkay asks for (asks.py). With no Emkay in the house yet: adding one. */
+function showAsks(box, noEmkays) {
   let stopped = false;
   let drawn = "";
-  const draw = async (list) => {
-    if (JSON.stringify(list) === drawn) return;
-    drawn = JSON.stringify(list);
-    const cards = await Promise.all(list.map(async (a) => {
-      const { entry, texts } = await storeEntry(a.package);
-      const name = texts.name || a.package;
-      const card = document.createElement("div");
-      card.className = "house-ask";
-      if (entry?.icon) card.append(Object.assign(document.createElement("img"), { alt: "", src: entry.icon }));
-      const text = document.createElement("div");
-      text.append(Object.assign(document.createElement("strong"), { textContent: t("ask.title", { who: a.who, name }) }));
-      if (texts.description) text.append(Object.assign(document.createElement("p"), { textContent: texts.description }));
-      if (name !== a.package) text.append(Object.assign(document.createElement("small"), { textContent: a.package }));
-      if (a.state !== "waiting") {
-        text.append(Object.assign(document.createElement("p"), { className: a.state === "failed" ? "house-bad" : "house-wait",
-          textContent: t(a.state === "failed" ? "store.install.failed" : "store.install.running", { name }) }));
-      }
-      card.append(text);
-      if (a.state !== "running") {
-        const row = document.createElement("div");
-        row.className = "house-row";
-        for (const allow of [true, false]) {
-          const b = Object.assign(document.createElement("button"), { type: "button",
-            textContent: t(!allow ? "ask.no" : a.state === "failed" ? "store.install.again" : "ask.yes") });
-          b.addEventListener("click", async () => {
-            for (const x of row.children) x.disabled = true;
-            const now = await api("/api/skill-asks", { ref: a.ref, allow }).catch(() => null);
-            drawn = "";
-            if (now) await draw(now.asks); else void look();
-          });
-          row.append(b);
-        }
-        card.append(row);
-      }
-      return card;
-    }));
-    if (!stopped) box.replaceChildren(...cards);
+  /** A card: a picture, what it is about, and its buttons. */
+  const card = ({ icon, title, text, small, note, bad, buttons = [] }) => {
+    const c = el("div", "house-ask");
+    if (icon) c.append(Object.assign(document.createElement("img"), { alt: "", src: icon }));
+    const said = el("div", "house-ask-text");
+    said.append(el("strong", "", title));
+    if (text) said.append(el("p", "", text));
+    if (small) said.append(el("small", "", small));
+    if (note) said.append(el("p", bad ? "house-bad" : "house-wait", note));
+    c.append(said);
+    const row = el("div", "house-row");
+    buttons.forEach(([label, go], n) => {
+      const b = Object.assign(el("button", n ? "" : "house-yes", label), { type: "button" });
+      b.addEventListener("click", async () => {
+        for (const x of row.children) x.disabled = true;
+        await go();
+        drawn = "";
+        if (!stopped) void look();
+      });
+      row.append(b);
+    });
+    if (buttons.length) c.append(row);
+    return c;
+  };
+  const joinCard = (j) => card({
+    title: `${w("emkay-home.join.title")}: ${j.name}`, small: [j.model, j.ip].filter(Boolean).join(" · "),
+    buttons: [[w("emkay-home.join.allow"), () => api("/api/joins", { ref: j.ref, allow: true }).catch(() => {})],
+      [w("emkay-home.join.refuse"), () => api("/api/joins", { ref: j.ref, allow: false }).catch(() => {})]],
+  });
+  const skillCard = async (a) => {
+    const { entry, texts } = await storeEntry(a.package);
+    const name = texts.name || a.package;
+    const say = (allow) => () => api("/api/skill-asks", { ref: a.ref, allow }).catch(() => {});
+    return card({
+      icon: entry?.icon, title: t("ask.title", { who: a.who, name }), text: texts.description, small: name !== a.package ? a.package : "",
+      note: a.state === "failed" ? t("store.install.failed", { name }) : a.state === "running" ? t("store.install.running", { name }) : "",
+      bad: a.state === "failed",
+      buttons: a.state === "running" ? [] : [[t(a.state === "failed" ? "store.install.again" : "ask.yes"), say(true)], [t("ask.no"), say(false)]],
+    });
   };
   const look = async () => {
-    const now = await api("/api/skill-asks").catch(() => null);
-    if (now && !stopped) await draw(now.asks);
+    const [joins, skills] = await Promise.all([api("/api/joins").catch(() => null), api("/api/skill-asks").catch(() => null)]);
+    if (stopped || (!joins && !skills)) return;
+    const none = noEmkays() && !joins?.joins.length;
+    const now = JSON.stringify([joins?.joins, skills?.asks, none]);
+    if (now === drawn) return;
+    drawn = now;
+    const cards = [...(joins?.joins ?? []).map(joinCard), ...(await Promise.all((skills?.asks ?? []).map(skillCard)))];
+    if (none) {
+      cards.push(card({ title: w("emkay-home.house.emkays.none"), buttons: [[`＋ ${t("add.title")}`,
+        async () => settings.page({ id: "emkay-home", path: "/emkay-home", label: "Emkays" }, () => void openFront())]] }));
+    }
+    if (!stopped) box.replaceChildren(...cards);
   };
   void look();
   const timer = setInterval(() => { if (!document.hidden) void look(); }, 4000);
@@ -230,7 +339,7 @@ async function openStore() {
     });
     box.append(storeFrame);
   }
-  host.showPage(box, { id: "store", title: t("menu.store") });
+  host.showPage(box, { id: "store", title: t("menu.store"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: () => void hubs.skills() });
 }
 
 /** Get: the package's own page. Closed, it is the store again, which then says Installed. */
@@ -383,6 +492,7 @@ async function start() {
 }
 
 async function openFront() {
+  words = await panel.strings(lang()).catch(() => words);
   if (!(await settings.open())) noPanel();
 }
 
