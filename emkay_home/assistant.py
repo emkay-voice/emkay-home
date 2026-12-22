@@ -194,16 +194,7 @@ def persona() -> dict:
 def _ensure_plugin() -> bool:
     """ovos_core installs the persona's plugin (skills.list) and loads no
     personas from plugins (mycroft.conf). True when something changed."""
-    changed = False
-    path = settings.OVOS_CONFIG / "skills.list"
-    try:
-        lines = path.read_text().splitlines()
-    except OSError:
-        lines = []
-    if PACKAGE not in [l.split("#", 1)[0].strip() for l in lines]:
-        lines.append(f"{PACKAGE}  # the house's assistant (assistant.py)")
-        path.write_text("\n".join(lines) + "\n")
-        changed = True
+    changed = house.need(PACKAGE, why="the house's assistant (assistant.py)")
     path = settings.OVOS_CONFIG / "mycroft.conf"
     try:
         conf = json.loads(path.read_text())

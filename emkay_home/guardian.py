@@ -21,7 +21,7 @@ import threading
 import time
 from collections import defaultdict
 
-from . import house, settings
+from . import house, kept, settings
 
 LOG = logging.getLogger("emkay-home")
 PACKAGE = "ovos-network-log"
@@ -47,11 +47,8 @@ def log_this_process() -> None:
 def ensure_logged() -> None:
     """ovos-network-log in the house's OVOS – also in a house set up before
     it was in Emkay's list (skills.list is seeded only once)."""
-    lst = settings.OVOS_CONFIG / "skills.list"
     try:
-        lines = lst.read_text().splitlines() if lst.exists() else []
-        if PACKAGE not in (line.strip() for line in lines):
-            lst.write_text("\n".join([*lines, PACKAGE]) + "\n")
+        if house.need(PACKAGE):
             house.restart_ovos()
     except OSError as e:
         LOG.warning("could not add the network log to the house's OVOS: %s", e)
@@ -132,7 +129,7 @@ def today() -> dict:
 
 def _skills_list() -> set[str]:
     try:
-        return {line.strip() for line in (settings.OVOS_CONFIG / "skills.list").read_text().splitlines()}
+        return {kept.name_of(line) for line in (settings.OVOS_CONFIG / "skills.list").read_text().splitlines()}
     except OSError:
         return set()
 

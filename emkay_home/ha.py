@@ -133,12 +133,8 @@ def ensure_assist() -> None:
     and in the intent pipeline after adapt high, as in Emkay. ovos_core is
     restarted if anything changed."""
     changed = False
-    lst = settings.OVOS_CONFIG / "skills.list"
     try:
-        lines = lst.read_text().splitlines() if lst.exists() else []
-        if ASSIST not in (line.strip() for line in lines):
-            lst.write_text("\n".join([*lines, ASSIST]) + "\n")
-            changed = True
+        changed = house.need(ASSIST)
         path = settings.OVOS_CONFIG / "mycroft.conf"
         conf = json.loads(path.read_text()) if path.exists() else {}
         pipeline = (conf.get("intents") or {}).get("pipeline")

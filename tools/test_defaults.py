@@ -61,6 +61,19 @@ def test_an_old_house_follows(old, tmp_path):
     assert defaults.new() == []
 
 
+def test_a_part_of_the_house_asks_by_name(old):
+    """A line with a version is the package too: it isn't added again at every start, with a restart each time."""
+    conf, restarts = old
+    defaults.follow(False)
+    was = lines(conf)
+    assert not house.need("ovos-skill-geography", "ovos-PHAL-plugin-midi") and lines(conf) == was
+    assert house.need("ovos-openai-plugin", "ovos-new", why="new") and lines(conf) == [*was, "ovos-new  # new"]
+    # what an earlier version wrote twice is one line again, and then it is quiet
+    (conf / "skills.list").write_text("\n".join([*was, "ovos-skill-geography", "ovos-skill-geography>=0.1"]) + "\n")
+    assert defaults.follow(False) and lines(conf) == was
+    assert not defaults.follow(False) and len(restarts) == 2
+
+
 def test_what_is_taken_out_by_hand_stays_out(old):
     conf, _ = old
     defaults.follow(False)
