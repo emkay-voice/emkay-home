@@ -52,6 +52,8 @@ def prepare():
         changed = True
     if allow_installs(conf):
         changed = True
+    silenced = no_store_by_voice(conf)
+    changed = changed or silenced
     if changed:
         try:
             _conf_path().parent.mkdir(parents=True, exist_ok=True)
@@ -59,6 +61,25 @@ def prepare():
             LOG.info("the control panel's token and names are in mycroft.conf")
         except OSError as e:
             LOG.warning("could not prepare the control panel: %s", e)
+        else:
+            if silenced:
+                from . import house
+                house.restart_ovos()        # it reads which skills to leave out when it starts
+
+
+#: installs what it is asked for by voice, on a yes from whoever is there
+STORE_BY_VOICE = "ovos-skill-store.emkay-voice"
+
+
+def no_store_by_voice(conf) -> bool:
+    """Only someone signed in may install in the house, and a voice isn't. So the store's skill isn't loaded here,
+    until it can ask the house (asks.py) instead of installing. Leaving out its intent alone wouldn't do: an Emkay
+    that sends a list of its own (blacklisted_intents) takes the place of the house's."""
+    off = conf.setdefault("skills", {}).setdefault("blacklisted_skills", [])
+    if STORE_BY_VOICE in off:
+        return False
+    off.append(STORE_BY_VOICE)
+    return True
 
 
 def allow_installs(conf) -> bool:
