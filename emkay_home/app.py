@@ -28,7 +28,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import asks, assistant, defaults, emkays, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
+from . import asks, assistant, defaults, deliver, emkays, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -890,6 +890,7 @@ class Emkays(Base):
               "room": lambda: emkays.put(cid, str(b.get("room") or ""), str(b.get("name") or "")),
               "control": lambda: panelpage.permit(cid, bool(b.get("on"))).get("ok"),
               "say": lambda: emkays.say(cid, b.get("text")),
+              "reminders": lambda: deliver.hush(cid, bool(b.get("on"))),
               "remove": lambda: panelpage.remove(cid).get("ok")}.get(b.get("do"))
         if do is None:
             raise tornado.web.HTTPError(404)

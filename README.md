@@ -275,6 +275,12 @@ with the Emkay's name, and nothing is installed before someone signed in there s
 Emkay's key can't say yes, only what fits the house can be asked for, and a question waits for
 a day.
 
+**What the house says by itself.** A timer, a reminder or a plan is said on the Emkay it was set on; if
+that one isn't here, on the others in the same room, and else on all of them, with a chime first
+([`emkay_home/deliver.py`](emkay_home/deliver.py)). *Reminders from the house* on an Emkay's page lets it say only
+its own. Plans for later – "turn on the light in an hour" – are kept in the house
+([ovos-skill-when](https://github.com/emkay-voice/ovos-skill-when)), so they happen with every Emkay closed.
+
 **By voice it is asked for too.** "Install the chess skill", said to an Emkay that thinks in the
 house, shows the same question on the house page, and the answer is said on that Emkay. A yes said
 aloud installs nothing, as it could be anyone's (`skills.installer.ask` in `mycroft.conf`,

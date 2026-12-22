@@ -7,7 +7,7 @@ import argparse
 import asyncio
 import logging
 
-from . import app, asks, calendars, defaults, emkays, guardian, ha, haapp, hive, home, house, kept, media, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
+from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
 
 
 async def main(run_hivemind=True):
@@ -55,6 +55,8 @@ async def main(run_hivemind=True):
     tasks.append(asyncio.create_task(peers.follow_skills()))
     # a tap on an Emkay's screen, to the house skill that showed it (taps.py)
     tasks.append(asyncio.create_task(taps.start()))
+    # what the house says by itself – a reminder, a timer, a plan – where someone hears it (deliver.py)
+    tasks.append(asyncio.create_task(deliver.start()))
     # a skill asked for by voice, for someone signed in to say yes to (asks.py)
     tasks.append(asyncio.create_task(asks.listen()))
     # what the house sends out and fetches (guardian.py)

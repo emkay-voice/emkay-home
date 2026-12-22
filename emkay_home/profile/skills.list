@@ -53,3 +53,4 @@ ovos-skill-bricks
 ovos-skill-build-buddy[pages]>=0.1.0a2
 ovos-build-buddy-plugin-lego
 ovos-build-buddy-plugin-ikea>=0.1.0a2
+ovos-skill-when>=0.1.0a10
