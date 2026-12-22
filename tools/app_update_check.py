@@ -10,6 +10,7 @@ app's container with docker.
 import argparse
 import http.cookiejar
 import json
+import re
 import ssl
 import subprocess
 import sys
@@ -65,9 +66,8 @@ def main():
     assert any(c["name"] == "Smoke test" for c in api("/api/clients")["clients"]), "the paired Emkay is gone"
     print("• the Emkay is still paired")
 
-    want = {ln.split("#")[0].split(">=")[0].strip() for ln in
-            (ROOT / "emkay_home/profile/skills.list").read_text().splitlines()}
-    want = {n for n in want if n.startswith("ovos-skill-")}
+    # the names alone: ovos-skill-build-buddy[pages], ovos-skill-karaoke>=0.2.9
+    want = set(re.findall(r"^(ovos-skill-[a-z0-9-]+)", (ROOT / "emkay_home/profile/skills.list").read_text(), re.M))
     for _ in range(40):         # kept.py looks every 20 s
         there = look()
         if want <= set(there["here"]) and there["loaded"]:
