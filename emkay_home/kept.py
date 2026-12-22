@@ -279,7 +279,9 @@ class Core:
 
     # -- before OVOS --
     def start(self) -> None:
-        new = not self.mark.exists()
+        # new until its first start has come to the end: stopped halfway (the house asks for a
+        # restart when it is set up), what was installed by then is the house's too
+        new = "house" not in self.notes()
         self.note(busy=True)
         try:
             self.move()
@@ -289,9 +291,9 @@ class Core:
             here = set(self.installed())
             notes = self.notes()
             handed = set(load(self.conf)["handed"])
-            self.note(house=sorted((here if new else set(notes.get("house", [])) | (here - before)) - handed))
+            self.note(house=sorted((here if new else set(notes.get("house", [])) | (here - before)) - handed),
+                      restore=new or notes.get("restore", False))
             if new:
-                self.note(restore=True)
                 self.restore()
             self.write_hold()
         finally:

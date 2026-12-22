@@ -151,6 +151,7 @@
  "emkay-home.about.lead": "L’OpenVoiceOS de la casa: pensa i controla la llar per a tots els Emkay que hi ha.",
  "emkay-home.about.version": "Versió",
  "emkay-home.about.newer": "Hi ha un Emkay Home més nou. A la màquina de la casa: emkay-home update",
+ "emkay-home.about.newer_app": "Hi ha un Emkay Home més nou. Actualitza'l a Home Assistant, a Configuració",
  "emkay-home.about.ovos.ready": "En marxa, amb {skills} skills",
  "emkay-home.about.ovos.waiting": "Arrencant, o no respon",
  "emkay-home.about.home": "La llar",

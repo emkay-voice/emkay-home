@@ -151,6 +151,7 @@
  "emkay-home.about.lead": "Husets OpenVoiceOS: det tænker og styrer hjemmet for alle Emkays i huset.",
  "emkay-home.about.version": "Version",
  "emkay-home.about.newer": "Der er en nyere Emkay Home. På husets maskine: emkay-home update",
+ "emkay-home.about.newer_app": "Der er en nyere Emkay Home. Opdater den i Home Assistant under Indstillinger",
  "emkay-home.about.ovos.ready": "Kører, med {skills} skills",
  "emkay-home.about.ovos.waiting": "Starter, eller svarer ikke",
  "emkay-home.about.home": "Hjemmet",

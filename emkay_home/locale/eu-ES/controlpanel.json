@@ -151,6 +151,7 @@
  "emkay-home.about.lead": "Etxearen OpenVoiceOS: etxeko Emkay guztientzat pentsatzen du eta etxea kontrolatzen du.",
  "emkay-home.about.version": "Bertsioa",
  "emkay-home.about.newer": "Emkay Home berriago bat dago. Etxeko makinan: emkay-home update",
+ "emkay-home.about.newer_app": "Emkay Home berriago bat dago. Eguneratu Home Assistant-en, Ezarpenak atalean",
  "emkay-home.about.ovos.ready": "Martxan, {skills} skillekin",
  "emkay-home.about.ovos.waiting": "Abiarazten, edo ez du erantzuten",
  "emkay-home.about.home": "Etxea",

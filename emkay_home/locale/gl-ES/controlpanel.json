@@ -151,6 +151,7 @@
  "emkay-home.about.lead": "O OpenVoiceOS da casa: pensa e controla o fogar para todos os Emkays que hai nela.",
  "emkay-home.about.version": "Versión",
  "emkay-home.about.newer": "Hai un Emkay Home máis novo. Na máquina da casa: emkay-home update",
+ "emkay-home.about.newer_app": "Hai un Emkay Home máis novo. Actualízao en Home Assistant, en Configuración",
  "emkay-home.about.ovos.ready": "En marcha, con {skills} skills",
  "emkay-home.about.ovos.waiting": "Arrincando, ou non responde",
  "emkay-home.about.home": "O fogar",

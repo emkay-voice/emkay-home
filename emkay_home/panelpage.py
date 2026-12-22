@@ -554,7 +554,7 @@ def about_status() -> dict:
     except metadata.PackageNotFoundError:
         the_home = ""
     skills_there = terminal.ask("skillmanager.list", answer="mycroft.skills.list")
-    return {"version": about.version(), "newer": about.newer(), "home": the_home,
+    return {"version": about.version(), "newer": about.newer(), "newer_app": about.app()["newer"], "home": the_home,
             "ovos": "ready" if skills_there else "waiting", "skills": len(skills_there or {}),
             "speech": "speech_house" if speech.current()["where"] == "house" else "speech_devices"}
 

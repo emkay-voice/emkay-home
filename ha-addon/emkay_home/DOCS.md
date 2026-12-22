@@ -31,6 +31,13 @@ house and every Emkay become devices here.
 Change a port only if something else on Home Assistant uses it; the paired
 Emkays have to be added again when `https_port` changes.
 
+## Updates
+
+Home Assistant says when there is a new version, with what is new in it – at
+most one a day. Its number is the day it was made. An update keeps everything
+below, and takes a few minutes: OpenVoiceOS fetches the house's skills again,
+and those you have installed yourself.
+
 ## What is kept
 
 Everything – the password, the paired Emkays, OVOS' settings and skills, the
