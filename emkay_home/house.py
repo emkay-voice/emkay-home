@@ -84,6 +84,19 @@ def seed_ovos_profile():
     return first
 
 
+def need(*packages, why="") -> bool:
+    """Packages a part of the house needs in its OVOS, on skills.list – also in a house from before that part was
+    there. By name: "ovos-skill-home>=0.1.0" is ovos-skill-home. True if one was missing."""
+    from . import kept
+    lst = settings.OVOS_CONFIG / "skills.list"
+    lines = lst.read_text().splitlines() if lst.exists() else []
+    there = {kept.name_of(ln) for ln in lines}
+    missing = [p for p in packages if kept.canon(p) not in there]
+    if missing:
+        lst.write_text("\n".join([*lines, *(p + (f"  # {why}" if why else "") for p in missing)]) + "\n")
+    return bool(missing)
+
+
 def request_restart(container):
     """Ask for one of the house's containers to be restarted. The restarter
     container does it: it alone has Docker, and it restarts only the few

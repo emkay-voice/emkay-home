@@ -41,14 +41,8 @@ def ensure_voice() -> None:
     intents left out – also in a house set up before they existed.
     ovos_core is restarted if anything was added."""
     changed = False
-    lst = settings.OVOS_CONFIG / "skills.list"
     try:
-        lines = lst.read_text().splitlines() if lst.exists() else []
-        have = {line.strip() for line in lines}
-        missing = [s for s in SKILLS if s not in have]
-        if missing:
-            lst.write_text("\n".join([*lines, *missing]) + "\n")
-            changed = True
+        changed = house.need(*SKILLS)
     except OSError as e:
         LOG.warning("could not add the calendar's skills to the house's OVOS: %s", e)
     path = settings.OVOS_CONFIG / "mycroft.conf"
