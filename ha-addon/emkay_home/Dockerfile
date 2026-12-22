@@ -77,7 +77,7 @@ RUN python -m venv /opt/panel \
       -c /tmp/constraints.txt \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps /src \
  && /opt/panel/bin/pip install --no-cache-dir --no-deps --pre "ovos-PHAL-plugin-home>=0.1.0a3" \
-      "ovos-PHAL-plugin-calendar>=0.1.0a4" "ovos-calendar-plugin-ics>=0.1.0a1" \
+      "ovos-PHAL-plugin-calendar>=0.1.0a4" "ovos-calendar-plugin-ics>=0.1.0a1" "ovos-calendar-plugin-caldav>=0.1.0a1" \
       "ovos-PHAL-plugin-media-output>=0.1.0" "ovos-PHAL-plugin-network-scanner>=0.1.0" \
  && rm -rf /src
 

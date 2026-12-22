@@ -204,8 +204,9 @@ its OVOS config volume (`emkay-skills/<package>/<revision>/`) with a line in
 `skills.list`, so ovos_core installs them when it starts; a removed one is
 put on OVOS' blacklist, as ovos_core never uninstalls (`emkay_home/skills.py`).
 
-**The store in the house.** *Skills* on the house page has the Emkay store, with only
-what fits this house: ovos_core looks through it beforehand and tries each package
+**The store in the house.** *Skill store* on the house page is the Emkay store itself, in a
+frame as in an Emkay, to look around and search in and get skills from; the *Skills* page
+lists what is installed and can find more. Both show only what fits this house: ovos_core looks through it beforehand and tries each package
 out without installing it, with the house's own packages held at their versions. What
 would need an older or a newer one of those isn't shown, and is refused if it is asked
 for anyway; `pip` in Emkay Terminal is held the same way. Until the store has been

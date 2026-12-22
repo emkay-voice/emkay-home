@@ -207,6 +207,17 @@ def main():
             else:
                 raise AssertionError(f"an Emkay's key got through to {path}")
 
+        step("the store's frame is let in, and asks the house with a sign-in only")
+        with web.open(https_base + "/", timeout=15) as r:
+            assert "frame-src" in r.headers["Content-Security-Policy"] and "https://store.emkay.ai" in r.headers["Content-Security-Policy"]
+        assert "fits" in api("/api/store/house")
+        try:
+            as_emkay("/api/store/house")
+        except urllib.error.HTTPError as e:
+            assert e.code == 401, e.code
+        else:
+            raise AssertionError("the store's list came with an Emkay's key")
+
         # Emkay Terminal for the house (emkay-home#111): the house's sign-in only, and off until Emkay Dev is on
         step("Emkay Terminal: its page and xterm.js, and off by default")
         with web.open(https_base + "/terminal", timeout=15) as r:

@@ -86,11 +86,18 @@ def fits(folder) -> dict:
         return {}
 
 
+#: what ovos_core loads. The rest has its place elsewhere in the house – speech, the home's brands,
+#: the calendars and the control panel's pages are containers of their own – and would do nothing there
+KINDS = ("skill", "pipeline", "transformer", "adventure", "chat", "translate", "lang_detect", "media_provider")
+
+
 def in_store(records: list, device: str = DEVICE) -> list:
-    """The store's records that are for this kind of device and work there."""
+    """The store's records that are for this kind of device, work there, and that ovos_core can use."""
     out = []
     for r in records if isinstance(records, list) else []:
         if not isinstance(r, dict) or not isinstance(r.get("package"), str):
+            continue
+        if r.get("kind", "skill") not in KINDS:
             continue
         where = r.get("where")
         if where is not None and device not in where:

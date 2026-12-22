@@ -93,7 +93,12 @@ function front() {
   top.className = "house-front";
   const add = Object.assign(document.createElement("button"), { type: "button", className: "house-add", textContent: `＋ ${t("add.title")}` });
   add.addEventListener("click", () => void settings.page({ id: "emkay-home", path: "/emkay-home", label: t("add.title") }, () => void start()));
-  top.append(add);
+  const shop = Object.assign(document.createElement("button"), { type: "button", className: "house-add", textContent: t("menu.store") });
+  shop.addEventListener("click", () => void openStore());
+  const row = document.createElement("div");
+  row.className = "house-row";
+  row.append(add, shop);
+  top.append(row);
   void lib.openPanelPage(panel, "emkay-home-house", { lang: lang() }).then((d) => {
     if (!d) return;
     d.el.querySelector("h1")?.remove();   // its title would say "The house" under "Emkay Home"
@@ -126,6 +131,78 @@ settings = lib.createSettings(host, {
   // the panel's own pages, in a page of this one's look, from the panel's own port (its pages want its root)
   frameInPage: true,
   frameUrl: (path) => `${panelBase()}/${String(path).replace(/^\//, "")}`,
+});
+
+// --- the skill store -----------------------------------------------------------
+// store.emkay.ai in a frame, as in an Emkay (its app.js openStore): the store asks what is around it, and the house
+// says what is installed and what fits (kept.py), so only that is shown. Get posts the package here, and one page
+// (ovos-gui-web installPackage) says what it is and installs it with the house's control panel.
+const STORE = "https://store.emkay.ai";
+const PACKAGE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+const pipName = (p) => String(p || "").toLowerCase().replace(/[-_.]+/g, "-");
+let storeFrame = null;
+let storeCatalog = null;
+
+/** Tell the store what the house has. While the house is still looking the store through, nothing fits yet. */
+async function tellStore() {
+  const has = await api("/api/store/house").catch(() => null);
+  storeFrame?.contentWindow?.postMessage(
+    { emkayHas: { installed: has?.installed || [], fits: has?.fits || [], house: true, here: false } }, STORE);
+  return has;
+}
+
+async function openStore() {
+  const has = await api("/api/store/house").catch(() => null);
+  const box = document.createElement("div");
+  box.className = "house-store";
+  if (!has?.fits) {
+    const wait = Object.assign(document.createElement("p"), { className: "house-wait", textContent: t(has ? "store.looking" : "store.no_answer") });
+    const again = Object.assign(document.createElement("button"), { type: "button", textContent: t("shell.again") });
+    again.addEventListener("click", () => void openStore());
+    box.append(wait, again);
+  } else {
+    storeFrame = Object.assign(document.createElement("iframe"), {
+      title: t("menu.store"),
+      src: `${STORE}/?in=emkay&bare=1&place=home&lang=${encodeURIComponent(lang())}&app=${encodeURIComponent(location.origin)}`,
+    });
+    box.append(storeFrame);
+  }
+  host.showPage(box, { id: "store", title: t("menu.store") });
+}
+
+/** Get: the package's own page. Closed, it is the store again, which then says Installed. */
+async function installFromStore(pkg) {
+  storeCatalog ??= fetch(`${STORE}/data/skills.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const entry = (await storeCatalog).find((s) => pipName(s.package) === pipName(pkg));
+  const all = entry?.texts || {};
+  const texts = all[matchLang(lang(), Object.keys(all)) || "en-us"] || all["en-us"] || {};
+  const has = await api("/api/store/house").catch(() => null);
+  const k = { title: "title", where: "where", install: "install", notNow: "not_now", installed: "installed", checking: "checking",
+    downgrades: "downgrades", anyway: "anyway", wouldFail: "would_fail", cancel: "cancel", running: "running", done: "done", say: "say",
+    failed: "failed", again: "again", details: "details", busy: "busy", locked: "locked", unknown: "unknown" };
+  const words = Object.fromEntries(Object.entries(k).map(([w, key]) => [w, t(`store.install.${key}`, { name: "{name}" })]));
+  busy = true;      // closed, it is the store again and not the front (onEmpty)
+  try {
+    await lib.installPackage(host, {
+      info: { package: pkg, title: texts.name, text: texts.description, image: entry?.icon || undefined, examples: texts.examples },
+      targets: [{
+        id: "house", label: t("store.install.house"),
+        // what is installed, and whether it fits, is the house's OpenVoiceOS' to say: the panel is a container of its own
+        panel: { ...panel, installer: { ...panel.installer,
+          installed: async (p) => (has ? (has.installed || []).map(pipName).includes(pipName(p)) : null),
+          check: async () => ({ checked: true, downgrades: [] }) } },
+      }],
+      words: { ...words, close: t("shell.close") },
+    });
+    await openStore();
+  } finally { busy = false; }
+}
+
+addEventListener("message", (e) => {
+  if (e.origin !== STORE || e.source !== storeFrame?.contentWindow) return;
+  if (e.data?.emkayAsk) void tellStore();
+  else if (e.data?.emkayClose) host.closePage();
+  else if (typeof e.data?.emkayInstall === "string" && PACKAGE.test(e.data.emkayInstall)) void installFromStore(e.data.emkayInstall);
 });
 
 /** Where the panel can't be read (still starting): say so, with a way to try again. */
