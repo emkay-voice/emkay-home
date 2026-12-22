@@ -14,7 +14,7 @@ def emkay(cid, room="", here=True):
 
 
 def speak(site="", dest="skills", session="old", **context):
-    return types.SimpleNamespace(data={"utterance": "Remember the bins"},
+    return types.SimpleNamespace(msg_type="speak", data={"utterance": "Remember the bins"},
                                  context={"destination": dest, "session": {"session_id": session, "site_id": site}, **context})
 
 
@@ -74,3 +74,26 @@ def test_one_that_says_only_its_own(the_house):
     deliver.said(speak("emkay-phone"))
     assert handed == ["bed", "phone"]
     assert deliver.hush("phone", True) and not deliver.quiet()
+
+
+def test_a_skill_that_needs_someone(the_house, monkeypatch):
+    """ovos.attention goes the same way, and is taken away everywhere."""
+    _, handed = the_house
+    need = speak("emkay-bed")
+    need.msg_type, need.data = "ovos.attention", {"id": "break", "text": "Time for a break"}
+    deliver.said(need)
+    assert handed == ["bed"]
+    handed.clear()
+    need.msg_type, need.data = "ovos.attention.clear", {"id": "break"}
+    deliver.answered(need)
+    assert handed == ["tablet", "phone", "bed"]
+
+
+def test_what_an_emkay_gets(monkeypatch):
+    sent = []
+    monkeypatch.setitem(emkays._bus, "bus", types.SimpleNamespace(emit=sent.append))
+    monkeypatch.setitem(emkays._peer, "tablet", "E::tablet::now")
+    emkays.hand("tablet", speak("emkay-tablet"))
+    got = sent[0].data["payload"]
+    assert got["type"] == "speak" and got["data"] == {"utterance": "Remember the bins", "chime": True}
+    assert got["context"]["session"]["session_id"] == "now"

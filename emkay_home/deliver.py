@@ -83,7 +83,10 @@ def who(message, all_: list) -> list:
 
 
 def said(message) -> None:
-    if not (message.data or {}).get("utterance") or is_heard(message):
+    """A sentence, or a skill that needs someone now (`ovos.attention`: a notification where Emkay is behind other
+    windows), by the same rule."""
+    data = message.data or {}
+    if not (data.get("utterance") if message.msg_type == "speak" else data.get("id") or data.get("text")) or is_heard(message):
         return
     to = who(message, emkays.everything()["emkays"])
     if to:
@@ -92,10 +95,20 @@ def said(message) -> None:
         emkays.hand(e["id"], message)
 
 
+def answered(message) -> None:
+    """The skill got its answer another way: the notification goes everywhere, as nobody kept where it was."""
+    if not is_heard(message):
+        for e in emkays.everything()["emkays"]:
+            if e["say"]:
+                emkays.hand(e["id"], message)
+
+
 def _start_now() -> None:
     from ovos_bus_client import MessageBusClient
     bus = MessageBusClient(host="127.0.0.1", port=8181)
     bus.on("speak", said)
+    bus.on("ovos.attention", said)
+    bus.on("ovos.attention.clear", answered)
     bus.run_in_thread()
     _bus["bus"] = bus
 

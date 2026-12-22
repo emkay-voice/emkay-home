@@ -51,7 +51,12 @@ ALLOWED = [name for msg_type in ("recognizer_loop:utterance",
                                  "mycroft.volume.get.response",
                                  "mycroft.mic.get_status.response",
                                  # a tap on a house skill's screen (GUI-1 §7, taps.py)
-                                 "gui.interaction")
+                                 "gui.interaction",
+                                 # a skill that needs someone now, and what was tapped (#50, deliver.py)
+                                 "ovos.attention.response",
+                                 "ovos.attention.action",
+                                 "ovos.attention.clear.response",
+                                 "ovos.attention.status.response")
            for name in both(msg_type)]
 
 

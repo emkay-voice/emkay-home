@@ -206,24 +206,26 @@ def say(cid: str, text: str) -> bool:
     return _down(cid, {"utterance": text, "expect_response": False})
 
 
-def _down(cid: str, data: dict) -> bool:
-    """A sentence for one Emkay that thinks in the house, and not on the house's own bus: then the house's speaker
+def _down(cid: str, data: dict, msg_type: str = "speak") -> bool:
+    """A message for one Emkay that thinks in the house, and not on the house's own bus: then the house's speaker
     would say it too."""
     bus, peer = _bus["bus"], _peer.get(cid)
     if bus is None or not peer:
         return False
     from ovos_bus_client.message import Message
     bus.emit(Message("hive.send.downstream", {"msg_type": "bus", "peer": peer, "payload": {
-        "type": "speak", "data": data,
+        "type": msg_type, "data": data,
         "context": {"source": "emkay-home", "destination": [peer], "session": {"session_id": peer.rsplit("::", 1)[-1]}}}}))
     return True
 
 
 def hand(cid: str, message) -> bool:
-    """What the house says by itself, said on this Emkay (deliver.py)."""
+    """What comes from the house by itself, on this Emkay (deliver.py): a sentence, with a chime before it, as nobody
+    is waiting for it – or a skill that needs someone now. Emkays that think for themselves only take a sentence."""
+    spoken = message.msg_type == "speak"
     if str(cid).startswith(PEER):
-        return say(cid, message.data.get("utterance"))
-    return _down(cid, dict(message.data))
+        return spoken and say(cid, message.data.get("utterance"))
+    return _down(cid, {**message.data, **({"chime": True} if spoken else {})}, message.msg_type)
 
 
 def forget(cid: str) -> None:
