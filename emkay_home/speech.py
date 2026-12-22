@@ -19,7 +19,7 @@ config is left alone.
 
 As a Home Assistant app the house may find Home Assistant's own Whisper and
 Piper beside it. They can hear and speak for it instead, each by itself
-(ovos-plugin-wyoming, in the same servers), when someone says so: the house's
+(ovos-stt-plugin-wyoming and ovos-tts-plugin-wyoming, in the same servers), when someone says so: the house's
 own is what is suggested where it has been measured to hear better.
 """
 import json
@@ -158,7 +158,7 @@ def _at(address):
 
 def look_for_ha():
     """Look for them now and then, beside everything else: a name that isn't there can take a while."""
-    from ovos_plugin_wyoming.client import WyomingError, describe
+    from ovos_stt_plugin_wyoming.client import WyomingError, describe
     places = {k: a for k, a in (("hears", settings.HA_WHISPER), ("speaks", settings.HA_PIPER)) if a}
 
     def run():
@@ -189,7 +189,7 @@ def ha_gone():
 
 def ha_model():
     """The model Home Assistant's Whisper has, as it calls it."""
-    from ovos_plugin_wyoming.client import models
+    from ovos_stt_plugin_wyoming.client import models
     found = models(_ha["hears"] or {})
     return found[0]["name"] if found else ""
 

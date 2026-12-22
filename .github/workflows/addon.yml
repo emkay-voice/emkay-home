@@ -28,11 +28,11 @@ jobs:
           docker volume create addon_data
           docker run --rm -v addon_data:/data alpine sh -c \
             'echo "{\"https_port\": 8443, \"http_port\": 8480, \"panel_port\": 8500, \"names\": \"\"}" > /data/options.json'
-          # Home Assistant's own Whisper and Piper apps are these two
+          # Home Assistant's own Whisper and Piper apps are these two; and an app always has a token
           docker run -d --name whisper -p 127.0.0.1:10300:10300 rhasspy/wyoming-whisper --model tiny-int8 --language en
           docker run -d --name piper -p 127.0.0.1:10200:10200 rhasspy/wyoming-piper --voice en_US-lessac-medium
           docker run -d --name addon --network host -v addon_data:/data \
-            -e EMKAY_HOME_HA_WHISPER=127.0.0.1:10300 -e EMKAY_HOME_HA_PIPER=127.0.0.1:10200 emkay-home-addon:ci
+            -e SUPERVISOR_TOKEN=ci -e EMKAY_HOME_HA_WHISPER=127.0.0.1:10300 -e EMKAY_HOME_HA_PIPER=127.0.0.1:10200 emkay-home-addon:ci
           for i in $(seq 90); do curl -sf http://127.0.0.1:8480/ca.crt >/dev/null && break; sleep 2; done
       - name: Wait for OpenVoiceOS (skills installed and loaded)
         run: |

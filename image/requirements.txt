@@ -31,7 +31,7 @@ ovos-home-plugin-zigbee2mqtt>=0.1.0a3
 ovos-home-plugin-ihc>=0.1.0a1
 # ... lent to Emkays that think for themselves: they borrow the home over
 # WebRTC on the LAN, no STUN (emkay_home/peers.py, #55)
-ovos-PHAL-plugin-peers[webrtc]>=0.3.5
+ovos-PHAL-plugin-peers[webrtc]>=0.3.6
 # the family's calendars, lists and schedules (emkay_home/calendars.py): the
 # manager, and calendar addresses (the school's, the bins); lent with peers
 # alongside each Emkay's own
@@ -69,4 +69,4 @@ ovos-media-output-plugin-ha>=0.1.0
 ovos-network-log>=0.1.0
 # Home Assistant's own Whisper and Piper: what they have (speech.py). By its
 # commit until it is on PyPI
-ovos-plugin-wyoming @ https://github.com/emkay-voice/ovos-plugin-wyoming/archive/3a3326a946fdf423603b069c3b9ab6d87c2d9c06.tar.gz
+ovos-stt-plugin-wyoming @ https://github.com/emkay-voice/ovos-stt-plugin-wyoming/archive/6a1fc74fb8f1ab80edecf28758ece062052037d8.tar.gz

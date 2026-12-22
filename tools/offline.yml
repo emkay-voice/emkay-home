@@ -1,0 +1,12 @@
+# On top of compose/docker-compose.yml, for tools/core_offline.sh: the bus and
+# ovos_core on a network that leads nowhere.
+services:
+  ovos_messagebus:
+    network_mode: !reset null
+    networks: [nowhere]
+    depends_on: !reset null
+  ovos_core:
+    network_mode: "service:ovos_messagebus"
+networks:
+  nowhere:
+    internal: true

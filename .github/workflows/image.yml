@@ -1,9 +1,11 @@
 # Emkay Home's images – emkay-home (the house page and HiveMind),
-# emkay-home-panel (the OVOS control panel) and emkay-home-speech (Whisper and
-# Piper, for speech in the house; tried out in e2e.yml): built and walked through
+# emkay-home-panel (the OVOS control panel), emkay-home-core (ovos-core with the
+# house's skills) and emkay-home-speech (Whisper and Piper, for speech in the
+# house; tried out in e2e.yml): built and walked through
 # (tools/smoke.py behind a real Caddy) on every push and pull request;
 # published to ghcr.io/emkay-voice/<image> for amd64 and arm64 (Pi 4/5) from
-# main and from tags (vX.Y.Z).
+# main and from tags (vX.Y.Z). emkay-home-core once a night too: that is how
+# new versions of OpenVoiceOS and the skills get into it.
 name: Image
 
 on:
@@ -11,6 +13,8 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  schedule:
+    - cron: "17 2 * * *"
 
 permissions:
   contents: read
@@ -22,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: What is installed by hand is kept, and who may install
-        run: pip install -q pytest tornado pyyaml && pip install -q --no-deps "$(grep -o "https://.*ovos-plugin-wyoming.*" image/requirements.txt)" && python3 -m pytest -q tools/test_kept.py tools/test_panel_door.py tools/test_asks.py tools/test_shelf.py tools/test_defaults.py tools/test_app_release.py tools/test_speech_ha.py tools/test_haapp.py
+        run: pip install -q pytest tornado pyyaml && pip install -q --no-deps "$(grep -o "https://.*ovos-stt-plugin-wyoming.*" image/requirements.txt)" && python3 -m pytest -q tools/test_kept.py tools/test_panel_door.py tools/test_asks.py tools/test_shelf.py tools/test_defaults.py tools/test_app_release.py tools/test_speech_ha.py tools/test_haapp.py
       - name: Build
         run: |
           docker build -f image/Dockerfile -t emkay-home:ci .
@@ -41,6 +45,28 @@ jobs:
         run: python3 tools/smoke.py "$(hostname -I | awk '{print $1}')" --http 8080 --https 8443 --panel 8500
       - if: always()
         run: docker logs emkay_home; docker logs panel; docker logs caddy
+
+  # OpenVoiceOS with the house's skills in it (core/): a new house comes up with
+  # all of them, without internet – on a PC and on a Raspberry Pi's kind of machine
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          docker build -f core/Dockerfile -t ghcr.io/emkay-voice/emkay-home-core:ci .
+          docker image ls ghcr.io/emkay-voice/emkay-home-core
+      - name: Start it without internet
+        run: tools/core_offline.sh
+        env:
+          EMKAY_HOME_VERSION: ci
+      - if: always()
+        run: cat offline.log || true
 
   # The installer, the way a person runs it (Docker is already there on the
   # runner), then the same walk-through as above against what it set up.
@@ -78,14 +104,17 @@ jobs:
         run: cat /tmp/emkay-home-install.log; sudo docker compose --project-directory /opt/emkay-home/compose logs --no-color emkay_home emkay_home_panel caddy | tail -150
 
   publish:
-    if: github.event_name == 'push'
-    needs: smoke
+    if: github.event_name != 'pull_request'
+    needs: [smoke, core]
     runs-on: ubuntu-latest
     strategy:
       matrix:
+        image: ${{ fromJSON(github.event_name == 'schedule' && '["emkay-home-core"]' || '["emkay-home", "emkay-home-core", "emkay-home-panel", "emkay-home-speech"]') }}
         include:
           - image: emkay-home
             file: image/Dockerfile
+          - image: emkay-home-core
+            file: core/Dockerfile
           - image: emkay-home-panel
             file: panel/Dockerfile
           - image: emkay-home-speech
@@ -114,6 +143,9 @@ jobs:
           platforms: linux/amd64,linux/arm64
           build-args: COMMIT=${{ github.sha }}
           push: true
+          # its skills are looked up when it is built: a cached layer would keep the old ones
+          no-cache: ${{ matrix.image == 'emkay-home-core' }}
+          pull: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.image }}
