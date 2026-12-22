@@ -116,25 +116,31 @@ async def _panel(path: str, body=None) -> dict:
     return json.loads(r.body)
 
 
+async def job(path: str, package: str, lines: list, every: float = 1.5) -> bool:
+    """The control panel's installer (install or uninstall) on one package, to its end: did it work out?
+    What it prints is added to `lines`."""
+    for _ in range(200):
+        try:
+            now = await _panel(path, {"package": package})
+            break
+        except tornado.httpclient.HTTPClientError as e:
+            if e.code != 409:       # something else is being installed: after it
+                raise
+            await asyncio.sleep(every * 2)
+    else:
+        raise TimeoutError("the control panel was busy")
+    lines.extend(now.get("lines") or [])
+    while now["state"] == "running":
+        await asyncio.sleep(every)
+        now = await _panel(f"/api/plugins/jobs/{now['id']}?since={now.get('next', len(lines))}")
+        lines.extend(now.get("lines") or [])
+    return now["state"] == "done" and not now.get("returncode")
+
+
 async def _install(a: dict, every: float = 1.5) -> None:
     state = "failed"
     try:
-        for _ in range(200):
-            try:
-                job = await _panel("/api/plugins/install", {"package": a["package"]})
-                break
-            except tornado.httpclient.HTTPClientError as e:
-                if e.code != 409:       # something else is being installed: after it
-                    raise
-                await asyncio.sleep(every * 2)
-        else:
-            raise TimeoutError("the control panel was busy")
-        a["lines"].extend(job.get("lines") or [])
-        while job["state"] == "running":
-            await asyncio.sleep(every)
-            job = await _panel(f"/api/plugins/jobs/{job['id']}?since={job.get('next', len(a['lines']))}")
-            a["lines"].extend(job.get("lines") or [])
-        if job["state"] == "done" and not job.get("returncode"):
+        if await job("/api/plugins/install", a["package"], a["lines"], every):
             state = "done"
     except Exception as e:  # noqa: BLE001 - whoever asked is told it didn't work
         LOG.warning("%s could not be installed: %s", a["package"], e)

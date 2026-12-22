@@ -159,9 +159,13 @@ only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
   *Privacy* and *Everything else*. Above them is one line on how the house is, and what it
   needs an answer to: an Emkay that wants in, or a skill an Emkay asks for. With no Emkay
   in the house yet, adding one is there too.
-- **Skills**, **The home** and **Speech and answers** are short lists of the pages that
-  belong together, each with its own line. The skill store and Emkay Blocks are under
-  *Skills*. Under *The home* are the hubs it uses, all alike: Home Assistant, openHAB, Homey,
+- **Skills** is what the house can do (`/api/shelf`, [`emkay_home/shelf.py`](emkay_home/shelf.py)): first how
+  to get more – the skill store and Emkay Blocks – then the ones you fetched or made, then
+  what came with the house: those with settings of their own, and the rest under *Show all*.
+  Each has a page: what it does, what to say to it, its settings, and *Turn off*. What you
+  fetched or made can be removed; what came with the house can't, as the next update would bring it back.
+- **The home** and **Speech and answers** are short lists of the pages that
+  belong together, each with its own line. Under *The home* are the hubs it uses, all alike: Home Assistant, openHAB, Homey,
   Hue and the rest that are connected, each with how it is, and *Add a hub* with the others.
 - The tiles are the panel's pinned pages (`webui.pages.pinned` in
   [`panel/system.conf`](panel/system.conf)). A page pinned with the star in the panel

@@ -25,6 +25,7 @@ looked through beforehand (Core.look_through_store): what wouldn't fit isn't sho
     emkay-fits.json   {"hold", "checked", "packages": {name: {"version", "fits", "why"}}, "installed": [names]}
     emkay-kept.json   {"items": [{"name", "spec", "version", "state": "ok" | "failed", "error"}],
                        "house": [{"name", "error"}]}: lines of skills.list that could not be installed
+    emkay-here.json   {name: {"name", "version", "ids", "summary", "folder"}}: the skills that are installed
 """
 import json
 import logging
@@ -43,12 +44,15 @@ FILE = "emkay-kept.json"
 SCRIPT = "emkay-kept.py"
 HOLD = "emkay-hold.txt"
 FITS = "emkay-fits.json"
+HERE = "emkay-here.json"
 #: the store the house's control panel shows, and how a house is called in it
 STORE = "https://store.emkay.ai/data/skills.json"
 DEVICE = "home"
 AGENT = "emkay-home (+https://github.com/emkay-voice/emkay-home)"
 #: a package with entry points in these groups is a skill or a plugin of OVOS'
 GROUPS = ("opm.", "ovos.", "mycroft.")
+#: and in these it is a skill, by its id
+SKILLS = ("opm.skill", "ovos.plugin.skill")
 
 
 def canon(name: str) -> str:
@@ -82,6 +86,14 @@ def write(path, text: str) -> None:
 def fits(folder) -> dict:
     try:
         return json.loads((Path(folder) / FITS).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def here(folder) -> dict:
+    """The skills ovos_core has, by package (shelf.py)."""
+    try:
+        return json.loads((Path(folder) / HERE).read_text())
     except (OSError, ValueError):
         return {}
 
@@ -137,7 +149,7 @@ def seed(folder) -> None:
 # --- in ovos_core --------------------------------------------------------------------
 
 def installed() -> dict:
-    """{name: {"name", "version", "plugin", "needs", "url"}} of every package here."""
+    """{name: {"name", "version", "plugin", "needs", "url", "ids", "summary"}} of every package here."""
     from importlib import metadata
     out = {}
     for d in metadata.distributions():
@@ -149,7 +161,8 @@ def installed() -> dict:
         except ValueError:
             url = None
         out[canon(name)] = {
-            "name": name, "version": d.version, "url": url,
+            "name": name, "version": d.version, "url": url, "summary": d.metadata.get("Summary") or "",
+            "ids": sorted({e.name for e in d.entry_points if e.group in SKILLS}),
             "plugin": any(e.group.startswith(GROUPS) for e in d.entry_points),
             "needs": {canon(m.group(0)) for r in d.requires or [] if (m := re.match(r"[A-Za-z0-9._-]+", r))}}
     return out
@@ -353,6 +366,13 @@ class Core:
             save(self.conf, {**data, "items": items})
         self.write_hold()
 
+    def note_skills(self) -> None:
+        """The skills that are here, for the house page: another container, which can't look for itself."""
+        now = {n: {"name": p["name"], "version": p["version"], "ids": p["ids"], "summary": p["summary"],
+                   "folder": spec_of(p) is None} for n, p in self.installed().items() if p.get("ids")}
+        if now != here(self.conf):
+            write(self.conf / HERE, json.dumps(now))
+
     # -- the store --
     def newest(self, name: str):
         """The newest release, alphas too: what the control panel asks for on OVOS' alpha channel."""
@@ -418,6 +438,10 @@ class Core:
 
     def watch(self, seconds=20) -> None:
         while True:
+            try:
+                self.note_skills()
+            except Exception:  # noqa: BLE001 - OVOS runs on without it
+                LOG.exception("could not note the skills")
             time.sleep(seconds)
             try:
                 self.look()

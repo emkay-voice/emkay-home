@@ -27,7 +27,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import asks, assistant, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, site, skills, speech, terminal
+from . import asks, assistant, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -839,7 +839,8 @@ class OpenOne(Base):
     def post(self):
         self.need_login()
         b = self.body()
-        go = {"house.emkay": panelpage.open_emkay, "house.blocks": panelpage.open_blocks}.get(b.get("what"))
+        go = {"house.emkay": panelpage.open_emkay, "house.blocks": panelpage.open_blocks,
+              "skill": lambda host: panelpage.skill_edit(str(b.get("name") or ""), host)}.get(b.get("what"))
         if go is None:
             raise tornado.web.HTTPError(404)
         self.write(go(str(b.get("host") or "")))
@@ -867,6 +868,30 @@ class Front(Base):
     async def get(self):
         self.need_login()
         self.write(await asyncio.get_running_loop().run_in_executor(None, panelpage.front))
+
+
+class Shelf(Base):
+    """The house page's Skills (shelf.py): every skill in the house, where it came from and how it is – and
+    turning one on or off, and removing it. The house's password only."""
+    async def get(self):
+        self.need_login()
+        self.write({"skills": await asyncio.get_running_loop().run_in_executor(None, shelf.everything)})
+
+    async def post(self):
+        self.need_login()
+        b, loop = self.body(), asyncio.get_running_loop()
+        package, do = str(b.get("package") or ""), b.get("do")
+        if do in ("on", "off"):
+            ok = await loop.run_in_executor(None, shelf.turn, package, do == "on")
+        elif do == "remove":
+            try:
+                ok = await shelf.remove(package, loop)
+            except Exception as e:  # noqa: BLE001 - the control panel is away or busy: said on the page
+                LOG.warning("%s could not be removed: %s", package, e)
+                ok = False
+        else:
+            raise tornado.web.HTTPError(404)
+        self.write({"ok": ok})
 
 
 class SkillAsk(Open):
@@ -1045,6 +1070,7 @@ def make_app():
         (r"/api/front", Front),
         (r"/api/hub", Hub),
         (r"/api/open", OpenOne),
+        (r"/api/shelf", Shelf),
         (r"/api/skill-ask", SkillAsk),
         (r"/api/skill-asks", SkillAsks),
         (r"/terminal", TerminalPage),
