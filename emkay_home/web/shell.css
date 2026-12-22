@@ -43,3 +43,17 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 .house-hub label { display: flex; flex-direction: column; gap: 6px; }
 .house-hub .hint { margin: -6px 0 4px; }
 #house .house-hub button.house-yes { background: #1478c8; border-color: #1478c8; color: #fff; }
+/* the skills in the house, and a skill's own page (shell.js openSkills, openSkill) */
+.house-skills { display: flex; flex-direction: column; gap: 16px; }
+.house-skills input[type="search"] { width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 14px; border: 1px solid #26313f; background: #151c25; color: inherit; font: inherit; }
+.house-skills .cp-row[hidden] { display: none !important; }
+#house .cp-menu .cp-row .cp-img { flex: none; width: 32px; height: 32px; margin: 0 -4px; border-radius: 8px; object-fit: contain; background: #53627a; }
+.house-skill-head { display: flex; gap: 18px; align-items: flex-start; }
+.house-skill-head .cp-img, .house-skill-head .cp-icon { flex: none; width: 64px; height: 64px; border-radius: 14px; object-fit: contain; }
+.house-skill-head .cp-img { background: #53627a; }
+.house-skill-head .cp-icon { background: #22a7f0; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.house-skill-head p { margin: 0 0 8px; }
+.house-say { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.house-say li { padding: 8px 14px; border-radius: 999px; background: #0d131b; border: 1px solid #26313f; }
+.house-say li::before { content: "\201C"; }
+.house-say li::after { content: "\201D"; }

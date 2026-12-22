@@ -155,21 +155,19 @@ function front() {
 }
 
 /** Emkay, or Blocks with a new skill: the address is the house's to say (panelpage.py), the window is opened in the tap. */
-async function openFromPanel(what) {
+async function openFromPanel(what, more = {}) {
   const tab = window.open("", "_blank");
-  const got = await api("/api/open", { what, host: location.hostname }).catch(() => null);
+  const got = await api("/api/open", { what, host: location.hostname, ...more }).catch(() => null);
   if (got?.url && tab) { tab.opener = null; tab.location = got.url; } else tab?.close();
   return got;
 }
 
-/** A tile's pages as a list: each a row with its name and how it is – drawn as the panel's own menu. */
-async function list(id, title, make, back = () => void openFront()) {
-  const rows = make();
+/** Rows, each with its name and how it is, drawn as the panel's own menu. `again` is where a row's page goes back to. */
+async function menu(rows, again) {
   const nav = await panel.nav();
   const byId = new Map(nav.pages.map((p) => [p.id, p]));
   const pages = [];
   const opens = {};
-  const again = () => void list(id, title, make, back);
   for (const r of rows) {
     const p = byId.get(r.page ?? r.id);
     if (!p && !r.open) continue;      // that part isn't in this house
@@ -178,8 +176,23 @@ async function list(id, title, make, back = () => void openFront()) {
   }
   // the groups in the order their first rows come; "everyday" has no heading
   const groups = [...new Set(pages.map((p) => p.group))].map((g) => ({ id: g, label: g }));
-  const el = lib.menuOf(panel, { groups, pages, pinned: [] }, words, { lang: lang(), favourites: false, onOpen: (p) => opens[p.id]() });
-  host.showPage(el, { id, title, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back });
+  const drawn = lib.menuOf(panel, { groups, pages, pinned: [] }, words, { lang: lang(), favourites: false, onOpen: (p) => opens[p.id]() });
+  for (const r of rows) if (r.image) drawn.querySelector(`.cp-row[data-page="${CSS.escape(r.id)}"] .cp-icon`)?.replaceWith(picture(r.image));
+  return drawn;
+}
+
+/** A skill's own picture, from the store. Font Awesome's are drawn in one colour, as the panel's own icons are. */
+function picture(url) {
+  if (!url.includes("fortawesome")) return Object.assign(document.createElement("img"), { className: "cp-img", alt: "", src: url, loading: "lazy" });
+  const icon = el("span", "cp-icon");
+  icon.style.setProperty("--icon", `url("${url.replace(/["\\]/g, "")}")`);
+  return icon;
+}
+
+/** A tile's pages as a list. */
+async function list(id, title, make, back = () => void openFront()) {
+  const rows = await menu(make(), () => void list(id, title, make, back));
+  host.showPage(rows, { id, title, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back });
 }
 
 // the hubs the home uses – Home Assistant, openHAB, Homey, Hue and the rest – each alike: its name and how it is
@@ -268,13 +281,160 @@ async function openHub(b, back) {
 }
 const hubRow = (b, group) => ({ id: `hub-${b.id}`, page: b.id === "homeassistant" ? "emkay-home-ha" : "home", label: b.name, line: hubLine(b), group, open: (back) => openHub(b, back) });
 
-const hubs = {
-  skills: () => list("house-skills", w("nav.skills") || "Skills", () => [
+// the skills in the house (shelf.py): first how to get more, then what was fetched or made here, then what came with
+// the house – there only those with a page of their own, and the rest a tap further in
+/** Every skill with its name, words and picture in this language, and the pages it has. */
+async function skillsNow() {
+  const got = await api("/api/shelf").catch(() => null);
+  if (!got) return null;
+  const nav = await panel.nav();
+  const tail = (p) => pipName(p).replace(/^ovos-(skill|phal-plugin)-/, "");
+  return Promise.all(got.skills.map(async (s) => {
+    const { entry, texts } = await storeEntry(s.package);
+    return { ...s, name: s.title || texts.name || first(tail(s.package).replaceAll("-", " ")), text: texts.description || s.summary,
+      image: entry?.icon || "", say: texts.examples ?? [],
+      // its settings, and the page of the plugin it is the voice of (the calendar, the home)
+      pages: nav.pages.filter((p) => !p.builtin && p.package && tail(p.package) === tail(s.package)) };
+  })).then((all) => all.sort((a, b) => a.name.localeCompare(b.name, lang())));
+}
+const skillFrom = (s) => (s.from === "house" ? t("skill.house") : s.from === "hand" ? t("skill.hand") : s.from === "own" ? t("skill.own") : t("skill.github"));
+const skillState = (s) => (s.state === "on" ? t("skill.on") : s.state === "off" ? t("front.off") : s.state === "idle" ? t("skill.idle")
+  : s.state === "coming" ? t("skill.coming") : s.state === "failed" ? w("emkay-home.kept.failed") : "");
+const skillRow = (s, group) => ({ id: `skill-${pipName(s.package)}`, label: s.name, group, image: s.image, icon: "/static/nav/page-skill.svg",
+  line: [["on", ""].includes(s.state) ? "" : skillState(s), s.from === "house" ? s.text : skillFrom(s)].filter(Boolean).join(" · "),
+  open: (back) => openSkill(s, back) });
+
+/** A page of rows that follows how the skills are, while it is shown. `make` gives its rows. */
+async function skillList(id, title, make, back, search) {
+  const again = () => void skillList(id, title, make, back, search);
+  let all = await skillsNow();
+  let drawn = JSON.stringify(all);
+  const page = el("div", "house-skills");
+  let rows = el("div");
+  const fill = async () => {
+    const now = await menu(all ? make(all) : make([]), again);
+    rows.replaceWith(now);
+    rows = now;
+    find();
+  };
+  const field = Object.assign(el("input"), { type: "search", placeholder: t("skill.find"), ariaLabel: t("skill.find") });
+  const find = () => {
+    const q = field.value.trim().toLowerCase();
+    for (const r of rows.querySelectorAll(".cp-row")) r.hidden = !!q && !r.textContent.toLowerCase().includes(q);
+  };
+  field.addEventListener("input", find);
+  if (search) page.append(field);
+  page.append(rows);
+  await fill();
+  if (!all) page.append(el("p", "house-wait", t("store.no_answer")));
+  const timer = setInterval(async () => {
+    if (document.hidden) return;
+    const now = await skillsNow();
+    if (!page.isConnected || !now || JSON.stringify(now) === drawn) return;
+    all = now;
+    drawn = JSON.stringify(all);
+    await fill();
+  }, 6000);
+  host.showPage(page, { id, title, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back, onClose: () => clearInterval(timer) });
+}
+
+const openSkills = () => skillList("house-skills", w("nav.skills") || "Skills", (all) => {
+  const came = all.filter((s) => s.from === "house");
+  const paged = came.filter((s) => s.pages.length);
+  return [
     { id: "store", label: t("front.get"), icon: "/static/nav/library.svg", line: how?.fits ? t("front.fits", { n: how.fits }) : "", open: () => void openStore() },
     { id: "blocks", label: t("front.make"), icon: "/static/nav/page-skill.svg", line: "Emkay Blocks", open: () => void openFromPanel("house.blocks") },
-    { id: "skills", label: t("front.installed"), line: how?.skills ? String(how.skills) : "" },
-    { id: "emkay-home-skills" },
-  ]),
+    ...all.filter((s) => s.from !== "house").map((s) => skillRow(s, t("skill.mine"))),
+    ...paged.map((s) => skillRow(s, t("skill.house"))),
+    ...(came.length ? [{ id: "all-skills", label: t("skill.all", { n: came.length }), icon: "/static/nav/more.svg", group: t("skill.house"),
+      open: (back) => skillList("house-skills-all", t("skill.house"), (now) => now.filter((s) => s.from === "house").map((s) => skillRow(s)), back, true) }] : []),
+    { id: "emkay-home-skills", label: t("skill.other"), group: t("skill.more") },
+  ];
+}, () => void openFront());
+
+/** A skill's own page: what it does, what to say to it, its settings, and turning it off or away. */
+function openSkill(s, back) {
+  const again = () => openSkill(s, back);
+  const page = el("div", "cp-page house-hub house-skill");
+  const card = el("div", "card");
+  const head = el("div", "house-skill-head");
+  if (s.image) head.append(picture(s.image));
+  const said = el("div");
+  const state = el("p", "house-state");
+  said.append(state);
+  if (s.text) said.append(el("p", "", s.text));
+  head.append(said);
+  const msg = el("p", "cp-msg");
+  msg.setAttribute("role", "status");
+  msg.hidden = true;
+  card.append(head);
+  if (s.say.length) {
+    card.append(el("p", "house-wait", t("store.install.say")));
+    const list = el("ul", "house-say");
+    for (const x of s.say.slice(0, 4)) list.append(el("li", "", x));
+    card.append(list);
+  }
+  const row = el("div", "house-row");
+  const draw = () => {
+    state.classList.toggle("house-bad", s.state === "failed");
+    state.classList.toggle("house-quiet", s.state !== "on" && s.state !== "failed");
+    state.textContent = [skillState(s), skillFrom(s), s.version].filter(Boolean).join(" · ");
+    row.replaceChildren(...buttons());
+  };
+  /** Do it, and look at the skill again. */
+  const run = async (what) => {
+    for (const x of row.children) x.disabled = true;
+    msg.hidden = false;
+    msg.className = "cp-msg";
+    msg.textContent = "…";
+    const got = await api("/api/shelf", { do: what, package: s.package }).catch(() => null);
+    msg.hidden = !!got?.ok;
+    msg.className = "cp-msg bad";
+    msg.textContent = w("emkay-home.err.failed") || t("store.no_answer");
+    if (got?.ok && what === "remove") {
+      justInstalled.delete(pipName(s.package));
+      return back();
+    }
+    s = (await skillsNow())?.find((x) => x.package === s.package) ?? s;
+    draw();
+  };
+  const button = (label, go) => {
+    const x = Object.assign(el("button", "", label), { type: "button" });
+    x.addEventListener("click", go);
+    return x;
+  };
+  const buttons = () => {
+    const all = [];
+    if (s.edit) all.push(button(w("emkay-home.skills.edit"), () => void openFromPanel("skill", { name: s.package })));
+    if (["on", "idle", "off"].includes(s.state)) all.push(button(t(s.state === "off" ? "skill.turn_on" : "skill.turn_off"), () => void run(s.state === "off" ? "on" : "off")));
+    if (s.from !== "house") {
+      let sure = false;
+      const away = button(w("emkay-home.list.remove"), () => {
+        if (sure) return void run("remove");
+        sure = true;
+        away.textContent = t("skill.remove.sure");
+      });
+      all.push(away);
+    }
+    return all;
+  };
+  card.append(row, msg);
+  page.append(card);
+  draw();
+  const timer = setInterval(async () => {      // one on its way in: until it is there
+    if (document.hidden || !["coming", ""].includes(s.state)) return;
+    const now = (await skillsNow())?.find((x) => x.package === s.package);
+    if (now && page.isConnected && now.state !== s.state) { s = now; draw(); }
+  }, 6000);
+  host.showPage(page, { id: `skill:${s.package}`, title: s.name, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back, onClose: () => clearInterval(timer) });
+  if (s.pages.length) {
+    // its pages: one is simply its settings; where it has more, each by its own name
+    void menu(s.pages.map((p) => ({ id: p.id, ...(s.pages.length === 1 ? { label: t("skill.settings") } : {}) })), again).then((m) => card.after(m));
+  }
+}
+
+const hubs = {
+  skills: () => openSkills(),
   home: async () => {
     const nav = await panel.nav();
     const rest = nav.pages.filter((p) => p.group === "home" && p.id !== "home").map((p) => ({ id: p.id }));
