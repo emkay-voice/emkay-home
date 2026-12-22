@@ -24,7 +24,10 @@ looked through beforehand (Core.look_through_store): what wouldn't fit isn't sho
     emkay-hold.txt    constraints for pip and uv: the house's packages as they are
     emkay-fits.json   {"hold", "checked", "packages": {name: {"version", "fits", "why"}}, "installed": [names]}
     emkay-kept.json   {"items": [{"name", "spec", "version", "state": "ok" | "failed", "error"}],
-                       "house": [{"name", "error"}]}: lines of skills.list that could not be installed
+                       "house": [{"name", "error"}]: lines of skills.list that could not be installed,
+                       "handed": [names] that came with the house once and are yours now}
+    emkay-moved.json  {"handed": [items], "dropped": [names]}: what left the house's list (defaults.py), until
+                       the next start has done it. A file of its own: the watch that runs meanwhile may be an older one
     emkay-here.json   {name: {"name", "version", "ids", "summary", "folder"}}: the skills that are installed
 """
 import json
@@ -45,6 +48,7 @@ SCRIPT = "emkay-kept.py"
 HOLD = "emkay-hold.txt"
 FITS = "emkay-fits.json"
 HERE = "emkay-here.json"
+MOVED = "emkay-moved.json"
 #: the store the house's control panel shows, and how a house is called in it
 STORE = "https://store.emkay.ai/data/skills.json"
 DEVICE = "home"
@@ -66,7 +70,8 @@ def load(folder) -> dict:
         d = json.loads((Path(folder) / FILE).read_text())
     except (OSError, ValueError):
         d = {}
-    return {"items": [i for i in d.get("items", []) if i.get("name")], "house": d.get("house", [])}
+    return {"items": [i for i in d.get("items", []) if i.get("name")], "house": d.get("house", []),
+            "handed": d.get("handed", [])}
 
 
 def save(folder, data: dict) -> None:
@@ -213,6 +218,10 @@ class Core:
         print(p.stdout, flush=True)
         return "" if p.returncode == 0 else (p.stdout.strip()[-600:] or "it failed")
 
+    def remove(self, names: list) -> None:
+        uv = shutil.which("uv")
+        subprocess.run([*([uv, "pip", "uninstall"] if uv else [sys.executable, "-m", "pip", "uninstall", "-y"]), *names])
+
     def fetch(self, url: str, accept="*/*"):
         try:
             # by name: the store turns Python's own away
@@ -273,18 +282,37 @@ class Core:
         new = not self.mark.exists()
         self.note(busy=True)
         try:
+            self.move()
             before = set(self.installed())
             if new or self.lines(self.list) != self.lines(self.state):
                 self.install_list()
             here = set(self.installed())
             notes = self.notes()
-            self.note(house=sorted(here if new else set(notes.get("house", [])) | (here - before)))
+            handed = set(load(self.conf)["handed"])
+            self.note(house=sorted((here if new else set(notes.get("house", [])) | (here - before)) - handed))
             if new:
                 self.note(restore=True)
                 self.restore()
             self.write_hold()
         finally:
             self.note(busy=False)
+
+    def move(self) -> None:
+        """What came with the house once: yours from now on, or out."""
+        f = self.conf / MOVED
+        try:
+            moved = json.loads(f.read_text())
+        except (OSError, ValueError):
+            return
+        data = load(self.conf)
+        have = {canon(i["name"]) for i in data["items"]}
+        items = data["items"] + [i for i in moved.get("handed", []) if canon(i["name"]) not in have]
+        names = {*data["handed"], *(canon(i["name"]) for i in moved.get("handed", []))}
+        save(self.conf, {**data, "items": sorted(items, key=lambda i: i["name"].lower()), "handed": sorted(names)})
+        out = [n for n in moved.get("dropped", []) if n in self.installed()]
+        if out:
+            self.remove(out)
+        f.unlink()
 
     def write_hold(self) -> str:
         text = self.hold()
@@ -351,7 +379,7 @@ class Core:
         brought = set(notes.get("brought", []))
         known = len(brought)
         here = self.installed()
-        mine = by_hand(here, set(notes.get("house", [])), brought)
+        mine = by_hand(here, set(notes.get("house", [])) - set(load(self.conf)["handed"]), brought)
         if self.notes().get("busy", True):          # it began installing while we looked
             return
         if len(brought) != known:

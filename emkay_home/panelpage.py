@@ -74,7 +74,7 @@ import logging
 import threading
 import time
 
-from . import assistant, guardian, ha, hive, home, house, kept, settings, site, skills, speech, terminal
+from . import defaults, assistant, guardian, ha, hive, home, house, kept, settings, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 
@@ -165,7 +165,7 @@ def front() -> dict:
     a = assistant.current()
     there = terminal.ask("skillmanager.list", answer="mycroft.skills.list")
     return {"house": house_status(), "places": len(g["hosts"]),
-            "skills": len(there) if there else None,
+            "skills": len(there) if there else None, "new": len(set(defaults.new()) & set(kept.here(settings.OVOS_CONFIG))),
             "fits": sum(1 for p in (checked.get("packages") or {}).values() if p.get("fits")) if checked else None,
             "devices": the_home.get("devices", 0), "rooms": the_home.get("rooms", 0),
             # the hubs and brands the home can use, Home Assistant among them (ovos-PHAL-plugin-home)

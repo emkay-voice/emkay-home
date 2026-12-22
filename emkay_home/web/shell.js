@@ -100,7 +100,7 @@ function lines() {
   const h = how.house;
   return {
     "emkay-home": h.emkays ? w(`emkay-home.house.emkays.${h.emkays}`, { n: h.n }) : "",
-    skills: how.skills == null ? "" : t("front.skills.n", { n: how.skills }),
+    skills: how.skills == null ? "" : how.new ? t("front.skills.new", { n: how.skills, new: how.new }) : t("front.skills.n", { n: how.skills }),
     home: how.devices ? t("front.home.n", { devices: how.devices, rooms: how.rooms }) : h.ha ? "Home Assistant" : t("front.home.none"),
     "emkay-home-speech": first(w(`emkay-home.house.${h.speech}`)),
     "emkay-home-guardian": how.places ? t("front.private.n", { n: how.places }) : w("emkay-home.house.guardian.quiet"),
@@ -340,17 +340,22 @@ async function skillList(id, title, make, back, search) {
 
 const openSkills = () => skillList("house-skills", w("nav.skills") || "Skills", (all) => {
   const came = all.filter((s) => s.from === "house");
-  const paged = came.filter((s) => s.pages.length);
+  const paged = came.filter((s) => s.pages.length && !s.new);
   return [
     { id: "store", label: t("front.get"), icon: "/static/nav/library.svg", line: how?.fits ? t("front.fits", { n: how.fits }) : "", open: () => void openStore() },
     { id: "blocks", label: t("front.make"), icon: "/static/nav/page-skill.svg", line: "Emkay Blocks", open: () => void openFromPanel("house.blocks") },
+    // what an update brought, once: gone back from the page, it is one of the others
+    ...came.filter((s) => s.new).map((s) => skillRow(s, t("skill.new"))),
     ...all.filter((s) => s.from !== "house").map((s) => skillRow(s, t("skill.mine"))),
     ...paged.map((s) => skillRow(s, t("skill.house"))),
     ...(came.length ? [{ id: "all-skills", label: t("skill.all", { n: came.length }), icon: "/static/nav/more.svg", group: t("skill.house"),
       open: (back) => skillList("house-skills-all", t("skill.house"), (now) => now.filter((s) => s.from === "house").map((s) => skillRow(s)), back, true) }] : []),
     { id: "emkay-home-skills", label: t("skill.other"), group: t("skill.more") },
   ];
-}, () => void openFront());
+}, async () => {
+  if (how?.new && await api("/api/shelf", { do: "seen" }).catch(() => null)) how.new = 0;
+  void openFront();
+});
 
 /** A skill's own page: what it does, what to say to it, its settings, and turning it off or away. */
 function openSkill(s, back) {

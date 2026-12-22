@@ -27,7 +27,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import asks, assistant, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
+from . import asks, assistant, defaults, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -883,6 +883,9 @@ class Shelf(Base):
         package, do = str(b.get("package") or ""), b.get("do")
         if do in ("on", "off"):
             ok = await loop.run_in_executor(None, shelf.turn, package, do == "on")
+        elif do == "seen":
+            defaults.seen()
+            ok = True
         elif do == "remove":
             try:
                 ok = await shelf.remove(package, loop)

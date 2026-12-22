@@ -7,19 +7,24 @@ import argparse
 import asyncio
 import logging
 
-from . import app, calendars, guardian, ha, hive, home, house, kept, media, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
+from . import app, calendars, defaults, guardian, ha, hive, home, house, kept, media, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
 
 
 async def main(run_hivemind=True):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s emkay-home %(levelname)s %(message)s")
     # the house's own requests in the house's network log, first: everything after is in it
     guardian.log_this_process()
-    house.seed_ovos_profile()
+    first = house.seed_ovos_profile()
     try:
         # what is installed by hand comes along in an update: ovos_core runs this (kept.py)
         kept.seed(settings.OVOS_CONFIG)
     except OSError as e:
         logging.getLogger("emkay-home").warning("skills installed by hand are not kept: %s", e)
+    try:
+        # what comes with the house now, also in a house from before
+        defaults.follow(first)
+    except (OSError, ValueError, KeyError) as e:
+        logging.getLogger("emkay-home").warning("the house's skills are left as they were: %s", e)
     hive.write_server_config()
     hive.allow_emkays()
     panel.prepare()
