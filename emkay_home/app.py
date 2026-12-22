@@ -489,6 +489,22 @@ class HouseInfo(Open):
                     "panel_api": f"https://{host}{port}/panel/"})
 
 
+class PeersCode(HouseInfo):
+    """For a paired Emkay (Bearer: its HiveMind key) that keeps a few skills
+    of its own and thinks with the house too (a Mark II as a hybrid): the
+    house's code, so it also borrows from the house like an Emkay that thinks
+    for itself – the house's music played by its own player (peers.py)."""
+    def get(self):
+        self.need_https()
+        if not hive.has_key(_bearer(self)):
+            raise tornado.web.HTTPError(401)
+        port = "" if settings.HTTPS_PORT == 443 else f":{settings.HTTPS_PORT}"
+        code = peers.join_code(f"https://{self.request.host_name}{port}")
+        if not code:
+            raise tornado.web.HTTPError(503, reason="the house isn't ready to share yet")
+        self.write({"code": code})
+
+
 class HomeNames(HouseInfo):
     """The house's home by name – rooms, devices, scenes – for a paired Emkay
     (Bearer: its HiveMind key) or the house page's login: Emkay Blocks offers
@@ -1099,6 +1115,7 @@ def make_app():
         (r"/api/speech-auth", SpeechAuth),
         (r"/api/assistant", Assistant),
         (r"/api/house-info", HouseInfo),
+        (r"/api/peers-code", PeersCode),
         (r"/api/home", HomeNames),
         (r"/api/home/summary", HomeSummary),
         (r"/api/peers", PeersEmkays),
