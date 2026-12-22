@@ -67,18 +67,47 @@ def prepare():
                 house.restart_ovos()        # it reads which skills to leave out when it starts
 
 
-#: installs what it is asked for by voice, on a yes from whoever is there
-STORE_BY_VOICE = "ovos-skill-store.emkay-voice"
+#: finds skills by voice. From 0.2.0 it asks the house for one (asks.py) where skills.installer.ask is set; before
+#: that it installed on a yes from whoever was there
+STORE_BY_VOICE, STORE_ASKS = "ovos-skill-store.emkay-voice", (0, 2)
 
 
 def no_store_by_voice(conf) -> bool:
-    """Only someone signed in may install in the house, and a voice isn't. So the store's skill isn't loaded here,
-    until it can ask the house (asks.py) instead of installing. Leaving out its intent alone wouldn't do: an Emkay
-    that sends a list of its own (blacklisted_intents) takes the place of the house's."""
-    off = conf.setdefault("skills", {}).setdefault("blacklisted_skills", [])
-    if STORE_BY_VOICE in off:
+    """Only someone signed in may install in the house, and a voice isn't. So the store's skill isn't loaded here
+    before it can ask the house (store_asks). Leaving out its intent alone wouldn't do: an Emkay that sends a list
+    of its own (blacklisted_intents) takes the place of the house's."""
+    skills = conf.setdefault("skills", {})
+    off = skills.setdefault("blacklisted_skills", [])
+    if (skills.get("installer") or {}).get("ask") or STORE_BY_VOICE in off:
         return False
     off.append(STORE_BY_VOICE)
+    return True
+
+
+def asking() -> bool:
+    return bool(((_load().get("skills") or {}).get("installer") or {}).get("ask"))
+
+
+def store_asks() -> bool:
+    """Let the store's skill in, once the one that is there asks: a house from before gets it with an update, and
+    only when ovos_core has said which version it has (kept.py). True when it is settled."""
+    if asking():
+        return True
+    conf = _load()
+    skills = conf.setdefault("skills", {})
+    from . import house, kept
+    there = kept.here(settings.OVOS_CONFIG).get("ovos-skill-store") or {}
+    version = tuple(int(n) for n in re.findall(r"\d+", str(there.get("version") or ""))[:2])
+    if version < STORE_ASKS:
+        return False
+    skills.setdefault("installer", {})["ask"] = True
+    skills["blacklisted_skills"] = [i for i in skills.get("blacklisted_skills") or [] if i != STORE_BY_VOICE]
+    try:
+        kept.write(_conf_path(), json.dumps(conf, indent=2))
+    except OSError as e:
+        LOG.warning("the store's skill stays off: %s", e)
+        return False
+    house.restart_ovos()
     return True
 
 

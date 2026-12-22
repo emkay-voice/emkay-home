@@ -75,6 +75,16 @@ def heard(message) -> None:
             _stand(site, room)
 
 
+def whose(message) -> str:
+    """The Emkay a message is about: who sent it, or – once OpenVoiceOS has turned it round – who it goes to."""
+    context = message.context or {}
+    for peers_ in (context.get("source"), context.get("destination")):
+        for peer in peers_ if isinstance(peers_, list) else [peers_]:
+            if isinstance(peer, str) and _way(peer) in _ways:
+                return _ways[_way(peer)]
+    return ""
+
+
 def nobody() -> None:
     """hivemind-core stopped: everyone comes again."""
     for d in (_here, _ways, _peer):

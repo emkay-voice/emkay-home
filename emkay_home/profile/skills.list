@@ -39,7 +39,7 @@ ovos-skill-fallback-learn>=0.1.1
 ovos-adventure-plugin-emkay-in-space
 ovos-skill-about-emkay
 ovos-skill-guardian>=0.1.5
-ovos-skill-store
+ovos-skill-store>=0.2.0
 ovos-skill-prospector
 ovos-skill-spelling
 ovos-skill-naptime

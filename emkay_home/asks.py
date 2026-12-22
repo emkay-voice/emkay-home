@@ -6,6 +6,11 @@ here instead. The house page shows who asks for what; yes, with the house's
 password, and the house installs it with its own control panel – the same way
 as from the store on the house page, held to what the house has (kept.py).
 
+By voice it is the same: "install the chess skill" said to an Emkay that thinks
+with the house. ovos-skill-store asks for it on the bus (`ovos.skills.ask`,
+where skills.installer.ask is set) instead of installing it, as anyone in the
+room can say yes, and hears how it went (`.done`) to say it where it was asked.
+
 Who asks is the name the house has for that key, not what the Emkay says of
 itself. Only what fits the house can be asked for. Kept in memory: after a
 restart an Emkay asks again.
@@ -19,7 +24,7 @@ import time
 
 import tornado.httpclient
 
-from . import kept, panel, settings
+from . import hive, kept, panel, settings
 
 LOG = logging.getLogger("emkay-home")
 PANEL = "http://127.0.0.1:8599"
@@ -27,6 +32,8 @@ PACKAGE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 #: how long it can be answered, and how long the answer can be read after
 WAIT, AFTER = 24 * 3600, 3600
 MOST, MOST_EACH = 20, 3
+ASK, DONE = "ovos.skills.ask", "ovos.skills.ask.done"
+_bus = {"bus": None}
 ASKS = {}       # secret id -> {"ref", "package", "by", "who", "state", "expires", "lines"}
 
 
@@ -106,7 +113,45 @@ def decide(ref: str, allow: bool) -> bool:
         a["task"] = asyncio.get_running_loop().create_task(_install(a))
     else:
         a.update(state="refused", expires=time.time() + AFTER)
+        _tell(a)
     return True
+
+
+# --- by voice -------------------------------------------------------------------
+
+def said(message) -> None:
+    """A skill in the house's OpenVoiceOS asks for a package, for whoever spoke."""
+    from . import emkays
+    data = message.data or {}
+    package = str(data.get("package") or "")
+    cid = emkays.whose(message)
+    who = next((c["name"] for c in hive.list_clients() if c["id"] == cid), "") or "Emkay Home"
+    try:
+        a = ASKS[ask(package, cid or "voice", who)]
+        a.update(message=message, name=str(data.get("name") or package)[:80])
+        status = "waiting"
+    except Refused as e:
+        status = str(e)
+    _bus["bus"].emit(message.response({"status": status, "package": package}))
+
+
+def _tell(a: dict) -> None:
+    """Asked for by voice: how it ended, to where it was asked."""
+    message = a.pop("message", None)
+    if message is not None and _bus["bus"] is not None:
+        _bus["bus"].emit(message.forward(DONE, {"package": a["package"], "name": a["name"], "status": a["state"]}))
+
+
+async def listen() -> None:
+    """Hear what is asked for by voice, and let the store's skill in once it asks (panel.py)."""
+    from ovos_bus_client import MessageBusClient
+    loop = asyncio.get_running_loop()
+    bus = MessageBusClient(host="127.0.0.1", port=8181)
+    bus.on(ASK, lambda m: loop.call_soon_threadsafe(said, m))
+    bus.run_in_thread()
+    _bus["bus"] = bus
+    while not panel.store_asks():
+        await asyncio.sleep(30)
 
 
 async def _panel(path: str, body=None) -> dict:
@@ -146,4 +191,6 @@ async def _install(a: dict, every: float = 1.5) -> None:
         LOG.warning("%s could not be installed: %s", a["package"], e)
         a["lines"].append(str(e))
     a.update(state=state, at=time.time(), expires=time.time() + AFTER)
+    if state == "done":
+        _tell(a)        # one that failed can be tried again on the house page
     LOG.info("%s, asked for by %s: %s", a["package"], a["who"], state)

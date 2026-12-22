@@ -88,3 +88,34 @@ def test_no_is_no(monkeypatch):
     ref = asks.waiting()[0]["ref"]
     assert asks.decide(ref, False) and not asks.decide(ref, True)
     assert asks.answer_of(a, "kitchen")["state"] == "refused" and not asks.waiting() and not asked
+
+
+def test_by_voice(monkeypatch):
+    """Said to an Emkay that thinks with the house: asked, answered on the house page, and told where it was said."""
+    import types
+    from emkay_home import emkays, hive
+    sent = []
+
+    class Said:
+        def __init__(self, data, **context):
+            self.data, self.context = data, context
+
+        def response(self, data):
+            return ("answer", data)
+
+        def forward(self, msg_type, data):
+            return (msg_type, data)
+    monkeypatch.setitem(asks._bus, "bus", types.SimpleNamespace(emit=sent.append))
+    monkeypatch.setattr(hive, "list_clients", lambda: [{"id": "k1", "name": "Kitchen"}])
+    monkeypatch.setitem(emkays._ways, "E::1::Kitchen", "k1")
+    here = Said({"package": "ovos-skill-chess", "name": "Chess"}, source="skills", destination=["E::1::Kitchen::abc"])
+    asks.said(here)
+    assert sent.pop() == ("answer", {"status": "waiting", "package": "ovos-skill-chess"})
+    w = asks.waiting()[0]
+    assert w["who"] == "Kitchen" and w["package"] == "ovos-skill-chess"
+    asks.decide(w["ref"], False)
+    assert sent == [(asks.DONE, {"package": "ovos-skill-chess", "name": "Chess", "status": "refused"})]
+    asks.said(Said({"package": "ovos-skill-old", "name": "Old"}))
+    assert sent[-1][1]["status"] == "unfit"
+    asks.said(Said({"package": "ovos-skill-chess"}))       # to the house itself
+    assert asks.waiting()[-1]["who"] == "Emkay Home"

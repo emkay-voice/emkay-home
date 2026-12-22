@@ -51,12 +51,12 @@ def everything() -> list:
     by_hand = {kept.canon(i["name"]): i for i in kept.load(settings.OVOS_CONFIG)["items"]}
     left_out = {kept.canon(n) for n in kept.missing(settings.OVOS_CONFIG)}
     own = {kept.canon(s["name"]): s for s in skills.all_skills()}
-    out, new = [], set(defaults.new())
+    out, new, asking = [], set(defaults.new()), panel.asking()
     here = kept.here(settings.OVOS_CONFIG)
     for name, p in here.items():
         if name in _gone and name not in own:
             continue
-        if panel.STORE_BY_VOICE in p["ids"]:        # not to be turned on in a house (panel.py)
+        if panel.STORE_BY_VOICE in p["ids"] and not asking:     # not to be turned on in a house (panel.py)
             continue
         s = own.pop(name, None)
         # taken away here, but in OpenVoiceOS' container until that is made anew (skills.remove)
@@ -91,7 +91,7 @@ def turn(package: str, on: bool) -> bool:
     """On or off: the blacklist, for the next start, and OpenVoiceOS told on the bus, for now. One that was off
     when OpenVoiceOS started isn't loaded, and it reads the blacklist only then: it is started again."""
     s = _one(package)
-    if s is None or not s["ids"] or (on and panel.STORE_BY_VOICE in s["ids"]):
+    if s is None or not s["ids"]:
         return False
     for i in s["ids"]:
         skills._blacklist(i, not on)
