@@ -9,7 +9,7 @@ description = "Emkay Home – the OpenVoiceOS for the house that Emkays are sate
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"
-dependencies = ["hivemind-core", "segno>=1.6", "tornado"]
+dependencies = ["hivemind-core", "ovos-bus-names>=0.1.0a1", "segno>=1.6", "tornado"]
 
 [project.urls]
 Homepage = "https://emkay.ai"

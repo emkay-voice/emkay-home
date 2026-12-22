@@ -6,6 +6,9 @@ hivemind-core==5.3.16a1
 # the page (tornado comes with hivemind-core)
 segno>=1.6
 
+# what a paired Emkay may send, under its old and its ovos.* name (emkay_home/hive.py)
+ovos-bus-names>=0.1.0a1
+
 # the house and its Emkays in Home Assistant (emkay_home/ha.py); it brings
 # ovos-bus-client and ovos-plugin-manager
 ovos-phal-plugin-ha-link>=0.1.4
