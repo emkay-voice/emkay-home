@@ -51,9 +51,29 @@ def test_a_house_from_before_asks_the_lender_too(the_house):
     (path / "skills.list").write_text("ovos-skill-later\n")
     assert music.asks_the_lender()
     conf = json.loads((path / "mycroft.conf").read_text())
-    assert conf == {"lang": "da-dk", "media_providers": {"peer": {"here": True}}}
+    assert conf == {"lang": "da-dk", "media_providers": {"peer": {"here": True}},
+                    "intents": {"ovos-ocp-pipeline-plugin": {"max_timeout": 5}}}
     assert "ovos-media-provider-peer>=0.3.0" in (path / "skills.list").read_text()
     assert not music.asks_the_lender()
     # turned off by hand it stays off
-    (path / "mycroft.conf").write_text('{"media_providers": {"peer": {"here": false}}}')
+    (path / "mycroft.conf").write_text('{"media_providers": {"peer": {"here": false}},'
+                                       ' "intents": {"ovos-ocp-pipeline-plugin": {"max_timeout": 9}}}')
     assert not music.asks_the_lender()
+
+
+def test_no_screen_is_said_at_once(the_house):
+    _, sent, _ = the_house
+    music.no_screen(Message("gui.status.request"))
+    assert (sent[0].msg_type, sent[0].data) == ("gui.status.request.response", {"connected": False})
+
+
+def test_done_searching_is_said_once_more(the_house):
+    import time
+    _, sent, _ = the_house
+    music.done(Message("ovos.common_play.skill.search_end", {"skill_id": "a"}, {"destination": ["E::tablet::s1"]}))
+    assert not sent
+    time.sleep(0.5)
+    assert [m.data for m in sent] == [{"skill_id": "a", "again": True}] and "destination" not in sent[0].context
+    music.done(sent[0])
+    time.sleep(0.4)
+    assert len(sent) == 1
