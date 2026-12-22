@@ -7,9 +7,8 @@ Emkay itself: open the page, tap here and there, and you're up.
 > **Status: early alpha.** Docker compose with OVOS, hivemind-core and the
 > house page; "Add an Emkay" with a QR code; the house's own certificate;
 > Emkay itself served from the house; speech in the house; in all of Emkay's
-> languages. Three ways to get one: [one line](#on-a-linux-machine), a
-> [Home Assistant app](#in-home-assistant), or an
-> [image for an SD card, a stick or a disk](#an-image-for-a-raspberry-pi-or-an-old-pc).
+> languages. There are [five ways to get one](#get-it): one line, a Raspberry Pi
+> image, a PC image, a Home Assistant app, or on the computer you already have.
 > Background and decisions: [emkay-voice/emkay#33](https://github.com/emkay-voice/emkay/issues/33).
 
 ## What it is
@@ -34,17 +33,16 @@ Emkay Home:
 
 ## Get it
 
-The house needs a machine that is always on. Choose the way that fits what you have –
-it is the same Emkay Home:
+Five ways to the same house. Pick the one that fits the machine you have; each has its own
+guide on [emkay.ai/home](https://emkay.ai/home/), step by step.
 
-| You have | Take | |
+| | For | Guide |
 |---|---|---|
-| A machine with Linux: a Raspberry Pi, a server, a VM or an LXC container | [One line in a terminal](#on-a-linux-machine) | The most tried, and updated first |
-| Home Assistant OS or Supervised | [The Home Assistant app](#in-home-assistant) | Installed and updated from Home Assistant |
-| A Raspberry Pi or an old PC with nothing on it | [An image to write to a card, a stick or a disk](#an-image-for-a-raspberry-pi-or-an-old-pc) | No terminal at all; the newest and least tried |
-
-Not sure? With Home Assistant on a machine that has power to spare, take the app. Otherwise
-the one line. [emkay.ai/home](https://emkay.ai/home/) explains it too.
+| [One line in a terminal](#on-a-linux-machine) | A Linux machine that is always on: a Raspberry Pi, an old PC, a VM or a Proxmox container | [line](https://emkay.ai/home/line/) |
+| [Raspberry Pi image](#an-image-for-a-raspberry-pi-or-an-old-pc) | A Raspberry Pi 4 or 5 with nothing on it – no terminal | [pi](https://emkay.ai/home/pi/) |
+| [PC or VM image](#an-image-for-a-raspberry-pi-or-an-old-pc) | An old PC, a mini PC or a virtual machine – no terminal | [pc](https://emkay.ai/home/pc/) |
+| [Home Assistant app](#in-home-assistant) | Home Assistant OS or Supervised, on a machine with power to spare | [ha-app](https://emkay.ai/home/ha-app/) |
+| [On Windows, Mac or Linux](#on-the-computer-you-already-have) | The computer you already have – good for trying it | [app](https://emkay.ai/home/app/) |
 
 ### In Home Assistant
 
@@ -69,6 +67,12 @@ machine, open `http://emkay-home.local`, and the page shows the house getting re
 These are early: the first start fetches the house from the internet, a PC needs a cable to
 the router, and the PC image can't be updated yet other than by writing a new one. Images with
 everything in them, that work without the internet and update with a way back, are being made.
+
+### On the computer you already have
+
+[emkay-home-portable](https://github.com/emkay-voice/emkay-home-portable) has *Start Emkay Home*
+and *Stop Emkay Home* for Windows, macOS and Linux: unzip and double-click. When the computer
+sleeps, so does the house.
 
 ### On a Linux machine
 
