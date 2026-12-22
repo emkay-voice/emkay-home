@@ -17,13 +17,23 @@ emits:
   ovos.emkay_terminal.resize:
     when: "the terminal's window changed size"
     data: '{sid, cols, rows}'
+  ovos.emkay_terminal.{name}:
+    when: "the messages above: what a page's terminal does, by its name (open, input, resize, alive, close)"
   ovos.ha_link.satellite.forget:
     when: 'an Emkay was removed from the house: its device goes from Home Assistant'
     data: '{id}'
   ovos.peers.house.pair.response:
     when: answers ovos.peers.house.pair
     data: '{code, seconds}'
+  skillmanager.list:
+    when: "the house page shows the skills, or turns one on: which of them are running"
 listens:
+  gui.interaction:
+    does: 'a tap on an Emkay''s screen, on to the skill in the house that showed it'
+  mycroft.skills.list:
+    does: 'answers skillmanager.list: which skills are running, for the house page'
+  ovos.emkay_home.{name}:
+    does: 'the messages below: what the control panel''s pages of the house ask for, by name'
   ovos.emkay_home.about.status:
     does: 'control panel''s "About Emkay Home" page: the house''s version and what it runs'
   ovos.emkay_home.assistant.get:
