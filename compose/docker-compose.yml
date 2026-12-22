@@ -5,8 +5,8 @@
 #
 # Then open http://<this machine>/ in a browser.
 #
-# OVOS is ovos-docker's own images (smartgic/ovos-*), as its "server"
-# compose runs them – no microphone or speaker in the house; the Emkays are
+# OVOS is ovos-docker's own images (smartgic/ovos-*; ovos-core with the house's
+# skills put in, core/Dockerfile), as its "server" compose runs them – no microphone or speaker in the house; the Emkays are
 # the ears and the voice. Emkay Home adds hivemind-core with the house page
 # (emkay_home) and Caddy in front, for one https address.
 # Everything uses the host's network, like ovos-docker.
@@ -62,12 +62,15 @@ services:
   ovos_core:
     <<: *hardened
     container_name: ovos_core
-    image: docker.io/smartgic/ovos-core:${OVOS_VERSION:-alpha}
-    # ovos-docker's entrypoint installs skills.list only when it differs from
-    # the copy it keeps in ~/.local/state – a volume here – but the skills are
-    # installed in the container. A new container (a new image) kept the copy
-    # and lost the skills, so the house ran with none. The copy is forgotten
-    # once in each new container, so its first start installs them again.
+    image: ghcr.io/emkay-voice/emkay-home-core:${EMKAY_HOME_VERSION:-latest}
+    build:
+      context: ..
+      dockerfile: core/Dockerfile
+    # The house's skills are in the image. ovos-docker's entrypoint installs
+    # skills.list when it differs from the copy it keeps in ~/.local/state – a
+    # volume here – while what was added to the list is installed in the
+    # container. The copy is forgotten once in each new container, so its first
+    # start sees to what isn't in the image (emkay-kept.py), and makes it again.
     # Beside it, Emkay Terminal for the house's page: only while Emkay Dev is on
     # (emkay-terminal.until, emkay_home/terminal.py), installed the first time.
     # And what was installed by hand, from the store or in the terminal: installed

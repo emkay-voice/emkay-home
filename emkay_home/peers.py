@@ -34,7 +34,7 @@ import json
 import logging
 import time
 
-from . import settings
+from . import kept, settings
 
 LOG = logging.getLogger("emkay-home")
 _peers = {"plugin": None, "bus": None}
@@ -43,6 +43,8 @@ _peers = {"plugin": None, "bus": None}
 STORE = settings.DATA / "peers-store"
 STORE_USER = "emkay"
 CODE_PREFIX = "OVOS-PEERS-HOUSE-1:"
+#: in ovos_core, not here: kept.py says whether it is
+BUILD_BUDDY = "ovos-skill-build-buddy"
 
 
 def config() -> dict:
@@ -67,6 +69,10 @@ def config() -> dict:
     if _has("ovos_phal_plugin_network_scanner"):
         offer += ["ovos.netscan", "ovos.presence", "ovos.internet"]
         groups.update({"ovos.netscan": ["read"], "ovos.presence": ["read"], "ovos.internet": ["read"]})
+    if BUILD_BUDDY in kept.here(settings.OVOS_CONFIG):
+        # LEGO's and IKEA's instructions, which a web page may not read
+        offer.append("ovos.build_buddy")
+        groups["ovos.build_buddy"] = ["read"]
     if assistant.on():
         offer.append("ovos.persona")
         groups["ovos.persona"] = ["read"]
@@ -82,8 +88,17 @@ def _has_calendar() -> bool:
     return _has("ovos_phal_plugin_calendar")
 
 
+async def follow_skills(seconds=30) -> None:
+    """A skill that others may borrow from came or went in ovos_core: lend it, or stop."""
+    while True:
+        await asyncio.sleep(seconds)
+        plugin = _peers["plugin"]
+        if plugin is not None and plugin.config.get("offer") != config()["offer"]:
+            lend_again()
+
+
 def lend_again() -> None:
-    """What the house lends changed (the assistant on or off): tell the Emkays."""
+    """What the house lends changed (the assistant on or off, a skill came or went): tell the Emkays."""
     plugin = _peers["plugin"]
     if plugin is None:
         return
@@ -245,7 +260,7 @@ def emkays() -> list:
 
 
 #: everything the house may lend: a removed Emkay may use none of it
-LENT = ("ovos.home", "ovos.persona", "ovos.calendar", "ovos.lists", "ovos.media", "ovos.media.output")
+LENT = ("ovos.home", "ovos.persona", "ovos.calendar", "ovos.lists", "ovos.media", "ovos.media.output", "ovos.build_buddy")
 
 
 def _set_permit(plugin, device, groups, offers=("ovos.home",)):
