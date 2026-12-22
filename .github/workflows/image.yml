@@ -133,7 +133,6 @@ jobs:
         with:
           images: ghcr.io/emkay-voice/${{ matrix.image }}
           tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
             type=sha
       - uses: docker/build-push-action@v6
@@ -150,3 +149,24 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  # `latest` for all of them together, once every one is there. A house that is updated
+  # while they are being built gets the parts of one version, never a new one beside an
+  # old one – that lost the skills a house had installed itself (22 December).
+  latest:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Every image is latest now
+        env:
+          IMAGES: ${{ github.event_name == 'schedule' && 'emkay-home-core' || 'emkay-home emkay-home-core emkay-home-panel emkay-home-speech' }}
+        run: |
+          tag="sha-${GITHUB_SHA::7}"
+          for i in $IMAGES; do docker buildx imagetools inspect "ghcr.io/emkay-voice/$i:$tag" > /dev/null; done
+          for i in $IMAGES; do docker buildx imagetools create -t "ghcr.io/emkay-voice/$i:latest" "ghcr.io/emkay-voice/$i:$tag"; done
