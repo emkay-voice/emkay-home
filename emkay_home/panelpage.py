@@ -168,6 +168,11 @@ def front() -> dict:
             "skills": len(there) if there else None,
             "fits": sum(1 for p in (checked.get("packages") or {}).values() if p.get("fits")) if checked else None,
             "devices": the_home.get("devices", 0), "rooms": the_home.get("rooms", 0),
+            # the hubs and brands the home can use, Home Assistant among them (ovos-PHAL-plugin-home)
+            "hubs": sorted(({"id": b["name"], "name": b["display_name"], "status": b["status"],
+                             "on": b["paired"] or b["status"] in ("ok", "error"), "pairs": b.get("pairs", False),
+                             "needs": b.get("settings", []), "hosts": b.get("hosts", [])} for b in the_home.get("brands", [])),
+                           key=lambda b: b["name"].lower()),
             "assistant": (assistant.status().get("model") or a["model"] or "") if a["where"] == "server" else ""}
 
 

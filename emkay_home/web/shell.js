@@ -163,24 +163,113 @@ async function openFromPanel(what) {
 }
 
 /** A tile's pages as a list: each a row with its name and how it is – drawn as the panel's own menu. */
-async function hub(id, title, rows) {
+async function list(id, title, make, back = () => void openFront()) {
+  const rows = make();
   const nav = await panel.nav();
   const byId = new Map(nav.pages.map((p) => [p.id, p]));
   const pages = [];
   const opens = {};
+  const again = () => void list(id, title, make, back);
   for (const r of rows) {
-    const p = byId.get(r.id);
+    const p = byId.get(r.page ?? r.id);
     if (!p && !r.open) continue;      // that part isn't in this house
     pages.push({ ...p, id: r.id, key: r.label ? undefined : p.key, label: r.label ?? p.label, icon: r.icon ?? p?.icon, from: r.line || undefined, group: r.group ?? "everyday", described: true });
-    opens[r.id] = r.open ?? (() => void settings.page({ ...p, label: r.label ?? p.label, key: r.label ? undefined : p.key }, () => void hub(id, title, rows)));
+    opens[r.id] = r.open ? () => void r.open(again) : () => void settings.page({ ...p, label: r.label ?? p.label, key: r.label ? undefined : p.key }, again);
   }
-  const list = lib.menuOf(panel, { groups: [{ id: "everyday" }, { id: "more", label: " " }], pages, pinned: [] }, words,
-    { lang: lang(), favourites: false, onOpen: (p) => opens[p.id]() });
-  host.showPage(list, { id, title, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: () => void openFront() });
+  // the groups in the order their first rows come; "everyday" has no heading
+  const groups = [...new Set(pages.map((p) => p.group))].map((g) => ({ id: g, label: g }));
+  const el = lib.menuOf(panel, { groups, pages, pinned: [] }, words, { lang: lang(), favourites: false, onOpen: (p) => opens[p.id]() });
+  host.showPage(el, { id, title, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back });
 }
 
+// the hubs the home uses – Home Assistant, openHAB, Homey, Hue and the rest – each alike: its name and how it is
+const hubLine = (b) => (b.status === "ok" ? t("front.connected") : b.status === "error" ? t("front.hub.error")
+  : b.on ? words["home.brandstatus.starting"] || "…" : t("front.hub.not_paired"));
+/** A hub's own page: how it is, and only what that hub needs – a button that finds it, or its address and key.
+ * Home Assistant has a page of its own, with its own login. */
+async function openHub(b, back) {
+  if (b.id === "homeassistant") return settings.page({ id: "emkay-home-ha", path: "/emkay-home-ha", label: b.name }, back);
+  // the words are the home's own page's (ovos-PHAL-plugin-home), in all its languages
+  const said = (await panel.page("home", lang()).catch(() => null))?.strings ?? {};
+  const h = (key) => said[key] ?? words[key] ?? "";
+  const page = el("div", "cp-page house-hub");
+  const card = el("div", "card");
+  const state = el("p", "house-state");
+  const msg = el("p", "cp-msg");
+  msg.setAttribute("role", "status");
+  msg.hidden = true;
+  const say = (text, bad) => { msg.textContent = text; msg.className = bad ? "cp-msg bad" : "cp-msg"; msg.hidden = !text; };
+  const draw = () => {
+    state.classList.toggle("house-bad", b.status === "error");
+    state.classList.toggle("house-quiet", b.status !== "ok" && b.status !== "error");
+    state.textContent = [hubLine(b), ...b.hosts].join(" · ");
+  };
+  /** Do it, say how it went, and look at the hub again. */
+  const run = async (body, done) => {
+    const all = page.querySelectorAll("button, input");
+    for (const x of all) x.disabled = true;
+    say("…");
+    const got = await api("/api/hub", body).catch(() => null);
+    for (const x of all) x.disabled = false;
+    if (got?.ok) say(done);
+    else say(h(got?.error) || words["emkay-home.err.failed"] || t("store.no_answer"), true);
+    how = (await api("/api/front").catch(() => null)) ?? how;
+    b = how?.hubs.find((x) => x.id === b.id) ?? b;
+    draw();
+    return !!got?.ok;
+  };
+  const button = (label, go, cls = "") => {
+    const x = Object.assign(el("button", cls, label), { type: "button" });
+    x.addEventListener("click", go);
+    return x;
+  };
+  card.append(state);
+  if (b.pairs) card.append(button(h("home.brand.pair"), () => void run({ do: "pair", id: b.id }, h("home.brand.paired")), "house-yes"));
+  if (b.needs.length) {
+    const form = el("form");
+    const fields = {};
+    for (const n of b.needs) {
+      const label = el("label", "", h(`home.connect.${n}`));
+      fields[n] = Object.assign(el("input"), { type: n === "key" ? "password" : "text", autocomplete: "off", name: n });
+      label.append(fields[n]);
+      form.append(label);
+      const hint = h(`home.connect.${n}.hint`);
+      if (hint) form.append(el("p", "hint", hint));
+    }
+    const send = Object.assign(el("button", b.pairs ? "" : "house-yes", h("home.connect.button")), { type: "submit" });
+    form.append(send);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (await run({ do: "connect", brand: b.id, ...Object.fromEntries(Object.entries(fields).map(([n, x]) => [n, x.value.trim()])) }, t("front.connected"))) {
+        for (const x of Object.values(fields)) x.value = "";
+      }
+    });
+    card.append(form);
+  }
+  card.append(msg);
+  page.append(card);
+  if (b.on) {
+    let sure = false;
+    const forget = button(h("home.brand.unpair"), async () => {
+      if (!sure) { sure = true; forget.textContent = h("home.brand.unpair.sure"); return; }
+      if (await run({ do: "forget", id: b.id }, "")) back();
+    });
+    page.append(forget);
+  }
+  draw();
+  // pairing waits for a button on the hub: the page follows how it is
+  const timer = setInterval(async () => {
+    if (document.hidden) return;
+    how = (await api("/api/front").catch(() => null)) ?? how;
+    b = how?.hubs.find((x) => x.id === b.id) ?? b;
+    draw();
+  }, 4000);
+  host.showPage(page, { id: `hub:${b.id}`, title: b.name, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back, onClose: () => clearInterval(timer) });
+}
+const hubRow = (b, group) => ({ id: `hub-${b.id}`, page: b.id === "homeassistant" ? "emkay-home-ha" : "home", label: b.name, line: hubLine(b), group, open: (back) => openHub(b, back) });
+
 const hubs = {
-  skills: () => hub("house-skills", w("nav.skills") || "Skills", [
+  skills: () => list("house-skills", w("nav.skills") || "Skills", () => [
     { id: "store", label: t("front.get"), icon: "/static/nav/library.svg", line: how?.fits ? t("front.fits", { n: how.fits }) : "", open: () => void openStore() },
     { id: "blocks", label: t("front.make"), icon: "/static/nav/page-skill.svg", line: "Emkay Blocks", open: () => void openFromPanel("house.blocks") },
     { id: "skills", label: t("front.installed"), line: how?.skills ? String(how.skills) : "" },
@@ -189,13 +278,16 @@ const hubs = {
   home: async () => {
     const nav = await panel.nav();
     const rest = nav.pages.filter((p) => p.group === "home" && p.id !== "home").map((p) => ({ id: p.id }));
-    return hub("house-home", (await pageName("home")), [
+    return list("house-home", (await pageName("home")), () => [
       { id: "home", label: t("front.devices"), line: how?.devices ? t("front.home.n", { devices: how.devices, rooms: how.rooms }) : "" },
-      { id: "emkay-home-ha", line: how ? (t(how.house.ha ? "front.connected" : "front.home.none")) : "" },
       ...rest,
+      ...((how?.hubs ?? []).filter((b) => b.on).map((b) => hubRow(b, "Hubs"))),
+      { id: "add-hub", page: "home", label: t("front.hub.add"), icon: "/static/nav/more.svg", group: "Hubs",
+        line: (how?.hubs ?? []).filter((b) => !b.on).map((b) => b.name).join(", "),
+        open: (back) => list("house-hubs", t("front.hub.add"), () => (how?.hubs ?? []).filter((b) => !b.on).map((b) => hubRow(b)), back) },
     ]);
   },
-  "emkay-home-speech": () => hub("house-talk", t("front.talk"), [
+  "emkay-home-speech": () => list("house-talk", t("front.talk"), () => [
     { id: "emkay-home-speech", line: how ? first(w(`emkay-home.house.${how.house.speech}`)) : "" },
     { id: "emkay-home-assistant", line: how ? how.assistant || t("front.off") : "" },
   ]),
@@ -204,6 +296,9 @@ async function pageName(id) {
   const p = (await panel.nav()).pages.find((x) => x.id === id);
   return (p?.key && words[p.key]) || p?.label || id;
 }
+
+/** The pages under the tiles. */
+const PLACED = new Set(["emkay-home", "emkay-home-house", "skills", "emkay-home-skills", "emkay-home-speech", "emkay-home-assistant", "emkay-home-guardian", "emkay-home-ha"]);
 
 /** How a pinned page is shown on the front. The three that have their place inside another tile are left out. */
 const TILES = {
@@ -227,6 +322,8 @@ settings = lib.createSettings(host, {
   }),
   around: front,
   tile: (p) => TILES[p.id]?.() ?? null,
+  // "Everything else" is what isn't under a tile already; the whole panel, its last row, has it all
+  leaveOut: (p) => p.group === "home" || PLACED.has(p.id),
   // the panel's own pages, in a page of this one's look, from the panel's own port (its pages want its root)
   frameInPage: true,
   frameUrl: (path) => `${panelBase()}/${String(path).replace(/^\//, "")}`,

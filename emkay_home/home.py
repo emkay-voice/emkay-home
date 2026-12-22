@@ -120,7 +120,7 @@ def names() -> dict:
 ASKS = ("get", "find", "set", "scene.activate", "device.get", "room.get")
 
 
-async def ask(msg_type: str, data: dict) -> dict:
+async def ask(msg_type: str, data: dict, timeout: float = 8) -> dict:
     """Ask the home on the house's bus, as a skill there would: its answer."""
     bus = _home["bus"]
     if bus is None:
@@ -128,7 +128,7 @@ async def ask(msg_type: str, data: dict) -> dict:
     from ovos_bus_client.message import Message
 
     def wait():
-        answer = bus.wait_for_response(Message(msg_type, data), f"{msg_type}.response", timeout=8)
+        answer = bus.wait_for_response(Message(msg_type, data), f"{msg_type}.response", timeout=timeout)
         return answer.data if answer else {"ok": False, "error": "no_answer"}
     return await asyncio.get_running_loop().run_in_executor(None, wait)
 
