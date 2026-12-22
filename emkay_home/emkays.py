@@ -163,8 +163,11 @@ def everything() -> dict:
     for e in peers.emkays():
         out.append({"id": PEER + e["id"], "name": e["name"], "how": "self", "here": e["online"], "seen": None,
                     "control": e["control"], "say": e["online"] and e["id"] in talks})
+    from . import deliver
+    off = deliver.quiet()
     for e in out:
         e["room"] = _room(site_of(e["id"]))
+        e["reminders"] = e["id"] not in off
     return {"emkays": sorted(out, key=lambda e: e["name"].lower()), "rooms": rooms(), "home": home._home["plugin"] is not None}
 
 
@@ -194,14 +197,27 @@ def say(cid: str, text: str) -> bool:
             return False
         bus.emit(Message("ovos.intercom.message", {"text": text}, {"peers_to": device, "peers_send": "emkay-home"}))
         return True
-    peer = _peer.get(cid)
-    if not peer:
+    return _down(cid, {"utterance": text, "expect_response": False})
+
+
+def _down(cid: str, data: dict) -> bool:
+    """A sentence for one Emkay that thinks in the house, and not on the house's own bus: then the house's speaker
+    would say it too."""
+    bus, peer = _bus["bus"], _peer.get(cid)
+    if bus is None or not peer:
         return False
-    # for that Emkay only, and not on the house's own bus: then the house's speaker would say it too
+    from ovos_bus_client.message import Message
     bus.emit(Message("hive.send.downstream", {"msg_type": "bus", "peer": peer, "payload": {
-        "type": "speak", "data": {"utterance": text, "expect_response": False},
+        "type": "speak", "data": data,
         "context": {"source": "emkay-home", "destination": [peer], "session": {"session_id": peer.rsplit("::", 1)[-1]}}}}))
     return True
+
+
+def hand(cid: str, message) -> bool:
+    """What the house says by itself, said on this Emkay (deliver.py)."""
+    if str(cid).startswith(PEER):
+        return say(cid, message.data.get("utterance"))
+    return _down(cid, dict(message.data))
 
 
 def forget(cid: str) -> None:

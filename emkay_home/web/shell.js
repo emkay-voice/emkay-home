@@ -408,6 +408,14 @@ function openEmkay(e, house, back) {
     label.append(control, el("span", "", t("emkays.control")));
     about.append(label, el("p", "hint", t("emkays.control.hint")));
   }
+  let reminders = null;
+  if (e.how !== "code") {
+    const label = el("label", "house-tick");
+    reminders = Object.assign(el("input"), { type: "checkbox" });
+    reminders.addEventListener("change", () => void run({ do: "reminders", on: reminders.checked }));
+    label.append(reminders, el("span", "", t("emkays.reminders")));
+    about.append(label, el("p", "hint", t("emkays.reminders.hint")));
+  }
   let sure = false;
   const away = button(w("emkay-home.list.remove"), async () => {
     if (!sure) { sure = true; away.textContent = t("skill.remove.sure"); return; }
@@ -419,6 +427,7 @@ function openEmkay(e, house, back) {
     say.hidden = !e.say;
     if (name && document.activeElement !== name) name.value = e.name;
     if (control) control.checked = !!e.control;
+    if (reminders) reminders.checked = e.reminders !== false;
     if (room && other.hidden) {
       room.replaceChildren(new Option(t("emkays.room.none"), ""), ...house.rooms.map((r) => new Option(r.name, r.id)), new Option(t("emkays.room.new"), "+"));
       room.value = e.room || "";
