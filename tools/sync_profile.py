@@ -39,6 +39,7 @@ BROWSER_ONLY = {
     "ovos-skill-homescreen",
     "ovos-skill-my-devices",
     "ovos-skill-autovolume",
+    "ovos-skill-inside-voice",
     "ovos-skill-ludo",
     "ovos-skill-yatzy",
     "ovos-skill-drawing",
