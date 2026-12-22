@@ -485,6 +485,11 @@ in Home Assistant:
   [ovos-assist-pipeline-plugin](https://github.com/emkay-voice/ovos-assist-pipeline-plugin),
   so what Home Assistant's Assist knows ("turn off the light on the stairs")
   goes to Home Assistant, from every Emkay.
+- **Assist can be Emkay.** The house can be chosen as the one who answers in
+  Home Assistant's Assist – the button, the app on the phone, Home Assistant's
+  Voice speakers – with all its skills
+  ([how](https://github.com/emkay-voice/ha-ovos-integration#emkay-in-assist)).
+  It takes version 0.10.0 of the integration.
 
 It runs [ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link)
 in `emkay_home` (`emkay_home/ha.py`), on the house's bus. The Emkays may put

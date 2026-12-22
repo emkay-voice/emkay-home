@@ -210,6 +210,14 @@ def is_loopback(host):
         return False
 
 
+def reached_by(host):
+    """The house's own address, for a device on the network: the name it was opened by. Not a loopback name;
+    and Home Assistant may be opened from outside, by a name that isn't the house's."""
+    if is_loopback(host) or (settings.SUPERVISOR_TOKEN and not may_have_certificate(host)):
+        return lan_ip()
+    return host
+
+
 def may_have_certificate(name):
     """Whether Caddy may make a certificate for this name (its on-demand "ask"):
     the house's own addresses and names, never a public one."""

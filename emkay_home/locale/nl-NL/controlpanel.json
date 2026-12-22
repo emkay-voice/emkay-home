@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "De spraak van Home Assistant antwoordt niet. De Emkays doen het zolang zelf.",
  "emkay-home.err.speech_ha": "De spraak van Home Assistant antwoordt nu niet.",
  "emkay-home.assistant.models_label": "Modellen op de server",
+ "emkay-home.ha.assist": "Emkay kan ook antwoorden in Assist van Home Assistant: Instellingen → Spraakassistenten, en kies Emkay Home als gespreksagent.",
  "emkay-home.ha.confirm": "Het huis loskoppelen van Home Assistant? De Emkays blijven daar tot je ze in Home Assistant verwijdert.",
  "emkay-home.err.ha_url": "Dat is geen adres van Home Assistant – of koppel eerst los.",
  "emkay-home.lang.page_title": "Taal en plaats",

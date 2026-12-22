@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "La voce di Home Assistant non risponde. Nel frattempo gli Emkay fanno da soli.",
  "emkay-home.err.speech_ha": "La voce di Home Assistant non risponde in questo momento.",
  "emkay-home.assistant.models_label": "Modelli sul server",
+ "emkay-home.ha.assist": "Emkay può rispondere anche in Assist di Home Assistant: Impostazioni → Assistenti vocali, e scegli Emkay Home come agente di conversazione.",
  "emkay-home.ha.confirm": "Scollegare la casa da Home Assistant? Gli Emkay restano lì finché non li elimini in Home Assistant.",
  "emkay-home.err.ha_url": "Questo non è un indirizzo di Home Assistant, oppure scollega prima.",
  "emkay-home.lang.page_title": "Lingua e luogo",

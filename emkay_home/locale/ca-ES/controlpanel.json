@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "La veu de Home Assistant no respon. Mentrestant, els Emkay ho fan ells mateixos.",
  "emkay-home.err.speech_ha": "La veu de Home Assistant no respon ara mateix.",
  "emkay-home.assistant.models_label": "Models al servidor",
+ "emkay-home.ha.assist": "Emkay també pot respondre a Assist de Home Assistant: Configuració → Assistents de veu, i tria Emkay Home com a agent de conversa.",
  "emkay-home.ha.confirm": "Vols desconnectar la casa de Home Assistant? Els Emkays s'hi queden fins que els esborris a Home Assistant.",
  "emkay-home.err.ha_url": "Aquesta no és una adreça de Home Assistant, o desconnecta primer.",
  "emkay-home.lang.page_title": "Idioma i lloc",

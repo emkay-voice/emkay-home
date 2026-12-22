@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "Die Sprache von Home Assistant antwortet nicht. Die Emkays machen es solange selbst.",
  "emkay-home.err.speech_ha": "Die Sprache von Home Assistant antwortet gerade nicht.",
  "emkay-home.assistant.models_label": "Modelle auf dem Server",
+ "emkay-home.ha.assist": "Emkay kann auch in Assist von Home Assistant antworten: Einstellungen → Sprachassistenten, und dort Emkay Home als Konversationsagent wählen.",
  "emkay-home.ha.confirm": "Das Haus von Home Assistant trennen? Die Emkays bleiben dort, bis du sie in Home Assistant löschst.",
  "emkay-home.err.ha_url": "Das ist keine Adresse für Home Assistant – oder trenne zuerst.",
  "emkay-home.lang.page_title": "Sprache und Ort",

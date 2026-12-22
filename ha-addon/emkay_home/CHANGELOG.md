@@ -13,3 +13,6 @@ The first version with a number of its own: from now on Home Assistant tells you
 - **CalDAV calendars**, next to calendar links.
 - **About Emkay Home**, with a button to the full OpenVoiceOS control panel, and Emkay Dev with a terminal for those who want to look under the hood.
 - **Speech with Home Assistant's own Whisper and Piper**, if they run beside the house. The house's own is still the default.
+- **In Home Assistant's side menu.** Turn on *Show in sidebar*, and the house page is there. The house still asks for its own password.
+- **Forgotten the house's password?** Write a new one in the app's settings in Home Assistant. The settings have proper names now, in fourteen languages.
+- **Assist can be Emkay.** Choose Emkay Home as the conversation agent under *Settings → Voice assistants*. It takes version 0.10.0 of the OpenVoiceOS integration.

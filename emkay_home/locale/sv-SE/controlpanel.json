@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "Home Assistants tal svarar inte. Emkay-enheterna sköter talet själva så länge.",
  "emkay-home.err.speech_ha": "Home Assistants tal svarar inte just nu.",
  "emkay-home.assistant.models_label": "Modeller på servern",
+ "emkay-home.ha.assist": "Emkay kan också svara i Home Assistants Assist: Inställningar → Röstassistenter, och välj Emkay Home som samtalsagent.",
  "emkay-home.ha.confirm": "Koppla bort huset från Home Assistant? Emkayerna finns kvar där tills du tar bort dem i Home Assistant.",
  "emkay-home.err.ha_url": "Det är ingen adress till Home Assistant – eller koppla bort först.",
  "emkay-home.lang.page_title": "Språk och plats",

@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "A voz de Home Assistant non responde. Mentres tanto, os Emkay fano eles mesmos.",
  "emkay-home.err.speech_ha": "A voz de Home Assistant non responde agora mesmo.",
  "emkay-home.assistant.models_label": "Modelos no servidor",
+ "emkay-home.ha.assist": "Emkay tamén pode responder en Assist de Home Assistant: Configuración → Asistentes de voz, e escolle Emkay Home como axente de conversa.",
  "emkay-home.ha.confirm": "Desconectar a casa de Home Assistant? Os Emkays seguen alí ata que os borres en Home Assistant.",
  "emkay-home.err.ha_url": "Ese non é un enderezo de Home Assistant, ou desconecta primeiro.",
  "emkay-home.lang.page_title": "Idioma e lugar",

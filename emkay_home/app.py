@@ -16,6 +16,7 @@ new hivemind-core client and opens Emkay with the pairing link
 import asyncio
 import base64
 import json
+import re
 import logging
 import secrets
 import time
@@ -55,14 +56,28 @@ class Base(tornado.web.RequestHandler):
 
     @property
     def https(self):
-        return self.request.headers.get("X-Forwarded-Proto", "http") == "https"
+        return self.request.headers.get("X-Forwarded-Proto", "http") == "https" or bool(self.ingress)
+
+    @property
+    def ingress(self):
+        """In Home Assistant's side menu: "http" or "https", as Home Assistant itself is opened; "" otherwise.
+        Only Caddy's site for it, which lets nobody but Home Assistant in, says so. It is as good as
+        https here: it is the browser's own connection to Home Assistant."""
+        return self.request.headers.get("X-Emkay-Ingress", "")
+
+    @property
+    def cookie(self):
+        """The sign-in's cookie, and where it is sent: in Home Assistant only to the house's part of it."""
+        if not self.ingress:
+            return "emkay_home", "/"
+        path = self.request.headers.get("X-Ingress-Path", "")
+        return "emkay_home_ha", path if re.fullmatch(r"/api/hassio_ingress/[\w-]+", path) else "/"
 
     @property
     def host(self):
         """The house as the browser named it (without port); a loopback name
         is no use on a phone, so then the LAN address."""
-        h = self.request.host_name
-        return house.lan_ip() if house.is_loopback(h) else h
+        return house.reached_by(self.request.host_name)
 
     def body(self):
         try:
@@ -72,13 +87,14 @@ class Base(tornado.web.RequestHandler):
 
     def get_current_user(self):
         _prune()
-        tok = self.get_cookie("emkay_home")
+        tok = self.get_cookie(self.cookie[0])
         return tok if tok and tok in SESSIONS else None
 
     def login(self):
         tok = secrets.token_urlsafe(32)
         SESSIONS[tok] = time.time() + SESSION_SECONDS
-        self.set_cookie("emkay_home", tok, httponly=True, secure=True, samesite="Strict",
+        name, path = self.cookie
+        self.set_cookie(name, tok, path=path, httponly=True, secure=self.ingress != "http", samesite="Strict",
                         expires_days=SESSION_SECONDS / 86400)
 
     def need_https(self):
@@ -244,9 +260,11 @@ class PanelAuth(Base):
                 self.set_status(403)
                 return self.write({"detail": words.get(lang, words["en-us"])["panel.password_only"]})
             self.set_header("Authorization", f"Bearer {panel.token()}")
+            if self.ingress:        # the address on the network: the panel knows every such, but not every name
+                self.set_header("X-Emkay-Host", house.lan_ip())
             self.set_status(200)
             return
-        if _bearer(self):
+        if _bearer(self) or self.ingress:
             raise tornado.web.HTTPError(401)
         port = "" if settings.HTTPS_PORT == 443 else f":{settings.HTTPS_PORT}"
         # where the browser was going on the panel, so it gets there after
@@ -319,6 +337,8 @@ class Info(Base):
             "http_port": settings.HTTP_PORT,
             "https_port": settings.HTTPS_PORT,
             "panel_port": settings.PANEL_PORT,
+            # in Home Assistant's side menu: the house's own address is another one than the page's
+            **({"ingress": True, "host": self.host} if self.ingress else {}),
             "ca": {"sha256": house.ca_fingerprint(pem)} if pem else None,
             # the time zone of the house's OVOS, None when it has none of its own
             **({"timezone": house.location_tz()} if self.current_user else {}),
@@ -368,8 +388,9 @@ class Login(Base):
 
 class Logout(Base):
     def post(self):
-        SESSIONS.pop(self.get_cookie("emkay_home") or "", None)
-        self.clear_cookie("emkay_home")
+        name, path = self.cookie
+        SESSIONS.pop(self.get_cookie(name) or "", None)
+        self.clear_cookie(name, path=path)
         self.write({"ok": True})
 
 

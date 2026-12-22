@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "Home Assistants tale svarer ikke. Emkay'erne klarer selv talen imens.",
  "emkay-home.err.speech_ha": "Home Assistants tale svarer ikke lige nu.",
  "emkay-home.assistant.models_label": "Modeller på serveren",
+ "emkay-home.ha.assist": "Emkay kan også svare i Home Assistants Assist: Indstillinger → Stemmeassistenter, og vælg Emkay Home som samtaleagent.",
  "emkay-home.ha.confirm": "Afbryd huset fra Home Assistant? Emkayerne bliver stående der, til du sletter dem i Home Assistant.",
  "emkay-home.err.ha_url": "Det er ikke en adresse til Home Assistant – eller afbryd først.",
  "emkay-home.lang.page_title": "Sprog og sted",
