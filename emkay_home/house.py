@@ -91,7 +91,7 @@ def need(*packages, why="") -> bool:
     lst = settings.OVOS_CONFIG / "skills.list"
     lines = lst.read_text().splitlines() if lst.exists() else []
     there = {kept.name_of(ln) for ln in lines}
-    missing = [p for p in packages if kept.canon(p) not in there]
+    missing = [p for p in packages if kept.name_of(p) not in there]
     if missing:
         lst.write_text("\n".join([*lines, *(p + (f"  # {why}" if why else "") for p in missing)]) + "\n")
     return bool(missing)
