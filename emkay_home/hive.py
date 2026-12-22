@@ -48,6 +48,8 @@ ALLOWED = [name for msg_type in ("recognizer_loop:utterance",
                                  "recognizer_loop:b64_transcribe",
                                  "speak:b64_audio",
                                  "ovos.common_play.SEI.get.response",
+                                 # whether music plays there, for "pause" and "stop" (music.py)
+                                 "ovos.common_play.status.response",
                                  "mycroft.volume.get.response",
                                  "mycroft.mic.get_status.response",
                                  # a tap on a house skill's screen (GUI-1 §7, taps.py)

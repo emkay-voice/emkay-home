@@ -44,7 +44,6 @@ BROWSER_ONLY = {
     "ovos-skill-yatzy",
     "ovos-skill-drawing",
     "ovos-skill-hygge",
-    "ovos-media-provider-peer",
     "ovos-media-provider-ha-music",
 }
 #: what the house adds: Emkay's network log for an ordinary OVOS, so
@@ -65,10 +64,10 @@ HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi"
               "ovos-skill-when>=0.1.0a10"]
 
 #: the first version that does here what the house needs of it: ovos-skill-store asks the house, and installs nothing
-AT_LEAST = {"ovos-skill-store": "0.2.0"}
+AT_LEAST = {"ovos-skill-store": "0.2.0", "ovos-media-provider-peer": "0.3.0"}
 
 #: the first version that does here what the house needs of it: ovos-skill-store asks the house, and installs nothing
-AT_LEAST = {"ovos-skill-store": "0.2.0"}
+AT_LEAST = {"ovos-skill-store": "0.2.0", "ovos-media-provider-peer": "0.3.0"}
 
 
 def main():

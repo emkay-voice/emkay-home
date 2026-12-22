@@ -7,7 +7,7 @@ import argparse
 import asyncio
 import logging
 
-from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
+from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, music, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
 
 
 async def main(run_hivemind=True):
@@ -48,6 +48,8 @@ async def main(run_hivemind=True):
     tasks.append(asyncio.create_task(netscan.start()))
     # the house's music, searched for the Emkays and played on them (media.py)
     tasks.append(asyncio.create_task(media.start()))
+    # ... also for those that think here (music.py)
+    tasks.append(asyncio.create_task(music.start()))
     # ... and played on the house's own speakers, in the room asked for (speakers.py)
     tasks.append(asyncio.create_task(speakers.start()))
     # ... lent to Emkays that think for themselves (peers.py)
