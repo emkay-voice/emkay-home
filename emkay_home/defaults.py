@@ -79,7 +79,8 @@ def follow(first: bool) -> bool:
     for ln in before:
         n = kept.name_of(ln)
         if n in want:
-            lines.append(want[n])
+            if want[n] not in lines:        # once, however often it was put there
+                lines.append(want[n])
         elif n and n in had:
             left += GROUPS_BROUGHT if n == OVOS_GROUPS else [n]
         else:
