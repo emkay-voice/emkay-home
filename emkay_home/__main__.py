@@ -49,6 +49,7 @@ async def main(run_hivemind=True):
     tasks.append(asyncio.create_task(speakers.start()))
     # ... lent to Emkays that think for themselves (peers.py)
     tasks.append(asyncio.create_task(peers.start()))
+    tasks.append(asyncio.create_task(peers.follow_skills()))
     # a tap on an Emkay's screen, to the house skill that showed it (taps.py)
     tasks.append(asyncio.create_task(taps.start()))
     # what the house sends out and fetches (guardian.py)

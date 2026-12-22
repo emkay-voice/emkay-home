@@ -63,6 +63,15 @@ def canon(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name or "").lower()
 
 
+def name_of(line: str) -> str:
+    """The package on a line of skills.list; "" for a comment, or a line of the house's own skills (skills.py)."""
+    if "# emkay-home " in line:
+        return ""
+    req = line.split("#", 1)[0].strip()
+    m = re.match(r"[A-Za-z0-9][A-Za-z0-9._-]*", req)
+    return canon(m.group(0)) if m and not re.search(r"^\S*[/:]", req) else ""
+
+
 # --- the list, as both containers read it --------------------------------------------
 
 def load(folder) -> dict:
@@ -203,6 +212,8 @@ class Core:
         self.state = home / ".local/state/mycroft/skills.state"     # ovos-docker's: what it installed
         # in the container itself, so it goes when that is made anew
         self.mark = Path(prefix or sys.prefix) / ".emkay-kept.json"
+        # what the image came with (core/Dockerfile); not there in ovos-docker's own
+        self.image = Path(prefix or sys.prefix) / "emkay-image.list"
         self.channel = ("https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/"
                         f"{os.environ.get('OVOS_RELEASES_REF', 'main')}/constraints-{os.environ.get('OVOS_CHANNEL', 'alpha')}.txt")
         self.channel_read = (0.0, "")
@@ -329,6 +340,9 @@ class Core:
         lines = self.lines(self.list)
         if not lines:
             return
+        if self.lines(self.image):
+            self.add_to_image(lines)
+            return
         failed = []
         if self.run(["-r", str(self.list), "-c", self.channel]):
             for ln in sorted(lines, key=lambda ln: "# emkay-home " in ln):    # your own skills last
@@ -348,10 +362,48 @@ class Core:
         self.state.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(self.list, self.state)
 
+    def add_to_image(self, lines: list) -> None:
+        """The house's skills came with the image: only what the list has besides them is installed, each
+        by itself, and what isn't on the list any more is taken out. Without the network the first waits
+        (look() tries again), and OVOS starts with what is there."""
+        came = self.lines(self.image)
+        if not self.notes().get("fitted"):
+            self.take_out(lines, came)
+            self.note(fitted=True)
+        here = self.installed()
+        more = [ln for ln in lines if not (ln in came and name_of(ln) in here)]
+        self.note(more=bool(more) and not self.network())
+        failed = []
+        for ln in more:
+            own = re.search(r"# emkay-home (\S+)$", ln)
+            bare = re.sub(r"\s+#.*$", "", ln)
+            error = self.one(bare)
+            if error:
+                LOG.warning("%s could not be installed: %s", bare, error)
+                failed.append({"name": own.group(1) if own else bare, "error": error})
+        save(self.conf, {**load(self.conf), "house": failed})
+        self.state.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(self.list, self.state)
+
+    def take_out(self, lines: list, came: list) -> None:
+        """A skill the image has and the house's list hasn't: taken off the list here once, so it stays away.
+        Not one that was installed by hand, or that another one needs."""
+        wanted = {name_of(ln) for ln in lines} | {canon(i["name"]) for i in load(self.conf)["items"]}
+        here = self.installed()
+        out = {name_of(ln) for ln in came} & set(here) - wanted
+        while kept := {n for n in out if any(n in p["needs"] for o, p in here.items() if o not in out)}:
+            out -= kept
+        if out:
+            LOG.info("not on this house's list: %s", ", ".join(sorted(out)))
+            self.remove(sorted(out))
+
+    def network(self) -> bool:
+        return self.fetch("https://pypi.org/simple/pip/") is not None
+
     def restore(self) -> None:
         """The kept ones, each by itself. Without the network they wait (watch() tries again)."""
         items = load(self.conf)["items"]
-        if items and self.fetch("https://pypi.org/simple/pip/") is None:
+        if items and not self.network():
             LOG.warning("no way to PyPI: the skills installed by hand wait")
             return
         for i in items:
@@ -374,6 +426,12 @@ class Core:
         if notes.get("late"):               # what ovos-docker's entrypoint installed is the house's too
             if self.lines(self.list) == self.lines(self.state):
                 self.note(late=False, house=sorted(self.installed()))
+            return
+        if notes.get("more"):               # the list's own additions to the image: no network when OVOS started
+            if self.network():
+                before = set(self.installed())
+                self.install_list()
+                self.note(house=sorted(set(notes.get("house", [])) | (set(self.installed()) - before)))
             return
         if notes.get("restore"):
             self.restore()
