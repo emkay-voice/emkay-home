@@ -28,6 +28,10 @@
      "when": "newer_app"
     },
     {
+     "text": "emkay-home.about.newer_image",
+     "when": "newer_image"
+    },
+    {
      "label": "emkay-home.about.ovos",
      "value": "{ovos@emkay-home.about.ovos}"
     },

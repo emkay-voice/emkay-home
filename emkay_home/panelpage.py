@@ -57,6 +57,10 @@ page and an Emkay's ⚙ all show the same. Every message starts with BUS:
     Emkay and Blocks from the house (controlpanel-emkay.json)
     emkay.status / emkay.job / emkay.update
 
+    Updates (controlpanel-update.json): only for someone signed in to the house (panel.may_ask)
+    update.status                    -> which version, whether there is a newer one, and on an image how the update goes
+    update.check, update.apply       -> on an image (image.py): the machine looks for a newer one, or puts it in
+
     About Emkay Home (controlpanel-about.json)
     about.status                     -> the house's version, what it runs
     about.panel {"host"}             -> {"url"}: the stock control panel, on its own port, behind the house's sign-in
@@ -571,15 +575,32 @@ def emkay_update() -> dict:
 def about_status() -> dict:
     from importlib import metadata
 
-    from . import about
+    from . import about, image
+    there = image.status()
     try:
         the_home = metadata.version("ovos-PHAL-plugin-home")
     except metadata.PackageNotFoundError:
         the_home = ""
     skills_there = terminal.ask("skillmanager.list", answer="mycroft.skills.list")
-    return {"version": about.version(), "newer": about.newer(), "newer_app": about.app()["newer"], "home": the_home,
+    return {"version": about.version(), "newer": not there["image"] and about.newer(), "newer_app": about.app()["newer"],
+            "newer_image": bool(there.get("can_update")), "home": the_home,
             "ovos": "ready" if skills_there else "waiting", "skills": len(skills_there or {}),
             "speech": "speech_house" if speech.current()["where"] == "house" else "speech_devices"}
+
+
+def update_status() -> dict:
+    from . import about, image
+    there = image.status()
+    if there["image"]:
+        return there
+    newer, newer_app = about.newer(), about.app()["newer"]
+    return {**there, "name": about.version(), "newer": newer and not newer_app, "newer_app": newer_app,
+            "newest": not newer and not newer_app}
+
+
+def update_ask(what: str) -> dict:
+    from . import image
+    return image.ask(what)
 
 
 def about_panel(host: str) -> dict:
@@ -673,6 +694,9 @@ def handlers() -> dict:
         "emkay.status": lambda d: emkay_status(),
         "emkay.job": lambda d: emkay_job(),
         "emkay.update": lambda d: emkay_update(),
+        "update.status": lambda d: update_status(),
+        "update.check": lambda d: update_ask("check"),
+        "update.apply": lambda d: update_ask("apply"),
         "about.status": lambda d: about_status(),
         "about.panel": lambda d: about_panel(g(d, "host")),
         "dev.status": lambda d: dev_status(),

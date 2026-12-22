@@ -25,6 +25,7 @@
   "controlpanel-lang.json",
   "controlpanel-cert.json",
   "controlpanel-emkay.json",
+  "controlpanel-update.json",
   "controlpanel-about.json"
  ],
  "blocks": [
