@@ -154,6 +154,7 @@
  "emkay-home.about.ovos.ready": "Running, with {skills} skills",
  "emkay-home.about.ovos.waiting": "Starting, or not answering",
  "emkay-home.about.home": "The home",
+ "emkay-home.about.panel": "The full control panel (for those who know OVOS)",
  "emkay-home.about.more": "The source, and what has changed.",
  "emkay-home.dev.lead": "For those who make skills, or want to look under the hood. It turns itself off when it hasn't been used for an hour.",
  "emkay-home.dev.until": "On until {until:time} – longer while you use it.",

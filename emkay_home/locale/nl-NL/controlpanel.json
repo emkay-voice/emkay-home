@@ -154,6 +154,7 @@
  "emkay-home.about.ovos.ready": "Draait, met {skills} skills",
  "emkay-home.about.ovos.waiting": "Start op, of antwoordt niet",
  "emkay-home.about.home": "Het slimme huis",
+ "emkay-home.about.panel": "Het volledige configuratiescherm (voor wie OVOS kent)",
  "emkay-home.about.more": "De broncode, en wat er veranderd is.",
  "emkay-home.dev.lead": "Voor wie skills maakt of onder de motorkap wil kijken. Het gaat vanzelf uit als het een uur niet is gebruikt.",
  "emkay-home.dev.until": "Aan tot {until:time} – langer zolang je het gebruikt.",

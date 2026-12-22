@@ -154,6 +154,7 @@
  "emkay-home.about.ovos.ready": "Läuft, mit {skills} Skills",
  "emkay-home.about.ovos.waiting": "Startet oder antwortet nicht",
  "emkay-home.about.home": "Das Zuhause",
+ "emkay-home.about.panel": "Das ganze Control Panel (für OVOS-Kenner)",
  "emkay-home.about.more": "Der Quellcode, und was sich geändert hat.",
  "emkay-home.dev.lead": "Für alle, die Skills machen oder unter die Haube schauen wollen. Es schaltet sich von selbst aus, wenn es eine Stunde nicht benutzt wurde.",
  "emkay-home.dev.until": "Eingeschaltet bis {until:time} – länger, solange du es benutzt.",

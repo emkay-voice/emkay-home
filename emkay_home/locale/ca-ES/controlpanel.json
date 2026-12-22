@@ -154,6 +154,7 @@
  "emkay-home.about.ovos.ready": "En marxa, amb {skills} skills",
  "emkay-home.about.ovos.waiting": "Arrencant, o no respon",
  "emkay-home.about.home": "La llar",
+ "emkay-home.about.panel": "El tauler de control complet (per a qui coneix OVOS)",
  "emkay-home.about.more": "El codi font, i què ha canviat.",
  "emkay-home.dev.lead": "Per a qui fa skills o vol mirar sota el capó. S’apaga sol quan fa una hora que no s’utilitza.",
  "emkay-home.dev.until": "Activat fins a {until:time}; més estona mentre l’utilitzis.",

@@ -36,6 +36,15 @@
      "label": "emkay-home.speech.title",
      "value": "{speech@emkay-home.house}"
     }
+   ],
+   "actions": [
+    {
+     "label": "emkay-home.about.panel",
+     "send": "ovos.emkay_home.about.panel",
+     "host": true,
+     "open": "url",
+     "privileged": false
+    }
    ]
   },
   {
