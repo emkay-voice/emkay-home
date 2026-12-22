@@ -218,6 +218,17 @@ def main():
         else:
             raise AssertionError("the store's list came with an Emkay's key")
 
+        step("an Emkay asks for a skill with its key, and can't say yes with it")
+        with as_emkay("/api/skill-ask?package=ovos-skill-molbo") as r:
+            assert "installed" in json.loads(r.read())
+        assert api("/api/skill-asks") == {"asks": []}
+        try:
+            as_emkay("/api/skill-asks")
+        except urllib.error.HTTPError as e:
+            assert e.code == 401, e.code
+        else:
+            raise AssertionError("an Emkay's key can answer what is asked for")
+
         # Emkay Terminal for the house (emkay-home#111): the house's sign-in only, and off until Emkay Dev is on
         step("Emkay Terminal: its page and xterm.js, and off by default")
         with web.open(https_base + "/terminal", timeout=15) as r:

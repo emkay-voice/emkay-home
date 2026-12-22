@@ -13,3 +13,13 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 /* the skill store in a frame: all the room the page has */
 .house-store { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
 .house-store iframe { flex: 1; width: 100%; min-height: calc(100dvh - 130px); border: 0; border-radius: 16px; background: #000; }
+/* the skills Emkays ask for (asks.py) */
+.house-asks { display: flex; flex-direction: column; gap: 12px; }
+.house-asks:empty { display: none; }
+.house-ask { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; padding: 16px 20px; border-radius: 16px;
+  background: #151c25; border: 1px solid #1e9bff; }
+.house-ask img { width: 48px; height: 48px; border-radius: 12px; }
+.house-ask > div:not(.house-row) { flex: 1 1 260px; min-width: 0; }
+.house-ask p { margin: 4px 0; color: var(--muted); }
+.house-ask p.house-bad { color: #ff6b6b; }
+.house-ask small { color: var(--muted); }

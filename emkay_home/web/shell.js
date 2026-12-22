@@ -98,7 +98,10 @@ function front() {
   const row = document.createElement("div");
   row.className = "house-row";
   row.append(add, shop);
-  top.append(row);
+  const asked = document.createElement("div");
+  asked.className = "house-asks";
+  top.append(row, asked);
+  const stopAsks = showAsks(asked);
   void lib.openPanelPage(panel, "emkay-home-house", { lang: lang() }).then((d) => {
     if (!d) return;
     d.el.querySelector("h1")?.remove();   // its title would say "The house" under "Emkay Home"
@@ -116,7 +119,7 @@ function front() {
   const about = Object.assign(document.createElement("button"), { type: "button", textContent: t("about.title") });
   about.addEventListener("click", () => void settings.page({ id: "emkay-home-about", path: "/emkay-home-about", label: t("about.title") }, () => void start()));
   foot.append(about, out);
-  return { top: [top], bottom: [foot], closed: () => { housePage?.stop(); housePage = null; } };
+  return { top: [top], bottom: [foot], closed: () => { stopAsks(); housePage?.stop(); housePage = null; } };
 }
 
 settings = lib.createSettings(host, {
@@ -142,12 +145,72 @@ const PACKAGE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 const pipName = (p) => String(p || "").toLowerCase().replace(/[-_.]+/g, "-");
 let storeFrame = null;
 let storeCatalog = null;
+const justInstalled = new Set();   // from here: the house's own look at it (kept.py) comes a little later
+
+/** What the store says about a package: its texts in this language, its picture. */
+async function storeEntry(pkg) {
+  storeCatalog ??= fetch(`${STORE}/data/skills.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const entry = (await storeCatalog).find((s) => pipName(s.package) === pipName(pkg));
+  const all = entry?.texts || {};
+  return { entry, texts: all[matchLang(lang(), Object.keys(all)) || "en-us"] || all["en-us"] || {} };
+}
+
+/** The skills Emkays in the house ask for (asks.py), with yes and no: on the front, while it is shown. */
+function showAsks(box) {
+  let stopped = false;
+  let drawn = "";
+  const draw = async (list) => {
+    if (JSON.stringify(list) === drawn) return;
+    drawn = JSON.stringify(list);
+    const cards = await Promise.all(list.map(async (a) => {
+      const { entry, texts } = await storeEntry(a.package);
+      const name = texts.name || a.package;
+      const card = document.createElement("div");
+      card.className = "house-ask";
+      if (entry?.icon) card.append(Object.assign(document.createElement("img"), { alt: "", src: entry.icon }));
+      const text = document.createElement("div");
+      text.append(Object.assign(document.createElement("strong"), { textContent: t("ask.title", { who: a.who, name }) }));
+      if (texts.description) text.append(Object.assign(document.createElement("p"), { textContent: texts.description }));
+      if (name !== a.package) text.append(Object.assign(document.createElement("small"), { textContent: a.package }));
+      if (a.state !== "waiting") {
+        text.append(Object.assign(document.createElement("p"), { className: a.state === "failed" ? "house-bad" : "house-wait",
+          textContent: t(a.state === "failed" ? "store.install.failed" : "store.install.running", { name }) }));
+      }
+      card.append(text);
+      if (a.state !== "running") {
+        const row = document.createElement("div");
+        row.className = "house-row";
+        for (const allow of [true, false]) {
+          const b = Object.assign(document.createElement("button"), { type: "button",
+            textContent: t(!allow ? "ask.no" : a.state === "failed" ? "store.install.again" : "ask.yes") });
+          b.addEventListener("click", async () => {
+            for (const x of row.children) x.disabled = true;
+            const now = await api("/api/skill-asks", { ref: a.ref, allow }).catch(() => null);
+            drawn = "";
+            if (now) await draw(now.asks); else void look();
+          });
+          row.append(b);
+        }
+        card.append(row);
+      }
+      return card;
+    }));
+    if (!stopped) box.replaceChildren(...cards);
+  };
+  const look = async () => {
+    const now = await api("/api/skill-asks").catch(() => null);
+    if (now && !stopped) await draw(now.asks);
+  };
+  void look();
+  const timer = setInterval(() => { if (!document.hidden) void look(); }, 4000);
+  return () => { stopped = true; clearInterval(timer); };
+}
 
 /** Tell the store what the house has. While the house is still looking the store through, nothing fits yet. */
 async function tellStore() {
   const has = await api("/api/store/house").catch(() => null);
   storeFrame?.contentWindow?.postMessage(
-    { emkayHas: { installed: has?.installed || [], fits: has?.fits || [], house: true, here: false } }, STORE);
+    { emkayHas: { installed: [...(has?.installed || []), ...justInstalled], fits: has?.fits || [], house: true, here: false } }, STORE);
   return has;
 }
 
@@ -172,10 +235,7 @@ async function openStore() {
 
 /** Get: the package's own page. Closed, it is the store again, which then says Installed. */
 async function installFromStore(pkg) {
-  storeCatalog ??= fetch(`${STORE}/data/skills.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  const entry = (await storeCatalog).find((s) => pipName(s.package) === pipName(pkg));
-  const all = entry?.texts || {};
-  const texts = all[matchLang(lang(), Object.keys(all)) || "en-us"] || all["en-us"] || {};
+  const { entry, texts } = await storeEntry(pkg);
   const has = await api("/api/store/house").catch(() => null);
   const k = { title: "title", where: "where", install: "install", notNow: "not_now", installed: "installed", checking: "checking",
     downgrades: "downgrades", anyway: "anyway", wouldFail: "would_fail", cancel: "cancel", running: "running", done: "done", say: "say",
@@ -193,6 +253,7 @@ async function installFromStore(pkg) {
           check: async () => ({ checked: true, downgrades: [] }) } },
       }],
       words: { ...words, close: t("shell.close") },
+      onInstalled: () => justInstalled.add(pipName(pkg)),
     });
     await openStore();
   } finally { busy = false; }

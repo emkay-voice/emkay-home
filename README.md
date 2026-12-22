@@ -215,6 +215,12 @@ removing takes the house's password: an Emkay's pairing key opens the house's pa
 but every phone in the house has one, so it installs nothing (`emkay_home/panel.py`).
 To turn installing off altogether, set `skills.installer.allow_pip` to `false`.
 
+**An Emkay asks.** *Get* → *In the house* on a paired Emkay asks the house for the skill
+(`emkay_home/asks.py`, `/api/skill-ask` with its key). The question is shown on the house page
+with the Emkay's name, and nothing is installed before someone signed in there says yes. An
+Emkay's key can't say yes, only what fits the house can be asked for, and a question waits for
+a day.
+
 **Skills installed by hand stay.** An update gives OpenVoiceOS a new container, and
 what was installed in it goes with the old one. So the house remembers the skills
 and plugins you install in Emkay Terminal or from the store, and installs them again

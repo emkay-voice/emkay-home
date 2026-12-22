@@ -27,7 +27,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import assistant, guardian, ha, hive, home, house, kept, panel, peers, settings, site, skills, speech, terminal
+from . import asks, assistant, guardian, ha, hive, home, house, kept, panel, peers, settings, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -288,7 +288,7 @@ class StoreHouse(Base):
         self.need_login()
         checked = kept.fits(settings.OVOS_CONFIG)
         packages = checked.get("packages") or {}
-        self.write({"installed": checked.get("installed") or [],
+        self.write({"installed": sorted({*(checked.get("installed") or []), *asks.just_installed()}),
                     "fits": sorted(n for n, p in packages.items() if p.get("fits")) if checked else None})
 
 
@@ -834,6 +834,52 @@ class Joins(Base):
         self.write({"ok": True})
 
 
+class SkillAsk(Open):
+    """A paired Emkay (Bearer: its key) asks for a skill in the house (asks.py):
+    ?package= says whether it can, POST {"package"} asks, ?id= is the answer."""
+    def _asker(self):
+        self.need_https()
+        if not _satellite(self):
+            raise tornado.web.HTTPError(401)
+        return hive.client_id(_bearer(self))
+
+    def post(self):
+        by = self._asker()
+        who = next((c["name"] for c in hive.list_clients() if c["id"] == by), None) or "Emkay"
+        try:
+            aid = asks.ask(str(self.body().get("package") or ""), by, who)
+        except asks.Refused as e:
+            self.set_status(409)
+            return self.write({"why": str(e)})
+        self.write(asks.answer_of(aid, by))
+
+    def get(self):
+        by = self._asker()
+        package = self.get_query_argument("package", "")
+        if package:
+            return self.write(asks.state_of(package))
+        since = self.get_query_argument("since", "0")
+        found = asks.answer_of(self.get_query_argument("id", ""), by, int(since) if since.isdigit() else 0)
+        if found is None:
+            raise tornado.web.HTTPError(410)
+        self.write(found)
+
+
+class SkillAsks(Base):
+    """For the house page: the skills Emkays ask for, and yes or no. The house's
+    password only – not a key, or whoever asks could say yes too."""
+    def get(self):
+        self.need_login()
+        self.write({"asks": asks.waiting()})
+
+    async def post(self):
+        self.need_login()
+        b = self.body()
+        if not asks.decide(str(b.get("ref") or ""), b.get("allow") is True):
+            raise tornado.web.HTTPError(410)
+        self.write({"asks": asks.waiting()})
+
+
 class PeersEmkays(Base):
     """For the house page: the Emkays that think for themselves and borrow
     from the house (peers.py), and whether each may control the home."""
@@ -961,6 +1007,8 @@ def make_app():
         (r"/pair", Pair),
         (r"/api/store\.json", Store),
         (r"/api/store/house", StoreHouse),
+        (r"/api/skill-ask", SkillAsk),
+        (r"/api/skill-asks", SkillAsks),
         (r"/terminal", TerminalPage),
         (r"/api/terminal", TerminalState),
         (r"/api/terminal/ws", TerminalSocket),

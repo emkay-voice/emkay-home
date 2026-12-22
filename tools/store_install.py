@@ -3,7 +3,8 @@
 
     python tools/store_install.py 192.168.1.10 pairing.json ovos-skill-moviemaster [--password emkay-smoke]
 
-Checks too that the store shows only what fits, and that something that would
+First as an Emkay in the house does: it asks with its pairing key, and nothing
+happens before someone signed in says yes. Checks too that the store shows only what fits, and that something that would
 change what the house has is refused. Standard library only.
 """
 import argparse
@@ -12,6 +13,7 @@ import json
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.request
 
 
@@ -45,6 +47,41 @@ def main():
             job = api(f"/panel/api/plugins/jobs/{job['id']}")
         return job
 
+    key = json.load(open(a.pairing))["link"]["key"]
+
+    def emkay(path, body=None):
+        """As a paired Emkay: its key, no sign-in. (status, answer)"""
+        r = urllib.request.Request(f"https://{a.host}:{a.https}{path}", data=None if body is None else json.dumps(body).encode(),
+                                   headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+        try:
+            with urllib.request.urlopen(r, context=ctx, timeout=60) as got:
+                return got.status, json.loads(got.read() or b"{}")
+        except urllib.error.HTTPError as e:
+            body = e.read()
+            return e.code, json.loads(body) if body.startswith(b"{") else {}
+
+    assert emkay(f"/api/skill-ask?package={a.package}") == (200, {"installed": False, "fits": True})
+    assert emkay("/api/skill-ask", {"package": "ovos-skill-that-is-not-there"}) == (409, {"why": "unfit"})
+    code, asked = emkay("/api/skill-ask", {"package": a.package})
+    assert code == 200 and asked["state"] == "waiting", (code, asked)
+    waiting = api("/api/skill-asks")["asks"]
+    print("asked for:", waiting)
+    assert [w["package"] for w in waiting] == [a.package]
+    assert emkay("/api/skill-asks")[0] == 401
+    assert emkay("/api/skill-asks", {"ref": waiting[0]["ref"], "allow": True})[0] == 401, "an Emkay said yes to itself"
+    time.sleep(3)
+    assert emkay(f"/api/skill-ask?id={asked['id']}")[1]["state"] == "waiting"
+    api("/api/skill-asks", {"ref": waiting[0]["ref"], "allow": True})
+    while True:
+        code, asked = emkay(f"/api/skill-ask?id={asked['id']}")
+        if asked.get("state") != "running":
+            break
+        time.sleep(2)
+    print("\n".join(asked["lines"][-6:]))
+    assert asked["state"] == "done", asked["state"]
+    assert emkay(f"/api/skill-ask?package={a.package}")[1]["installed"] is True
+
+    # and from the store on the house page, signed in (it is there by now)
     job = install(a.package)
     print("\n".join(job["lines"][-6:]))
     assert job["state"] == "done" and job["returncode"] == 0, job["state"]
