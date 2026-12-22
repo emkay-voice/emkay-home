@@ -37,6 +37,9 @@
 	}
 }
 
+# In Home Assistant's side menu, in its app (ha-addon/emkay_home/rootfs/etc/caddy)
+import ingress*.caddy
+
 # Only the root certificate – never anything else from Caddy's storage.
 (ca) {
 	handle /ca.crt {
@@ -60,6 +63,7 @@ https:// {
 		on_demand
 	}
 	import ca
+	request_header -X-Emkay-Ingress
 
 	handle_path /hivemind* {
 		reverse_proxy 127.0.0.1:{$HIVEMIND_PORT:5678}
@@ -172,6 +176,7 @@ https:// {
 
 http:// {
 	import ca
+	request_header -X-Emkay-Ingress
 	# Emkay needs https (the microphone); the welcome page helps get there
 	redir /emkay* https://{host}:{$HTTPS_PORT:443}{uri} 308
 	redir /blocks* https://{host}:{$HTTPS_PORT:443}{uri} 308
@@ -186,6 +191,7 @@ https://:{$PANEL_PORT:8500} {
 	tls internal {
 		on_demand
 	}
+	request_header -X-Emkay-Ingress
 	forward_auth 127.0.0.1:{$EMKAY_HOME_PORT:8099} {
 		uri /api/panel-auth
 		header_up X-Forwarded-Proto https

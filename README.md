@@ -7,8 +7,8 @@ Emkay itself: open the page, tap here and there, and you're up.
 > **Status: early alpha.** Docker compose with OVOS, hivemind-core and the
 > house page; "Add an Emkay" with a QR code; the house's own certificate;
 > Emkay itself served from the house; speech in the house; the one-line
-> install script; in all of Emkay's languages. The Home Assistant add-on
-> comes next (see [Roadmap](#roadmap)).
+> install script; in all of Emkay's languages. Also as a
+> [Home Assistant app](ha-addon/emkay_home/README.md).
 > Background and decisions: [emkay-voice/emkay#33](https://github.com/emkay-voice/emkay/issues/33).
 
 ## What it is
@@ -485,6 +485,11 @@ in Home Assistant:
   [ovos-assist-pipeline-plugin](https://github.com/emkay-voice/ovos-assist-pipeline-plugin),
   so what Home Assistant's Assist knows ("turn off the light on the stairs")
   goes to Home Assistant, from every Emkay.
+- **Assist can be Emkay.** The house can be chosen as the one who answers in
+  Home Assistant's Assist – the button, the app on the phone, Home Assistant's
+  Voice speakers – with all its skills
+  ([how](https://github.com/emkay-voice/ha-ovos-integration#emkay-in-assist)).
+  It takes version 0.10.0 of the integration.
 
 It runs [ovos-phal-plugin-ha-link](https://github.com/emkay-voice/ovos-phal-plugin-ha-link)
 in `emkay_home` (`emkay_home/ha.py`), on the house's bus. The Emkays may put
@@ -564,8 +569,7 @@ service, and the house doesn't need the internet for its certificate.
 
 ## Roadmap
 
-- A **Home Assistant add-on** (next to [haos-ovos-addons](https://github.com/andlo/haos-ovos-addons)),
-  and a Proxmox helper that makes the LXC container itself.
+- A Proxmox helper that makes the LXC container itself.
 - **Hardware presets** ("private" / "fast", GPU detection), so nobody picks
   STT/TTS plugins by hand.
 - Screenshots in the certificate guide; native speakers' look at the texts.

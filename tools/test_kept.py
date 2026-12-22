@@ -64,6 +64,25 @@ def test_the_houses_own_are_not_kept(first):
     assert set(first.box) == {"ovos-core", "ovos-skill-a", "mine"} and names(first) == []
 
 
+def test_stopped_in_the_middle_of_the_first_start_the_houses_own_are_still_the_houses(tmp_path):
+    """The house asks for a restart while ovos_core is installing, as a new Home Assistant app does."""
+    c = Core(tmp_path, "one")
+    c.list.write_text("ovos-skill-a\novos-skill-c\n")
+    install = c.run
+
+    def stopped(args):
+        install(args)
+        raise KeyboardInterrupt
+    c.run = stopped
+    with pytest.raises(KeyboardInterrupt):
+        c.start()
+    c.run = install
+    c.note(busy=True)           # killed: nothing after it was run
+    c.start()
+    c.look()
+    assert {"ovos-skill-a", "ovos-skill-c"} <= set(c.box) and names(c) == []
+
+
 def test_installed_by_hand_it_comes_along_in_an_update(first, tmp_path):
     first.brings["ovos-skill-b"] = ["ovos-b-plugin"]
     first.run(["ovos-skill-b"])

@@ -18,6 +18,10 @@
    "rows": [
     {
      "value": "{state@emkay-home.ha.state}"
+    },
+    {
+     "text": "emkay-home.ha.assist",
+     "when": "connected"
     }
    ],
    "actions": [

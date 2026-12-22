@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: What is installed by hand is kept, and who may install
-        run: pip install -q pytest tornado ovos-bus-client ovos-bus-names && python3 -m pytest -q tools/test_*.py
+        run: pip install -q pytest tornado pyyaml ovos-bus-client ovos-bus-names && pip install -q "$(grep -o "https://.*ovos-stt-plugin-wyoming.*" image/requirements.txt)" && python3 -m pytest -q tools/test_*.py
       - name: Build
         run: |
           docker build -f image/Dockerfile -t emkay-home:ci .

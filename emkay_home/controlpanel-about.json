@@ -24,6 +24,10 @@
      "when": "newer"
     },
     {
+     "text": "emkay-home.about.newer_app",
+     "when": "newer_app"
+    },
+    {
      "label": "emkay-home.about.ovos",
      "value": "{ovos@emkay-home.about.ovos}"
     },

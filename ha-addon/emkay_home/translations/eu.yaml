@@ -1,0 +1,16 @@
+configuration:
+  https_port:
+    name: "Etxearen ataka (https)"
+    description: "Hemen daude etxearen orria eta Emkay-ak. Aldatzen baduzu, parekatutako Emkay-ak berriro gehitu behar dira."
+  http_port:
+    name: "Ongietorri-orriaren ataka (http)"
+    description: "Hemen hartzen du gailu batek etxearen ziurtagiria."
+  panel_port:
+    name: "Kontrol-panelaren ataka (https)"
+    description: "OpenVoiceOS-en kontrol-panel propioa."
+  names:
+    name: "Izen gehiago"
+    description: "Etxea irekitzeko beste izen batzuk, komaz bereizita."
+  new_password:
+    name: "Pasahitz berria"
+    description: "Etxearen pasahitza ahaztu duzu? Idatzi berri bat hemen (gutxienez 6 karaktere) eta berrabiarazi aplikazioa. Gero hemendik kentzen da. Gainerako guztia etxearen orrian doitzen da."

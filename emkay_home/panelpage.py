@@ -37,6 +37,7 @@ page and an Emkay's ⚙ all show the same. Every message starts with BUS:
 
     Speech (controlpanel-speech.json)
     speech.status / speech.get / speech.set {"where", "voice"} / speech.voices
+    speech.hears.get / .set {"who"}, speech.speaks.get / .set: the house's own, or Home Assistant's
 
     The house's assistant (controlpanel-assistant.json)
     assistant.status / assistant.get / assistant.set {"where", "url", "model"}
@@ -103,7 +104,7 @@ def _host(host: str) -> str:
     """The name the panel was opened by, for an address the reader's browser
     reaches the house by; the house's own address on the LAN without one."""
     host = (host or "").strip()
-    return house.lan_ip() if not host or house.is_loopback(host) else host
+    return house.reached_by(host) if host else house.lan_ip()
 
 
 def _base(host: str) -> str:
@@ -373,7 +374,11 @@ def guardian_hosts(search: str = "") -> dict:
 def speech_status() -> dict:
     s = speech.current()
     hw = s["hardware"]
+    wrong = speech.measured(house.load_state().get("lang")) if s["ha"]["hears"] else None
     return {"state": speech.status()["state"], "hears": s["hears"], "cores": hw["cores"],
+            "own": not s["by_ha"]["hears"], "ha": s["by_ha"]["hears"],
+            "measured": wrong is not None and s["where"] == "house",
+            "own_wrong": wrong and wrong[0], "ha_wrong": wrong and wrong[1],
             "mem": hw.get("mem_gb") or "?", "gpu": "yes" if hw.get("gpu") else "",
             "suggested": "house" if s["suggested"]["where"] == "house" else "phones"}
 
@@ -381,6 +386,21 @@ def speech_status() -> dict:
 def speech_get() -> dict:
     s = speech.current()
     return {"where": s["where"], "voice": s["voice"] or ""}
+
+
+def speech_by(what: str) -> dict:
+    """Who hears, or speaks: a card that is there only when Home Assistant's can."""
+    s = speech.current()
+    return {"who": "ha" if s["by_ha"][what] else "own",
+            "there": s["where"] == "house" and (s["ha"][what] or s["by_ha"][what])}
+
+
+def speech_set_by(what: str, who: str) -> dict:
+    try:
+        speech.choose_by(what, who)
+    except ValueError:
+        return {"error": "emkay-home.err.speech_ha"}
+    return {"ok": True}
 
 
 def speech_voices() -> dict:
@@ -557,7 +577,7 @@ def about_status() -> dict:
     except metadata.PackageNotFoundError:
         the_home = ""
     skills_there = terminal.ask("skillmanager.list", answer="mycroft.skills.list")
-    return {"version": about.version(), "newer": about.newer(), "home": the_home,
+    return {"version": about.version(), "newer": about.newer(), "newer_app": about.app()["newer"], "home": the_home,
             "ovos": "ready" if skills_there else "waiting", "skills": len(skills_there or {}),
             "speech": "speech_house" if speech.current()["where"] == "house" else "speech_devices"}
 
@@ -630,6 +650,10 @@ def handlers() -> dict:
         "guardian.hosts": lambda d: guardian_hosts(g(d, "search")),
         "speech.status": lambda d: speech_status(),
         "speech.get": lambda d: speech_get(),
+        "speech.hears.get": lambda d: speech_by("hears"),
+        "speech.hears.set": lambda d: speech_set_by("hears", g(d, "who")),
+        "speech.speaks.get": lambda d: speech_by("speaks"),
+        "speech.speaks.set": lambda d: speech_set_by("speaks", g(d, "who")),
         "speech.voices": lambda d: speech_voices(),
         "speech.set": lambda d: speech_set(g(d, "where"), g(d, "voice")),
         "assistant.status": lambda d: assistant_status(),
