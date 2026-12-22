@@ -44,13 +44,8 @@ def ensure_skill() -> None:
     """ovos-skill-home and ovos-skill-home-panel in the house's OVOS – also in a
     house set up before they existed (skills.list is seeded only once).
     ovos_core is restarted if one was added."""
-    lst = settings.OVOS_CONFIG / "skills.list"
     try:
-        lines = lst.read_text().splitlines() if lst.exists() else []
-        have = {line.strip() for line in lines}
-        missing = [s for s in SKILLS if s not in have]
-        if missing:
-            lst.write_text("\n".join([*lines, *missing]) + "\n")
+        if house.need(*SKILLS):
             house.restart_ovos()
     except OSError as e:
         LOG.warning("could not add the home's skill to the house's OVOS: %s", e)

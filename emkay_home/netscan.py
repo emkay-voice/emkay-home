@@ -35,11 +35,8 @@ def ensure_voice() -> None:
     """The skill in the house's OVOS – also in a house set up before it was
     there (skills.list is seeded only once). ovos_core is restarted if it was
     added."""
-    lst = settings.OVOS_CONFIG / "skills.list"
     try:
-        lines = lst.read_text().splitlines() if lst.exists() else []
-        if SKILL not in (line.strip() for line in lines):
-            lst.write_text("\n".join([*lines, SKILL]) + "\n")
+        if house.need(SKILL):
             house.restart_ovos()
     except OSError as e:
         LOG.warning("could not add the network scanner's skill to the house's OVOS: %s", e)
