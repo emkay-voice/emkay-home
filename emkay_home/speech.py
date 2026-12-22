@@ -158,7 +158,7 @@ def _at(address):
 
 def look_for_ha():
     """Look for them now and then, beside everything else: a name that isn't there can take a while."""
-    from ovos_stt_plugin_wyoming.client import WyomingError, describe
+    from ovos_stt_plugin_wyoming.client import describe
     places = {k: a for k, a in (("hears", settings.HA_WHISPER), ("speaks", settings.HA_PIPER)) if a}
 
     def run():
@@ -166,7 +166,7 @@ def look_for_ha():
             for what, address in places.items():
                 try:
                     info = describe(*_at(address))
-                except (WyomingError, ValueError):
+                except Exception:  # noqa: BLE001 - whatever is wrong with it now, look again: it may be starting
                     info = None
                 if bool(info) != bool(_ha[what]):
                     LOG.info("Home Assistant's own at %s: %s", address, "found" if info else "not there")
