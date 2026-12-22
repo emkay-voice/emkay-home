@@ -213,3 +213,72 @@ def test_how_it_is_installed_again():
     assert kept.spec_of(pkg("b", url=git)) == "b @ git+https://github.com/a/b@dev"
     assert kept.spec_of(pkg("b", url={"url": "file:///x", "dir_info": {}})) is None
     assert kept.spec_of(pkg("b")) == "b"
+
+
+# --- the skills came with the image (core/Dockerfile) ---------------------------------
+
+def image(tmp_path, box, *lines, needs=()):
+    c = Core(tmp_path, box)
+    c.image.write_text("# the image's\n" + "\n".join(lines) + "\n")
+    for ln in lines:
+        c.box[kept.name_of(ln)] = pkg(kept.name_of(ln), needs=dict(needs).get(kept.name_of(ln), ()))
+    c.removed = []
+    c.remove = lambda names: [c.removed.append(n) or c.box.pop(n) for n in names]
+    return c
+
+
+def test_with_the_skills_in_the_image_nothing_is_fetched(tmp_path):
+    c = image(tmp_path, "one", "ovos-skill-a", "ovos-skill-b>=0.2")
+    c.online = False
+    c.list.write_text("ovos-skill-a\novos-skill-b>=0.2\n")
+    c.start()
+    c.look()
+    assert c.ran == [] and c.removed == [] and names(c) == [] and kept.missing(c.conf) == []
+    assert c.lines(c.state) == c.lines(c.list)      # ovos-docker's entrypoint has nothing to install either
+
+
+def test_what_the_list_has_besides_the_image_is_installed(tmp_path):
+    c = image(tmp_path, "one", "ovos-skill-a")
+    c.list.write_text("ovos-skill-a\novos-skill-z\n/x/mine  # emkay-home mine\n")
+    c.bad = {"mine"}
+    c.start()
+    c.look()
+    assert c.ran == [["ovos-skill-z"], ["/x/mine"]] and kept.missing(c.conf) == ["mine"] and names(c) == []
+
+
+def test_without_the_network_it_waits_and_ovos_starts(tmp_path):
+    c = image(tmp_path, "one", "ovos-skill-a")
+    c.online = False
+    c.list.write_text("ovos-skill-a\novos-skill-z\n")
+    c.start()
+    c.look()
+    assert "ovos-skill-z" not in c.box and c.lines(c.state) == c.lines(c.list)
+    c.online = True
+    c.look()
+    c.look()
+    assert "ovos-skill-z" in c.box and kept.missing(c.conf) == [] and names(c) == []
+
+
+def test_what_was_taken_off_the_list_stays_away(tmp_path):
+    c = image(tmp_path, "one", "ovos-skill-a", "ovos-skill-gone", "ovos-teacher-core", "ovos-skill-by-hand",
+              needs={"ovos-skill-a": ["ovos-teacher-core"]})
+    c.list.write_text("ovos-skill-a\n")
+    kept.save(c.conf, {"items": [{"name": "ovos-skill-by-hand", "spec": "ovos-skill-by-hand", "version": "1.0", "state": "ok"}]})
+    c.start()
+    assert c.removed == ["ovos-skill-gone"]         # not what another needs, nor what was installed by hand
+    c.box["ovos-skill-gone"] = pkg("ovos-skill-gone")       # fetched again from the store
+    c.look()
+    c.start()
+    assert c.removed == ["ovos-skill-gone"] and "ovos-skill-gone" in names(c)
+
+
+def test_installed_by_hand_it_comes_along_to_a_new_image(tmp_path):
+    c = image(tmp_path, "one", "ovos-skill-a")
+    c.list.write_text("ovos-skill-a\n")
+    c.start()
+    c.run(["ovos-skill-b"])
+    c.look()
+    after = image(tmp_path, "two", "ovos-skill-a")
+    after.start()
+    after.look()
+    assert after.ran == [["ovos-skill-b"]] and names(after, "ok") == ["ovos-skill-b"]

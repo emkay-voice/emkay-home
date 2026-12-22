@@ -16,7 +16,6 @@ Now each start holds the house's skills.list up against it:
 """
 import json
 import logging
-import re
 import shutil
 
 from . import house, kept, settings, skills
@@ -35,19 +34,10 @@ GROUPS_BROUGHT = ("ovos-skill-personal", "ovos-skill-hello-world", "ovos-skill-b
 OF_NO_USE = ("ovos-skill-hello-world", "ovos-skill-personal", "ovos-skill-boot-finished", "ovos-skill-icanhazdadjokes")
 
 
-def name_of(line: str) -> str:
-    """The package on a line of skills.list; "" for a comment, or a line of the house's own skills (skills.py)."""
-    if "# emkay-home " in line:
-        return ""
-    req = line.split("#", 1)[0].strip()
-    m = re.match(r"[A-Za-z0-9][A-Za-z0-9._-]*", req)
-    return kept.canon(m.group(0)) if m and not re.search(r"^\S*[/:]", req) else ""
-
-
 def ours() -> dict:
     """{name: line} of the list that came with this version."""
     text = (house.PROFILE / "skills.list").read_text()
-    return {name_of(ln): ln.strip() for ln in text.splitlines() if name_of(ln)}
+    return {kept.name_of(ln): ln.strip() for ln in text.splitlines() if kept.name_of(ln)}
 
 
 def _state():
@@ -82,12 +72,12 @@ def follow(first: bool) -> bool:
         return False
     path = settings.OVOS_CONFIG / "skills.list"
     before = path.read_text().splitlines()
-    there = {name_of(ln) for ln in before} - {""}
+    there = {kept.name_of(ln) for ln in before} - {""}
     had = set(st["had"]) if st else (there & (set(ONCE) | set(want)))
     here = kept.here(settings.OVOS_CONFIG)
     lines, left = [], []
     for ln in before:
-        n = name_of(ln)
+        n = kept.name_of(ln)
         if n in want:
             lines.append(want[n])
         elif n and n in had:
