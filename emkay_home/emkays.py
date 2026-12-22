@@ -45,16 +45,17 @@ def came(message) -> None:
 
 
 def left(message) -> None:
-    key = (message.data or {}).get("key")
+    """One connection less. The bus' handlers run side by side, so one that comes again at once may be heard before
+    it has left: its way back goes only with the connection it was for."""
+    key, peer = (message.data or {}).get("key"), (message.data or {}).get("peer")
     if not key:
         return
     cid = hive.client_id(key)
     _here[cid] = max(0, _here.get(cid, 0) - 1)
     if not _here[cid]:
         _here.pop(cid)
+    if _peer.get(cid) == peer:
         _peer.pop(cid, None)
-        for way in [w for w, c in _ways.items() if c == cid]:
-            _ways.pop(way)
 
 
 def heard(message) -> None:
@@ -157,7 +158,7 @@ def everything() -> dict:
     out = []
     for c in hive.list_clients():
         out.append({"id": c["id"], "name": c["name"], "how": "code" if c["id"] in code else "house",
-                    "here": c["id"] in _here, "seen": c.get("last_seen"), "control": None,
+                    "here": c["id"] in _here or c["id"] in _peer, "seen": c.get("last_seen"), "control": None,
                     "say": c["id"] in _peer and c["id"] not in code})
     talks = _talks()
     for e in peers.emkays():
