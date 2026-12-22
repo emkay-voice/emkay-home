@@ -1,6 +1,8 @@
 """Home Assistant's Whisper and Piper instead of the house's own (speech.py)."""
 import json
 import sys
+import threading
+import types
 from pathlib import Path
 
 import pytest
@@ -70,3 +72,28 @@ def test_moved_out_of_home_assistant_it_is_the_houses_own_again(a_house, monkeyp
     monkeypatch.setattr(settings, "HA_PIPER", "")
     speech.apply()
     assert a_house()["tts"]["module"] == "ovos-tts-plugin-piper" and speech.for_emkay("home.local")
+
+
+def test_one_that_is_starting_is_looked_for_again(monkeypatch):
+    """The first time it drops the connection, as Whisper does while it starts; the next time it is there."""
+    from ovos_stt_plugin_wyoming import client
+    seen, found = [], threading.Event()
+
+    def describe(host, port):
+        seen.append(host)
+        if len(seen) == 1:
+            raise ConnectionResetError(104, "Connection reset by peer")
+        return WHISPER
+
+    def pause(_):
+        if speech._ha["hears"]:
+            found.set()
+            sys.exit()  # ends the thread
+
+    monkeypatch.setattr(client, "describe", describe)
+    monkeypatch.setattr(speech, "time", types.SimpleNamespace(sleep=pause))
+    monkeypatch.setattr(speech, "_ha", {"hears": None, "speaks": None})
+    monkeypatch.setattr(settings, "HA_WHISPER", "core-whisper:10300")
+    monkeypatch.setattr(settings, "HA_PIPER", "")
+    speech.look_for_ha()
+    assert found.wait(5), "it was never looked for again"
