@@ -49,7 +49,9 @@ ALLOWED = [name for msg_type in ("recognizer_loop:utterance",
                                  "speak:b64_audio",
                                  "ovos.common_play.SEI.get.response",
                                  "mycroft.volume.get.response",
-                                 "mycroft.mic.get_status.response")
+                                 "mycroft.mic.get_status.response",
+                                 # a tap on a house skill's screen (GUI-1 §7, taps.py)
+                                 "gui.interaction")
            for name in both(msg_type)]
 
 
