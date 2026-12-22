@@ -12,7 +12,7 @@ import time
 import urllib.request
 from datetime import datetime
 
-from . import __version__
+from . import __version__, settings
 
 LOG = logging.getLogger("emkay-home")
 COMMIT = os.environ.get("EMKAY_HOME_COMMIT", "")
@@ -20,18 +20,17 @@ LATEST = "https://api.github.com/repos/emkay-voice/emkay-home/commits/main"
 #: how long an answer from GitHub is kept, and how long a new commit's images take to build
 KEEP, BUILDING = 6 * 3600, 1800
 _latest = {"t": 0.0, "sha": "", "made": 0.0}
-#: only there in a Home Assistant app
-SUPERVISOR_TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
+#: asked only in a Home Assistant app
 SUPERVISOR = "http://supervisor/addons/self/info"
 _app = {"t": 0.0, "version": "", "newer": False}
 
 
 def app() -> dict:
     """This house as Home Assistant's app: {"version", "newer"}; no version when it isn't one."""
-    if SUPERVISOR_TOKEN and time.time() - _app["t"] > 300:
+    if settings.SUPERVISOR_TOKEN and time.time() - _app["t"] > 300:
         _app["t"] = time.time()
         try:
-            req = urllib.request.Request(SUPERVISOR, headers={"Authorization": f"Bearer {SUPERVISOR_TOKEN}"})
+            req = urllib.request.Request(SUPERVISOR, headers={"Authorization": f"Bearer {settings.SUPERVISOR_TOKEN}"})
             with urllib.request.urlopen(req, timeout=5) as r:
                 d = json.loads(r.read())["data"]
             _app.update(version=str(d.get("version") or ""), newer=bool(d.get("update_available")))

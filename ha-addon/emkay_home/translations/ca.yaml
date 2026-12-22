@@ -1,0 +1,16 @@
+configuration:
+  https_port:
+    name: "Port de la casa (https)"
+    description: "Aquí hi ha la pàgina de la casa i els Emkay. Si el canvies, cal tornar a afegir els Emkay aparellats."
+  http_port:
+    name: "Port de la pàgina de benvinguda (http)"
+    description: "Aquí un dispositiu obté el certificat de la casa."
+  panel_port:
+    name: "Port del tauler de control (https)"
+    description: "El tauler de control propi d'OpenVoiceOS."
+  names:
+    name: "Més noms"
+    description: "Altres noms amb què es pot obrir la casa, separats per comes."
+  new_password:
+    name: "Contrasenya nova"
+    description: "Has oblidat la contrasenya de la casa? Escriu-ne una de nova aquí (almenys 6 caràcters) i reinicia l'aplicació. Després es treu d'aquí. Tota la resta s'ajusta a la pàgina de la casa."

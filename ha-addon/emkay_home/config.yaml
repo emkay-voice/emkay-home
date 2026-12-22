@@ -15,7 +15,12 @@ boot: auto
 # Emkays find and reach the house on the network as they do with the normal
 # installation: https on its own port, HiveMind behind it
 host_network: true
-webui: "https://[HOST]:[PORT:8443]/"
+# the house page in Home Assistant: Open Web UI, and in the side menu when "Show
+# in sidebar" is on (rootfs/etc/caddy/ingress.caddy). Administrators only
+ingress: true
+ingress_port: 8486
+panel_icon: mdi:home-account
+panel_title: Emkay Home
 # the house's music (emkay_home/media.py): Home Assistant's media folder, read only
 map:
   - media:ro
@@ -37,6 +42,7 @@ schema:
   http_port: port
   panel_port: port
   names: str?
+  new_password: password?
 # downloaded again when needed – kept out of Home Assistant's backups
 backup_exclude:
   - speech-home/.cache

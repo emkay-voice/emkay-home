@@ -54,6 +54,8 @@ jobs:
         run: |
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
           node tools/terminal.mjs "$(hostname -I | awk '{print $1}')" --https 8443
+      - name: The house page in Home Assistant's side menu
+        run: python3 tools/ingress_check.py
       - name: The house's own skills are the house's, and what it has
         run: python3 tools/app_update_check.py "$(hostname -I | awk '{print $1}')" pairing.json
       - name: Speech with Home Assistant's Whisper and Piper

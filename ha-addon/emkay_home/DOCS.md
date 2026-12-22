@@ -8,11 +8,14 @@ power to spare for the house too.
 
 ## Set it up
 
-1. Start the add-on and open **Open Web UI** (`https://<home assistant>:8443/`).
-2. The browser warns about the certificate the first time: the house makes
-   its own. The welcome page (`http://<home assistant>:8480/`) explains how to
-   trust it on each device.
-3. Pick a language and a password, and add each Emkay with a QR code.
+1. Start the app and open **Open Web UI**: the house page, in Home Assistant.
+   Turn on **Show in sidebar** to have it in the side menu. It is there for
+   administrators, and asks for the house's own password too.
+2. Pick a language and a password, and add each Emkay with a QR code.
+3. The Emkays go to the house's own address, `https://<home assistant>:8443/`,
+   where the house page is as well. A device's browser warns about the
+   certificate the first time, as the house makes its own. The welcome page
+   (`http://<home assistant>:8480/`) explains how to trust it.
 
 The house page's **Home Assistant** card connects the house to this Home
 Assistant (`http://homeassistant.local:8123`), and with the
@@ -27,6 +30,9 @@ house and every Emkay become devices here.
 | `http_port` | 8480 | The welcome page, and the house's certificate |
 | `panel_port` | 8500 | The OpenVoiceOS control panel |
 | `names` | | More names the house may be opened by, comma-separated |
+| `new_password` | | The way in when the house's password is forgotten: write a new one and restart the app. It is taken out of here again |
+
+Everything else is set on the house page.
 
 Change a port only if something else on Home Assistant uses it; the paired
 Emkays have to be added again when `https_port` changes.

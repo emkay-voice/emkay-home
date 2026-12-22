@@ -1,0 +1,16 @@
+configuration:
+  https_port:
+    name: "Husets port (https)"
+    description: "Her er husets side og Emkay-ene. Endrer du den, må de parede Emkay-ene legges til på nytt."
+  http_port:
+    name: "Velkomstsidens port (http)"
+    description: "Her henter en enhet husets sertifikat."
+  panel_port:
+    name: "Kontrollpanelets port (https)"
+    description: "OpenVoiceOS' eget kontrollpanel."
+  names:
+    name: "Flere navn"
+    description: "Andre navn huset kan åpnes med, med komma imellom."
+  new_password:
+    name: "Nytt passord"
+    description: "Glemt husets passord? Skriv et nytt her (minst 6 tegn), og start appen på nytt. Det fjernes herfra igjen. Alt annet stilles inn på husets side."
