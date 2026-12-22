@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("ovos_stt_plugin_wyoming")
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from emkay_home import house, settings, speech  # noqa: E402
 
