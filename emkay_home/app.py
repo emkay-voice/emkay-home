@@ -28,7 +28,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import asks, assistant, defaults, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
+from . import asks, assistant, defaults, emkays, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -875,6 +875,27 @@ class Joins(Base):
         self.write({"ok": True})
 
 
+class Emkays(Base):
+    """The house page's *Emkays* (emkays.py): who is here, their rooms, and what one of them may do. The house's
+    password only."""
+    async def get(self):
+        self.need_login()
+        self.write(await asyncio.get_running_loop().run_in_executor(None, emkays.everything))
+
+    async def post(self):
+        self.need_login()
+        b, loop = self.body(), asyncio.get_running_loop()
+        cid = str(b.get("id") or "")
+        do = {"rename": lambda: panelpage.rename(cid, b.get("name")).get("ok"),
+              "room": lambda: emkays.put(cid, str(b.get("room") or ""), str(b.get("name") or "")),
+              "control": lambda: panelpage.permit(cid, bool(b.get("on"))).get("ok"),
+              "say": lambda: emkays.say(cid, b.get("text")),
+              "remove": lambda: panelpage.remove(cid).get("ok")}.get(b.get("do"))
+        if do is None:
+            raise tornado.web.HTTPError(404)
+        self.write({"ok": bool(await loop.run_in_executor(None, do))})
+
+
 class OpenOne(Base):
     """An address the house page opens in a window of its own: Emkay, or Emkay Blocks with a new skill."""
     def post(self):
@@ -1134,6 +1155,7 @@ def make_app():
         (r"/api/redeem", Redeem),
         (r"/api/join", Join),
         (r"/api/joins", Joins),
+        (r"/api/emkays", Emkays),
         (r"/api/emkay", Emkay),
         (r"/api/panel-auth", PanelAuth),
         (r"/api/speech", Speech),

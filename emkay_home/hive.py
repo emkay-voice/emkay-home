@@ -191,4 +191,6 @@ async def keep_running(argv=None):
         ran = asyncio.get_running_loop().time() - started
         delay = 2 if ran > 60 else min(delay * 2, 60)
         LOG.warning("%s stopped (%s); again in %ss", argv[0], code, delay)
+        from . import emkays
+        emkays.nobody()
         await asyncio.sleep(delay)

@@ -119,6 +119,28 @@ def _start_now() -> None:
     ensure_house(plugin)
     tidy_store(plugin)
     use_house_pairing(plugin, bus)
+    use_rooms(plugin.exchange)
+
+
+def use_rooms(exchange) -> None:
+    """What an Emkay that thinks for itself asks of the home comes from where it stands (emkays.py). It doesn't know
+    the room itself, and says "unknown"; one that was given a site of its own keeps it."""
+    from . import emkays
+    ask = exchange._lender_request
+
+    def asked(link, frame):
+        message = frame.get("message")
+        if isinstance(message, dict) and str(message.get("type") or "").startswith("ovos.home."):
+            site = emkays.site_of(emkays.PEER + link.device)
+            data, context = dict(message.get("data") or {}), dict(message.get("context") or {})
+            session = dict(context.get("session") or {})
+            if str(session.get("site_id") or "") in emkays.NOWHERE:
+                session["site_id"] = site
+            if "site_id" in data and str(data["site_id"] or "") in emkays.NOWHERE:
+                data["site_id"] = session["site_id"]
+            frame = {**frame, "message": {**message, "data": data, "context": {**context, "session": session}}}
+        return ask(link, frame)
+    exchange._lender_request = asked
 
 
 def use_house_pairing(plugin, bus) -> None:

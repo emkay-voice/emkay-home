@@ -7,7 +7,7 @@ import argparse
 import asyncio
 import logging
 
-from . import app, calendars, defaults, guardian, ha, haapp, hive, home, house, kept, media, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
+from . import app, calendars, defaults, emkays, guardian, ha, haapp, hive, home, house, kept, media, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
 
 
 async def main(run_hivemind=True):
@@ -34,6 +34,8 @@ async def main(run_hivemind=True):
     app.make_app().listen(settings.LISTEN_PORT, settings.LISTEN_HOST)
     logging.getLogger("emkay-home").info("the page is on %s:%s", settings.LISTEN_HOST, settings.LISTEN_PORT)
     tasks = [asyncio.create_task(site.keep_updated())]
+    # who is here, before hivemind-core lets them in (emkays.py)
+    await emkays.start()
     if run_hivemind:
         tasks.append(asyncio.create_task(hive.keep_running()))
     # the house in Home Assistant, if it has been connected (ha.py)

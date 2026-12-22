@@ -240,6 +240,9 @@ def remove(cid: str) -> dict:
         done = hive.delete_client(cid)
         if done:
             ha.forget(cid)          # its device in Home Assistant goes too, as on the house page
+    if done:
+        from . import emkays
+        emkays.forget(cid)
     return {"ok": True} if done else {"error": "emkay-home.err.gone"}
 
 
