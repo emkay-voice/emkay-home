@@ -49,7 +49,10 @@ def main():
     assert ask("/panel/", cookie=cookie)[0] == 200
     code, body, _ = ask("/panel/api/cp/emkay-home-house/page?lang=en", cookie=cookie)
     assert code == 200 and json.loads(body)["page"]["id"] == "emkay-home-house", (code, body[:200])
-    print("• signed in, the house's pages are there")
+    # opened from outside, by a name the house doesn't have
+    assert ask("/panel/api/cp/emkay-home-house/page?lang=en", cookie=cookie, opened="abc.ui.nabu.casa")[0] == 200
+    assert json.loads(ask("/api/info", cookie=cookie, opened="abc.ui.nabu.casa")[1])["host"] == lan
+    print("• signed in, the house's pages are there, also when Home Assistant is opened from outside")
     url = json.loads(ask("/api/invite", {"name": "From Home Assistant"}, cookie)[1])["url"]
     assert "homeassistant.local" in url and "8123" not in url, url
     print("• an Emkay is added at the house's own address:", url.split("#")[0])

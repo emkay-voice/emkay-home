@@ -18,17 +18,24 @@ http://:{$INGRESS_PORT:8486} {
 			route {
 				@branding path /static/branding.json /static/branding/*
 				handle @branding {
-					reverse_proxy 127.0.0.1:8599
+					reverse_proxy 127.0.0.1:8599 {
+						header_up Host 127.0.0.1
+					}
 				}
 				handle {
 					forward_auth 127.0.0.1:{$EMKAY_HOME_PORT:8099} {
 						uri /api/panel-auth
-						copy_headers Authorization
+						copy_headers Authorization X-Emkay-Host
 					}
 					# the page is at Home Assistant's address and the panel at this one, so the
 					# panel's own cross-site check goes by the token (as with a key, Caddyfile);
 					# the cookie is only sent from Home Assistant's own pages
+					#
+					# the panel answers only to names it knows, and Home Assistant may be opened by
+					# any: it is given the house's own address, which its pages then use as well
 					reverse_proxy 127.0.0.1:8599 {
+						header_up Host {header.X-Emkay-Host}
+						header_up -X-Emkay-Host
 						header_up -Sec-Fetch-Site
 						header_up -Origin
 						header_up -Referer

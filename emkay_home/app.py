@@ -260,6 +260,8 @@ class PanelAuth(Base):
                 self.set_status(403)
                 return self.write({"detail": words.get(lang, words["en-us"])["panel.password_only"]})
             self.set_header("Authorization", f"Bearer {panel.token()}")
+            if self.ingress:        # the address on the network: the panel knows every such, but not every name
+                self.set_header("X-Emkay-Host", house.lan_ip())
             self.set_status(200)
             return
         if _bearer(self) or self.ingress:
