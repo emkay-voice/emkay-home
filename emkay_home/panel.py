@@ -127,9 +127,9 @@ def allow_installs(conf) -> bool:
 
 
 #: what changes which code runs in the house: installing, updating and removing
-#: packages, a skill of your own, a backup put back
+#: packages, a skill of your own, a backup put back, the machine's whole image
 INSTALLS = re.compile(r"^/api/(?:(?:plugins|updates|restore|backups)(?:/|$)"
-                      r"|cp/(?:(?:skills|plugins|backup)[^/]*|emkay-home-skills)/(?!query$|options$))")
+                      r"|cp/(?:(?:skills|plugins|backup)[^/]*|emkay-home-(?:skills|update))/(?!query$|options$))")
 
 
 def may_ask(method: str, uri: str, signed_in: bool) -> bool:

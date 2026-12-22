@@ -132,6 +132,12 @@ listens:
     does: 'control panel''s Speech page: where speech is, and how it is'
   ovos.emkay_home.speech.voices:
     does: 'control panel: the voices for the house''s language'
+  ovos.emkay_home.update.apply:
+    does: 'control panel: on a ready-made image, the machine writes the new one and tries it'
+  ovos.emkay_home.update.check:
+    does: 'control panel: on a ready-made image, the machine looks for a newer one'
+  ovos.emkay_home.update.status:
+    does: 'control panel''s "Updates" page: which version the house is, and how an update goes'
   ovos.home.changed:
     does: passes the home's changes on to Blocks (/api/home/events)
   ovos.home.event:

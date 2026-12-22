@@ -2,7 +2,8 @@
 # emkay-home – look after Emkay Home on this machine.
 #
 #   emkay-home              the house: is it running, its address, a QR code
-#   emkay-home update       the newest Emkay Home (the same as the one line again)
+#   emkay-home update       the newest Emkay Home (the same as the one line again; on a
+#                           ready-made image, the whole machine: emkay-home-update)
 #   emkay-home logs [svc]   what the house is doing (Ctrl-C to stop); svc e.g. emkay_home
 #   emkay-home restart      start everything again
 #   emkay-home start | stop
@@ -26,7 +27,8 @@ DC="$SUDO docker compose --project-directory $DIR/compose -f $DIR/compose/docker
 main() {
 case "${1:-status}" in
   status|"") exec bash "$DIR/bin/home.sh" --dir "$DIR" --status ;;
-  update)    curl -fsSL https://emkay.ai/home.sh | bash -s -- --dir "$DIR" ;;
+  update)    [ -x /usr/local/sbin/emkay-home-update ] && exec $SUDO /usr/local/sbin/emkay-home-update apply
+             curl -fsSL https://emkay.ai/home.sh | bash -s -- --dir "$DIR" ;;
   logs)      shift; exec $DC logs -f --tail 100 "$@" ;;
   restart)   exec $DC restart ;;
   start)     exec $DC up -d --no-build ;;
@@ -44,7 +46,7 @@ case "${1:-status}" in
         || { echo "Emkay Terminal …"; pip install -q --pre emkay-terminal >/dev/null 2>&1 \
              || pip install -q --user --pre emkay-terminal >/dev/null 2>&1; }
       exec python -m emkay_terminal.cli "$@"' sh "$@" ;;
-  -h|--help|help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h|--help|help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) echo "emkay-home: unknown command “$1” – see: emkay-home help" >&2; exit 2 ;;
 esac
 }

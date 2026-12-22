@@ -11,7 +11,7 @@ from emkay_home import house, kept, panel  # noqa: E402
 
 INSTALLING = ["/api/plugins/install", "/api/plugins/uninstall", "/api/plugins/upgrade", "/api/updates/channel",
               "/api/cp/skills/act", "/api/cp/plugins/act", "/api/cp/plugins-all/act", "/api/cp/backup/upload", "/api/restore",
-              "/api/cp/emkay-home-skills/upload", "/api/cp/emkay-home-skills/form", "/api/cp/emkay-home-skills/act",
+              "/api/cp/emkay-home-skills/upload", "/api/cp/emkay-home-skills/form", "/api/cp/emkay-home-skills/act", "/api/cp/emkay-home-update/act",
               "//api//plugins/install", "/api/%70lugins/install", "/api/x/../plugins/install", "/api/%2570lugins/install"]
 REST = ["/api/cp/home/act", "/api/cp/emkay-home-lang/form", "/api/cp/skills/query", "/api/cp/emkay-home-skills/query",
         "/api/cp/emkay-home-house/act-open", "/api/device/volume", "/api/tryit/ask"]

@@ -1,0 +1,55 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-update",
+ "title": "emkay-home.update.title",
+ "group": "emkay-home",
+ "order": 108,
+ "icon": "controlpanel-update.svg",
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.update.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.update.status",
+   "refresh": 5,
+   "rows": [
+    {
+     "label": "emkay-home.about.version",
+     "value": "{name}"
+    },
+    {
+     "text": "{state@emkay-home.update.state}",
+     "when": "image"
+    },
+    {
+     "text": "emkay-home.about.newer",
+     "when": "newer"
+    },
+    {
+     "text": "emkay-home.about.newer_app",
+     "when": "newer_app"
+    },
+    {
+     "text": "emkay-home.update.state.newest",
+     "when": "newest"
+    }
+   ],
+   "actions": [
+    {
+     "label": "emkay-home.update.check",
+     "send": "ovos.emkay_home.update.check",
+     "when": "can_check"
+    },
+    {
+     "label": "emkay-home.update.apply",
+     "send": "ovos.emkay_home.update.apply",
+     "when": "can_update",
+     "confirm": "emkay-home.update.confirm"
+    }
+   ]
+  }
+ ]
+}
