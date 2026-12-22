@@ -397,7 +397,11 @@ class Speech(Base):
         self.need_login()
         b = self.body()
         try:
-            speech.choose(b.get("where"), b.get("model") or None, b.get("voice") or None)
+            for what in ("hears", "speaks"):
+                if b.get(what):
+                    speech.choose_by(what, b[what])
+            if b.get("where"):
+                speech.choose(b["where"], b.get("model") or None, b.get("voice") or None)
         except ValueError:
             raise tornado.web.HTTPError(400)
         self.write({"ok": True})

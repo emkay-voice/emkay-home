@@ -33,6 +33,7 @@ def main():
                    help="the Piper voice, as Emkay asks for it (its voiceFor)")
     p.add_argument("--expect", default="time", help="a word the house must hear back")
     p.add_argument("--timeout", type=int, default=900, help="seconds to wait for the models")
+    p.add_argument("--ha", action="store_true", help="with Home Assistant's Whisper and Piper, which must be found")
     a = p.parse_args()
     pairing = json.load(open(a.pairing))
     ctx = ssl.create_default_context(cafile=pairing["ca"])
@@ -57,6 +58,14 @@ def main():
     step("log in, speech in the house")
     api("/api/login", {"password": a.password})
     api("/api/speech", {"where": "house"})
+    if a.ha:
+        step("Home Assistant's Whisper and Piper are found, and chosen")
+        for _ in range(24):
+            if all(api("/api/speech")["ha"].values()):
+                break
+            time.sleep(5)
+        api("/api/speech", {"hears": "ha", "speaks": "ha"})
+        assert api("/api/speech")["by_ha"] == {"hears": True, "speaks": True}
 
     step("wait for the house to hear and speak")
     t0 = time.time()

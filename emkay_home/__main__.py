@@ -28,6 +28,7 @@ async def main(run_hivemind=True):
     hive.write_server_config()
     hive.allow_emkays()
     panel.prepare()
+    speech.look_for_ha()
     speech.apply(restart=False)
     app.make_app().listen(settings.LISTEN_PORT, settings.LISTEN_HOST)
     logging.getLogger("emkay-home").info("the page is on %s:%s", settings.LISTEN_HOST, settings.LISTEN_PORT)

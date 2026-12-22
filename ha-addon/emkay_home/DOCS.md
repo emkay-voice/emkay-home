@@ -49,3 +49,7 @@ again when needed and are left out of them.
 
 **Speech** on the house page works here too: the house picks what fits the
 machine. On a small Home Assistant, or a busy one, leave speech on the devices.
+
+If the **Whisper** or **Piper** app runs here too, **Speech** can use it
+instead of the house's own. Each is chosen by itself. For Danish the house's
+own hears far better than the smaller Whisper models.

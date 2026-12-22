@@ -16,6 +16,11 @@ devices or in the house; the house suggests which from the machine. Written
 to the speech containers' own config (the emkay_home_speech volume, their
 ~/.config/mycroft), and they are restarted to pick it up – the house's OVOS
 config is left alone.
+
+As a Home Assistant app the house may find Home Assistant's own Whisper and
+Piper beside it. They can hear and speak for it instead, each by itself
+(ovos-stt-plugin-wyoming and ovos-tts-plugin-wyoming, in the same servers), when someone says so: the house's
+own is what is suggested where it has been measured to hear better.
 """
 import json
 import logging
@@ -43,6 +48,10 @@ LANG2MODEL = {
 MODEL_NAMES = {
     "OpenVoiceOS/nvidia-parakeet-rnnt-110m-da-dk-onnx": "NVIDIA Parakeet, Danish",
 }
+
+#: How many words of a hundred are heard wrong, on real speech (docs/danish-speech.md):
+#: the house's own, and Whisper's models
+WRONG = {"da": {"own": 11, "small": 34, "medium": 20, "large-v3-turbo": 13, "turbo": 13}}
 
 #: The house's voice, when speech is in the house: one voice for the whole
 #: house, chosen on the house page. Until then Emkay's own choice for the
@@ -135,6 +144,64 @@ def preset(hw):
     return {"where": "house" if cores >= 2 and mem >= 4 else "phones"}
 
 
+# --- Home Assistant's Whisper and Piper ------------------------------------------
+
+STT_WYOMING, TTS_WYOMING = "ovos-stt-plugin-wyoming", "ovos-tts-plugin-wyoming"
+#: what was found the last time: "hears" and "speaks" -> what the server says it has
+_ha = {"hears": None, "speaks": None}
+
+
+def _at(address):
+    host, _, port = address.rpartition(":")
+    return host, int(port)
+
+
+def look_for_ha():
+    """Look for them now and then, beside everything else: a name that isn't there can take a while."""
+    from ovos_stt_plugin_wyoming.client import WyomingError, describe
+    places = {k: a for k, a in (("hears", settings.HA_WHISPER), ("speaks", settings.HA_PIPER)) if a}
+
+    def run():
+        while True:
+            for what, address in places.items():
+                try:
+                    info = describe(*_at(address))
+                except (WyomingError, ValueError):
+                    info = None
+                if bool(info) != bool(_ha[what]):
+                    LOG.info("Home Assistant's own at %s: %s", address, "found" if info else "not there")
+                _ha[what] = info
+            time.sleep(30)
+    if places:
+        threading.Thread(target=run, name="ha-speech", daemon=True).start()
+
+
+def by_ha(what):
+    """Whether Home Assistant's is chosen: what is "hears" or "speaks"."""
+    address = settings.HA_WHISPER if what == "hears" else settings.HA_PIPER
+    return bool(address) and (house.load_state().get("speech") or {}).get(what) == "ha"
+
+
+def ha_gone():
+    """One that is chosen isn't there."""
+    return any(by_ha(w) and not _ha[w] for w in _ha)
+
+
+def ha_model():
+    """The model Home Assistant's Whisper has, as it calls it."""
+    from ovos_stt_plugin_wyoming.client import models
+    found = models(_ha["hears"] or {})
+    return found[0]["name"] if found else ""
+
+
+def measured(lang):
+    """(the house's own, Home Assistant's model): wrong words of a hundred; None when it isn't measured."""
+    table = WRONG.get((lang or "").split("-")[0].lower())
+    # small-int8 is small, in fewer bits
+    theirs = (table or {}).get(ha_model().removesuffix("-int8"))
+    return (table["own"], theirs) if theirs else None
+
+
 # --- the choice -----------------------------------------------------------------
 
 def hears(lang):
@@ -150,7 +217,9 @@ def current():
     hw = hardware()
     lang = st.get("lang") or "en-us"
     return {"where": sp.get("where", "phones"), "suggested": preset(hw), "hardware": hw,
-            "hears": hears(lang), "voice": voice_for(lang), "voices": voices(lang)}
+            "hears": f"Whisper {ha_model()}".strip() if by_ha("hears") else hears(lang),
+            "voice": voice_for(lang), "voices": voices(lang),
+            "ha": {w: bool(_ha[w]) for w in _ha}, "by_ha": {w: by_ha(w) for w in _ha}}
 
 
 def choose(where, model=None, voice=None):
@@ -173,6 +242,16 @@ def choose(where, model=None, voice=None):
     apply()
 
 
+def choose_by(what, who):
+    """Who hears, or who speaks, in the house: "own" or "ha" (Home Assistant's)."""
+    if what not in _ha or who not in ("own", "ha") or (who == "ha" and not _ha[what]):
+        raise ValueError("who: own, or ha when Home Assistant's is there")
+    st = house.load_state()
+    st["speech"] = {**(st.get("speech") or {}), what: who}
+    house.save_state(st)
+    apply()
+
+
 def in_house():
     return (house.load_state().get("speech") or {}).get("where") == "house"
 
@@ -191,6 +270,13 @@ def apply(restart=True):
         # the house's voice, for an Emkay that asks for none
         "tts": {"module": "ovos-tts-plugin-piper", "ovos-tts-plugin-piper": {"voice": voice_for(lang)}},
     }
+    # Home Assistant's instead: the same servers, asking it
+    if by_ha("hears"):
+        host, port = _at(settings.HA_WHISPER)
+        conf["stt"] = {"module": STT_WYOMING, STT_WYOMING: {"host": host, "port": port}}
+    if by_ha("speaks"):
+        host, port = _at(settings.HA_PIPER)
+        conf["tts"] = {"module": TTS_WYOMING, TTS_WYOMING: {"host": host, "port": port, "voice": voice_for(lang)}}
     d = settings.SPEECH_CONFIG
     text = json.dumps(conf, indent=2)
     flag = d / "in-the-house"
@@ -270,9 +356,12 @@ def warm_up():
 
 def status():
     """off (on the devices) / starting (loading or downloading the models –
-    the first time a few minutes) / ready."""
+    the first time a few minutes) / ready / ha_gone (Home Assistant's is
+    chosen, and doesn't answer: the Emkays do it themselves meanwhile)."""
     if not in_house():
         return {"state": "off"}
+    if ha_gone():
+        return {"state": "ha_gone"}
     stt, tts = _up(settings.STT_PORT), _up(settings.TTS_PORT)
     if stt and tts and not _warm.is_set():
         warm_up()   # e.g. after emkay_home itself was restarted
@@ -283,7 +372,7 @@ def status():
 def for_emkay(host):
     """What a paired Emkay needs to use the house's speech (the pairing link
     carries it, and /api/house-info answers it later), or None."""
-    if not in_house():
+    if not in_house() or ha_gone():
         return None
     port = "" if settings.HTTPS_PORT == 443 else f":{settings.HTTPS_PORT}"
     base = f"https://{host}{port}/speech"
