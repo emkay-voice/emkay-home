@@ -7,8 +7,8 @@ Emkay itself: open the page, tap here and there, and you're up.
 > **Status: early alpha.** Docker compose with OVOS, hivemind-core and the
 > house page; "Add an Emkay" with a QR code; the house's own certificate;
 > Emkay itself served from the house; speech in the house; the one-line
-> install script; in all of Emkay's languages. The Home Assistant add-on
-> comes next (see [Roadmap](#roadmap)).
+> install script; in all of Emkay's languages. Also as a
+> [Home Assistant app](ha-addon/emkay_home/README.md).
 > Background and decisions: [emkay-voice/emkay#33](https://github.com/emkay-voice/emkay/issues/33).
 
 ## What it is
@@ -564,8 +564,7 @@ service, and the house doesn't need the internet for its certificate.
 
 ## Roadmap
 
-- A **Home Assistant add-on** (next to [haos-ovos-addons](https://github.com/andlo/haos-ovos-addons)),
-  and a Proxmox helper that makes the LXC container itself.
+- A Proxmox helper that makes the LXC container itself.
 - **Hardware presets** ("private" / "fast", GPU detection), so nobody picks
   STT/TTS plugins by hand.
 - Screenshots in the certificate guide; native speakers' look at the texts.

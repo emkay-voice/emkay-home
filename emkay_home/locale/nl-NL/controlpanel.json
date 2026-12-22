@@ -151,6 +151,7 @@
  "emkay-home.about.lead": "De OpenVoiceOS van het huis: hij denkt en bedient het huis voor elke Emkay die er is.",
  "emkay-home.about.version": "Versie",
  "emkay-home.about.newer": "Er is een nieuwere Emkay Home. Op de machine van het huis: emkay-home update",
+ "emkay-home.about.newer_app": "Er is een nieuwere Emkay Home. Werk hem bij in Home Assistant, onder Instellingen",
  "emkay-home.about.ovos.ready": "Draait, met {skills} skills",
  "emkay-home.about.ovos.waiting": "Start op, of antwoordt niet",
  "emkay-home.about.home": "Het slimme huis",

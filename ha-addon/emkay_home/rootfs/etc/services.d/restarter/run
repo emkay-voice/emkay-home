@@ -6,7 +6,10 @@ while :; do
     if [ -f "/data/requests/restart-$c" ]; then
       rm -f "/data/requests/restart-$c"
       echo "$(date '+%F %T') restarting $c"
-      s6-svc -r "/run/service/$c"
+      # stopped and started, not -r: only a stop is cut short by timeout-kill, and
+      # ovos_core can hang for minutes after it has shut its skills down
+      s6-svc -wD -d "/run/service/$c"
+      s6-svc -u "/run/service/$c"
     fi
   done
   sleep 3

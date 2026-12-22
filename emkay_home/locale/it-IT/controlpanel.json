@@ -151,6 +151,7 @@
  "emkay-home.about.lead": "L'OpenVoiceOS della casa: pensa e controlla la casa per tutti gli Emkay che ci sono.",
  "emkay-home.about.version": "Versione",
  "emkay-home.about.newer": "C'è un Emkay Home più recente. Sulla macchina della casa: emkay-home update",
+ "emkay-home.about.newer_app": "C'è un Emkay Home più recente. Aggiornalo in Home Assistant, in Impostazioni",
  "emkay-home.about.ovos.ready": "In funzione, con {skills} skill",
  "emkay-home.about.ovos.waiting": "In avvio, o non risponde",
  "emkay-home.about.home": "La casa connessa",
