@@ -30,7 +30,9 @@ def read(name):
     f = c / name
     return json.loads(f.read_text()) if f.exists() else {}
 print("LOOK" + json.dumps({"loaded": sorted(k for k, v in (r.data if r else {}).items() if isinstance(v, dict) and v.get("active")),
-    "kept": read("emkay-kept.json"), "here": sorted(read("emkay-here.json"))}))
+    "kept": read("emkay-kept.json"), "here": sorted(read("emkay-here.json")),
+    "store": read("emkay-here.json").get("ovos-skill-store", {}).get("version", ""),
+    "asks": bool(read("mycroft.conf").get("skills", {}).get("installer", {}).get("ask"))}))
 """
 
 
@@ -83,8 +85,11 @@ def main():
     assert "ovos-core" not in items
     if a.by_hand:
         assert items.get(a.by_hand) == "ok", f"{a.by_hand} did not come along"
-    assert not [s for s in there["loaded"] if s.startswith("ovos-skill-store")], "skills can be installed by voice"
-    print("• nobody installs by voice")
+    # by voice one is only asked for (asks.py): the store's skill is let in where it asks, and is one that can
+    by_voice = [s for s in there["loaded"] if s.startswith("ovos-skill-store")]
+    can_ask = [int(n) for n in re.findall(r"\d+", there["store"])[:2]] >= [0, 2]
+    assert not by_voice or (there["asks"] and can_ask), f"skills can be installed by voice ({there['store']})"
+    print("• nobody installs by voice;", f"{there['store']} asks the house" if by_voice else "the store's skill isn't in yet")
 
     shelf = api("/api/shelf")["skills"]
     print("• Skills on the house page:", len(shelf), "–", {k: sum(s["from"] == k for s in shelf) for k in ("house", "hand")},

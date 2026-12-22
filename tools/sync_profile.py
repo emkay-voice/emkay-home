@@ -62,6 +62,9 @@ HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi"
               "ovos-skill-speedtest", "ovos-skill-bricks", "ovos-skill-build-buddy[pages]>=0.1.0a2",
               "ovos-build-buddy-plugin-lego", "ovos-build-buddy-plugin-ikea>=0.1.0a2"]
 
+#: the first version that does here what the house needs of it: ovos-skill-store asks the house, and installs nothing
+AT_LEAST = {"ovos-skill-store": "0.2.0"}
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -82,7 +85,7 @@ def main():
         req = line.split("#", 1)[0].strip()
         name = re.split(r"[<>=!~\[ ;]", req, maxsplit=1)[0]
         if req and KEEP.match(req) and name not in BROWSER_ONLY:
-            keep.append(req)
+            keep.append(f"{name}>={AT_LEAST[name]}" if name in AT_LEAST else req)
     here = {re.split(r"[<>=!~\[ ;]", req, maxsplit=1)[0] for req in keep}
     keep += [req for req in HOUSE_ONLY if re.split(r"[<>=!~\[ ;]", req, maxsplit=1)[0] not in here]
 

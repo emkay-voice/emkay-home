@@ -63,9 +63,14 @@ def test_who_is_here(the_house):
     assert one(CID)["say"]
     # two tabs with the same key: here until both are gone
     emkays.came(msg({"key": KEY, "peer": f"{WAY}::default"}))
-    emkays.left(msg({"key": KEY}))
+    emkays.left(msg({"key": KEY, "peer": f"{WAY}::def"}))
     assert one(CID)["here"]
-    emkays.left(msg({"key": KEY}))
+    # it comes again at once, and is heard before the old connection is said to be gone
+    emkays.heard(msg(source=f"{WAY}::new"))
+    emkays.left(msg({"key": KEY, "peer": f"{WAY}::abc"}))
+    assert one(CID)["here"] and one(CID)["say"]
+    emkays.came(msg({"key": KEY, "peer": f"{WAY}::default"}))
+    emkays.left(msg({"key": KEY, "peer": f"{WAY}::new"}))
     assert not one(CID)["here"] and not one(CID)["say"]
 
 
