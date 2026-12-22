@@ -1,4 +1,4 @@
-# Emkay Home
+# <img src='https://raw.githubusercontent.com/emkay-voice/design/main/icons/emkay-home.png' card_color='#000000' width='50' height='50' style='vertical-align:bottom'/> Emkay Home
 
 **The OpenVoiceOS for the house** – the one your Emkays – phones, tablets, PCs and TVs with
 [Emkay](https://emkay.ai) – think in, or borrow the home from. As easy as
