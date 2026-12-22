@@ -26,7 +26,8 @@ RAW = "https://raw.githubusercontent.com/emkay-voice/emkay/{ref}/requirements/{n
 LISTS = ("browser.txt", "browser-nodeps.txt")
 
 #: what the house keeps from Emkay's list
-KEEP = re.compile(r"^(ovos-core\[skills|ovos-skill-|ovos-media-provider-|ovos-common-[a-z-]+-pipeline-plugin)")
+KEEP = re.compile(r"^(ovos-core\[skills|ovos-skill-|ovos-media-provider-|ovos-adventure-plugin-|ovos-teacher-core"
+                  r"|ovos-common-[a-z-]+-pipeline-plugin)")
 #: browser-only: the page does what these ask for (full screen) – a house
 #: has no page of its own; and what belongs to the Emkay itself, not the
 #: house: My Emkay (the house is nobody's), listening to the room, the games
@@ -52,8 +53,10 @@ BROWSER_ONLY = {
 #: the jam band play on (KEEP doesn't take PHAL plugins); and the home's
 #: buttons (ovos-skill-home-panel), since the house always has a home – an
 #: Emkay only gets them once it borrows the house's (emkay's house_home.py).
-#: ovos-skill-home is in Emkay's own list now, so it is no longer added here
-HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi", "ovos-skill-home-panel"]
+#: ovos-skill-home is in Emkay's own list now, so it is no longer added here.
+#: And how fast the house's connection is, which a browser can't measure
+HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi", "ovos-skill-home-panel",
+              "ovos-skill-speedtest"]
 
 
 def main():
@@ -76,7 +79,8 @@ def main():
         name = re.split(r"[<>=!~\[ ;]", req, maxsplit=1)[0]
         if req and KEEP.match(req) and name not in BROWSER_ONLY:
             keep.append(req)
-    keep += HOUSE_ONLY
+    here = {re.split(r"[<>=!~\[ ;]", req, maxsplit=1)[0] for req in keep}
+    keep += [name for name in HOUSE_ONLY if name not in here]
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(

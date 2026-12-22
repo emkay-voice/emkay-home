@@ -64,8 +64,12 @@ def seed_ovos_profile():
     show up under "say it on all devices" and count as delivered without
     anyone hearing it (#81). It still sends, and delivers to satellites;
     "Take messages" on its control panel page turns it on for a house that
-    has a speaker."""
+    has a speaker.
+
+    True if the list of skills was put there now; a house that had one is
+    brought along by defaults.py."""
     settings.OVOS_CONFIG.mkdir(parents=True, exist_ok=True)
+    first = not (settings.OVOS_CONFIG / "skills.list").exists()
     for name in ("mycroft.conf", "skills.list"):
         dst = settings.OVOS_CONFIG / name
         if not dst.exists() and (PROFILE / name).exists():
@@ -77,6 +81,7 @@ def seed_ovos_profile():
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(src, dst)
             LOG.info("seeded %s", dst)
+    return first
 
 
 def request_restart(container):

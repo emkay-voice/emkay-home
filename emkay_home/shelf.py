@@ -9,7 +9,8 @@ what was made here (skills.py), and – on the bus – what runs.
         from   "hand" from the store or Emkay Terminal, "own" sent from Blocks or as a zip, "github", "house"
         state  "on", "off", "idle" (there, but not running), "coming" (OpenVoiceOS hasn't got it yet),
                "failed" (left out by an update), "" (OpenVoiceOS doesn't answer)
-    POST /api/shelf  {"do": "on" | "off" | "remove", "package"}
+        new    it came with the last update, and hasn't been seen yet (defaults.py)
+    POST /api/shelf  {"do": "on" | "off" | "remove", "package"} or {"do": "seen"}
 
 Off is OVOS' own blacklist, and nothing is restarted for it. Only what was installed by hand or made here can be removed – the
 house's own come back with the next update, so they are turned off instead.
@@ -17,7 +18,7 @@ house's own come back with the next update, so they are turned off instead.
 import logging
 import time
 
-from . import asks, house, kept, panel, settings, skills, terminal
+from . import asks, defaults, house, kept, panel, settings, skills, terminal
 
 LOG = logging.getLogger("emkay-home")
 #: removed from here: ovos_core's own look at it (kept.py) comes a little later
@@ -50,7 +51,7 @@ def everything() -> list:
     by_hand = {kept.canon(i["name"]): i for i in kept.load(settings.OVOS_CONFIG)["items"]}
     left_out = {kept.canon(n) for n in kept.missing(settings.OVOS_CONFIG)}
     own = {kept.canon(s["name"]): s for s in skills.all_skills()}
-    out = []
+    out, new = [], set(defaults.new())
     here = kept.here(settings.OVOS_CONFIG)
     for name, p in here.items():
         if name in _gone and name not in own:
@@ -63,7 +64,7 @@ def everything() -> list:
             continue
         out.append({"package": p["name"], "version": p["version"], "summary": p["summary"], "ids": p["ids"],
                     "from": ("github" if s.get("github") else "own") if s else "hand" if name in by_hand else "house",
-                    "state": _state(name, p["ids"], off, running), **_made(s)})
+                    "state": _state(name, p["ids"], off, running), **({"new": True} if name in new else {}), **_made(s)})
     for name, s in own.items():
         out.append({"package": s["name"], "version": "", "summary": "", "ids": [s["skill_id"]] if s["skill_id"] else [],
                     "from": "github" if s.get("github") else "own",
