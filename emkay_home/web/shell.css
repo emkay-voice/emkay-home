@@ -57,3 +57,9 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 .house-say li { padding: 8px 14px; border-radius: 999px; background: #0d131b; border: 1px solid #26313f; }
 .house-say li::before { content: "\201C"; }
 .house-say li::after { content: "\201D"; }
+/* the Emkays, and an Emkay's own page (shell.js openEmkays, openEmkay) */
+#house .cp-menu .house-here .cp-from::before { content: "●"; margin-inline-end: 6px; color: #3ddc84; }
+#house .house-emkay :is(select, input[type="text"]) { width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 14px; border: 1px solid #26313f; background: #05070a; color: inherit; font: inherit; }
+.house-emkay input[hidden], .house-emkay button[hidden] { display: none; }
+.house-hub label.house-tick { flex-direction: row; align-items: center; gap: 12px; }
+.house-tick input { width: 22px; height: 22px; accent-color: #1478c8; }

@@ -15,6 +15,7 @@
  "icon": "controlpanel.svg",
  "bus": "ovos.emkay_home.",
  "pages": [
+  "controlpanel-add.json",
   "controlpanel-house.json",
   "controlpanel-skills.json",
   "controlpanel-guardian.json",

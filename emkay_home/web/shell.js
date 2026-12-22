@@ -13,7 +13,7 @@
 //
 // The panel's API is at /panel/ on this address (Caddy, behind the same sign-in); its own pages, for a frame, are
 // on their own port.
-import { t, setLang, lang, matchLang } from "./i18n.js";
+import { t, setLang, lang, matchLang, when } from "./i18n.js";
 
 const lib = await import("./gui-web/ovos-gui-web.js");
 
@@ -287,6 +287,154 @@ async function openHub(b, back) {
 }
 const hubRow = (b, group) => ({ id: `hub-${b.id}`, page: b.id === "homeassistant" ? "emkay-home-ha" : "home", label: b.name, line: hubLine(b), group, open: (back) => openHub(b, back) });
 
+// the Emkays in the house (emkays.py), by the room each stands in: what asks to come in first, then how to add one
+const emkayHere = (e) => (e.here ? t("emkays.here") : e.seen ? t("emkays.seen", { when: when(e.seen) }) : e.how === "self" ? t("emkays.away") : t("emkays.never"));
+const emkayHow = (e) => (e.how === "house" ? t("emkays.house") : e.how === "self" ? t("emkays.self") : "Visual Studio Code");
+async function openEmkays() {
+  const again = () => void openEmkays();
+  let now = await api("/api/emkays").catch(() => null);
+  let drawn = JSON.stringify(now);
+  const page = el("div", "house-skills");
+  const asked = el("div", "house-asks");
+  let rows = el("div");
+  const make = () => {
+    const all = now?.emkays ?? [];
+    const row = (e, group) => ({ id: `emkay-${e.id}`, page: "emkay-home-add", label: e.name, group, here: e.here,
+      line: [emkayHere(e), emkayHow(e)].join(" · "), open: (back) => openEmkay(e, now, back) });
+    const mine = all.filter((e) => e.how !== "code");
+    const placed = now?.rooms.filter((r) => mine.some((e) => e.room === r.id)) ?? [];
+    return [
+      { id: "add", page: "emkay-home-add", label: t("add.title"), icon: "/static/nav/more.svg", line: t("emkays.add.hint"), open: (back) => settings.page({ id: "emkay-home-add", path: "/emkay-home-add", label: t("add.title") }, back) },
+      ...placed.flatMap((r) => mine.filter((e) => e.room === r.id).map((e) => row(e, r.name))),
+      ...mine.filter((e) => !placed.some((r) => r.id === e.room)).map((e) => row(e, placed.length ? t("emkays.room.none") : "Emkays")),
+      ...all.filter((e) => e.how === "code").map((e) => row(e, "Emkay Code")),
+    ];
+  };
+  const fill = async () => {
+    const all = make();
+    const next = await menu(all, again);
+    for (const r of all) next.querySelector(`.cp-row[data-page="${CSS.escape(r.id)}"]`)?.classList.toggle("house-here", !!r.here);
+    rows.replaceWith(next);
+    rows = next;
+  };
+  page.append(asked, rows);
+  await fill();
+  if (!now) page.append(el("p", "house-wait", t("store.no_answer")));
+  const stopAsks = showAsks(asked, () => false, false);
+  const timer = setInterval(async () => {
+    if (document.hidden) return;
+    const next = await api("/api/emkays").catch(() => null);
+    if (!page.isConnected || !next || JSON.stringify(next) === drawn) return;
+    now = next;
+    drawn = JSON.stringify(now);
+    await fill();
+  }, 5000);
+  host.showPage(page, { id: "house-emkays", title: "Emkays", closeLabel: t("shell.close"), backLabel: t("nav.back"),
+    onBack: () => void openFront(), onClose: () => { stopAsks(); clearInterval(timer); } });
+}
+
+/** An Emkay's own page: how it is, its name and room, what it may do, and taking it out of the house. */
+function openEmkay(e, house, back) {
+  const page = el("div", "cp-page house-hub house-emkay");
+  const title = () => page.closest(".page, section, dialog")?.querySelector("h1, h2");
+  const msg = el("p", "cp-msg");
+  msg.setAttribute("role", "status");
+  msg.hidden = true;
+  const run = async (body) => {
+    msg.hidden = true;
+    const got = await api("/api/emkays", { id: e.id, ...body }).catch(() => null);
+    if (!got?.ok) {
+      msg.hidden = false;
+      msg.className = "cp-msg bad";
+      msg.textContent = w("emkay-home.err.failed") || t("store.no_answer");
+    }
+    const next = await api("/api/emkays").catch(() => null);
+    if (next) {
+      house = next;
+      e = next.emkays.find((x) => x.id === e.id) ?? e;
+      draw();
+    }
+    return !!got?.ok;
+  };
+  const button = (label, go) => {
+    const x = Object.assign(el("button", "", label), { type: "button" });
+    x.addEventListener("click", go);
+    return x;
+  };
+  const card = el("div", "card");
+  const state = el("p", "house-state");
+  const hint = el("p", "hint", e.how === "code" ? "" : t(e.how === "self" ? "emkays.self.hint" : "emkays.house.hint"));
+  const say = button(t("emkays.say"), () => void run({ do: "say", text: t("emkays.say.words", { name: e.name }) }));
+  card.append(state, hint, say, msg);
+  const about = el("div", "card");
+  let name = null;
+  if (e.how !== "self") {
+    const label = el("label", "", t("emkays.name"));
+    name = Object.assign(el("input"), { type: "text", maxLength: 40, autocomplete: "off", value: e.name });
+    name.addEventListener("change", async () => {
+      const wanted = name.value.trim();
+      if (!wanted || wanted === e.name) { name.value = e.name; return; }
+      if (await run({ do: "rename", name: wanted }) && title()) title().textContent = e.name;
+    });
+    label.append(name);
+    about.append(label);
+  }
+  let room = null;
+  let other = null;      // a new room's name, while it is being written
+  if (house.home && e.how !== "code") {
+    const label = el("label", "", t("emkays.room"));
+    room = el("select");
+    label.append(room);
+    other = Object.assign(el("input"), { type: "text", maxLength: 40, autocomplete: "off", hidden: true, placeholder: t("emkays.room.name"), ariaLabel: t("emkays.room.name") });
+    room.addEventListener("change", () => {
+      other.hidden = room.value !== "+";
+      if (room.value === "+") other.focus();
+      else void run({ do: "room", room: room.value });
+    });
+    other.addEventListener("change", async () => {
+      const wanted = other.value.trim();
+      if (!wanted) return;
+      other.value = "";
+      other.hidden = true;
+      await run({ do: "room", name: wanted });
+    });
+    about.append(label, other, el("p", "hint", t("emkays.room.hint")));
+  }
+  let control = null;
+  if (e.how === "self") {
+    const label = el("label", "house-tick");
+    control = Object.assign(el("input"), { type: "checkbox" });
+    control.addEventListener("change", () => void run({ do: "control", on: control.checked }));
+    label.append(control, el("span", "", t("emkays.control")));
+    about.append(label, el("p", "hint", t("emkays.control.hint")));
+  }
+  let sure = false;
+  const away = button(w("emkay-home.list.remove"), async () => {
+    if (!sure) { sure = true; away.textContent = t("skill.remove.sure"); return; }
+    if (await run({ do: "remove" })) back();
+  });
+  const draw = () => {
+    state.classList.toggle("house-quiet", !e.here);
+    state.textContent = [emkayHere(e), emkayHow(e)].join(" · ");
+    say.hidden = !e.say;
+    if (name && document.activeElement !== name) name.value = e.name;
+    if (control) control.checked = !!e.control;
+    if (room && other.hidden) {
+      room.replaceChildren(new Option(t("emkays.room.none"), ""), ...house.rooms.map((r) => new Option(r.name, r.id)), new Option(t("emkays.room.new"), "+"));
+      room.value = e.room || "";
+    }
+  };
+  draw();
+  page.append(card, ...(about.children.length ? [about] : []), away);
+  const timer = setInterval(async () => {
+    if (document.hidden) return;
+    const next = await api("/api/emkays").catch(() => null);
+    const it = next?.emkays.find((x) => x.id === e.id);
+    if (it && page.isConnected) { house = next; e = it; draw(); }
+  }, 5000);
+  host.showPage(page, { id: `emkay:${e.id}`, title: e.name, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back, onClose: () => clearInterval(timer) });
+}
+
 // the skills in the house (shelf.py): first how to get more, then what was fetched or made here, then what came with
 // the house – there only those with a page of their own, and the rest a tap further in
 /** Every skill with its name, words and picture in this language, and the pages it has. */
@@ -445,6 +593,7 @@ function openSkill(s, back) {
 }
 
 const hubs = {
+  emkays: () => openEmkays(),
   skills: () => openSkills(),
   home: async () => {
     const nav = await panel.nav();
@@ -469,11 +618,11 @@ async function pageName(id) {
 }
 
 /** The pages under the tiles. */
-const PLACED = new Set(["emkay-home", "emkay-home-house", "skills", "emkay-home-skills", "emkay-home-speech", "emkay-home-assistant", "emkay-home-guardian", "emkay-home-ha"]);
+const PLACED = new Set(["emkay-home", "emkay-home-add", "emkay-home-house", "skills", "emkay-home-skills", "emkay-home-speech", "emkay-home-assistant", "emkay-home-guardian", "emkay-home-ha"]);
 
 /** How a pinned page is shown on the front. The three that have their place inside another tile are left out. */
 const TILES = {
-  "emkay-home": () => ({ label: "Emkays" }),
+  "emkay-home": () => ({ label: "Emkays", open: () => void hubs.emkays() }),
   skills: () => ({ open: () => void hubs.skills() }),
   home: () => ({ open: () => void hubs.home() }),
   "emkay-home-speech": () => ({ label: t("front.talk"), open: () => void hubs["emkay-home-speech"]() }),
@@ -522,8 +671,9 @@ async function storeEntry(pkg) {
 }
 
 /** What the house needs an answer to, on the front while it is shown: an Emkay that wants to be one of the house's
- * (app.py Joins), and a skill an Emkay asks for (asks.py). With no Emkay in the house yet: adding one. */
-function showAsks(box, noEmkays) {
+ * (app.py Joins), and a skill an Emkay asks for (asks.py). With no Emkay in the house yet: adding one. On the page
+ * *Emkays* only the first (`withSkills`). */
+function showAsks(box, noEmkays, withSkills = true) {
   let stopped = false;
   let drawn = "";
   /** A card: a picture, what it is about, and its buttons. */
@@ -567,7 +717,7 @@ function showAsks(box, noEmkays) {
     });
   };
   const look = async () => {
-    const [joins, skills] = await Promise.all([api("/api/joins").catch(() => null), api("/api/skill-asks").catch(() => null)]);
+    const [joins, skills] = await Promise.all([api("/api/joins").catch(() => null), withSkills ? api("/api/skill-asks").catch(() => null) : null]);
     if (stopped || (!joins && !skills)) return;
     const none = noEmkays() && !joins?.joins.length;
     const now = JSON.stringify([joins?.joins, skills?.asks, none]);
@@ -576,7 +726,7 @@ function showAsks(box, noEmkays) {
     const cards = [...(joins?.joins ?? []).map(joinCard), ...(await Promise.all((skills?.asks ?? []).map(skillCard)))];
     if (none) {
       cards.push(card({ title: w("emkay-home.house.emkays.none"), buttons: [[`＋ ${t("add.title")}`,
-        async () => settings.page({ id: "emkay-home", path: "/emkay-home", label: "Emkays" }, () => void openFront())]] }));
+        async () => settings.page({ id: "emkay-home-add", path: "/emkay-home-add", label: t("add.title") }, () => void openFront())]] }));
     }
     if (!stopped) box.replaceChildren(...cards);
   };
