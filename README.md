@@ -161,11 +161,12 @@ only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
   in the house yet, adding one is there too.
 - **Skills**, **The home** and **Speech and answers** are short lists of the pages that
   belong together, each with its own line. The skill store and Emkay Blocks are under
-  *Skills*, Home Assistant under *The home*.
+  *Skills*. Under *The home* are the hubs it uses, all alike: Home Assistant, openHAB, Homey,
+  Hue and the rest that are connected, each with how it is, and *Add a hub* with the others.
 - The tiles are the panel's pinned pages (`webui.pages.pinned` in
   [`panel/system.conf`](panel/system.conf)). A page pinned with the star in the panel
   gets a tile too.
-- **Everything else**: the panel's whole menu. A page it can't draw opens the
+- **Everything else**: the panel's menu, without what is under a tile. A page it can't draw opens the
   panel itself in a page of this one's look (`webui.screen.frame_pages`
   `"one"`, `?bare=1`), from the panel's own port.
 - **The sign-in** is the shell's lock: the house's one password. The panel's

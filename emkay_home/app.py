@@ -845,6 +845,23 @@ class OpenOne(Base):
         self.write(go(str(b.get("host") or "")))
 
 
+class Hub(Base):
+    """A hub's page on the house page: find and pair it, connect it with what it needs, or forget it. The same
+    messages as the home's own page of the control panel (ovos-PHAL-plugin-home), with the house's sign-in."""
+    DO = {"pair": ("ovos.home.panel.pair", ("id",)), "forget": ("ovos.home.panel.unpair", ("id",)),
+          "connect": ("ovos.home.panel.brand.connect", ("brand", "address", "user", "key"))}
+
+    async def post(self):
+        self.need_login()
+        b = self.body()
+        if b.get("do") not in self.DO:
+            raise tornado.web.HTTPError(400)
+        msg, fields = self.DO[b["do"]]
+        out = await home.ask(msg, {f: str(b.get(f) or "")[:300] for f in fields}, timeout=40)
+        err = out.get("error")
+        self.write({"ok": not err, "error": (err.get("code") if isinstance(err, dict) else err) or ""})
+
+
 class Front(Base):
     """The house page's front: a line for each of its tiles (panelpage.front)."""
     async def get(self):
@@ -1026,6 +1043,7 @@ def make_app():
         (r"/api/store\.json", Store),
         (r"/api/store/house", StoreHouse),
         (r"/api/front", Front),
+        (r"/api/hub", Hub),
         (r"/api/open", OpenOne),
         (r"/api/skill-ask", SkillAsk),
         (r"/api/skill-asks", SkillAsks),
