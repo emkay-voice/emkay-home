@@ -12,3 +12,4 @@ The first version with a number of its own: from now on Home Assistant tells you
 - **More hubs:** openHAB, Homey Pro, Hubitat, Zigbee2MQTT and LK IHC, next to Home Assistant, DIRIGERA, Hue and Shelly.
 - **CalDAV calendars**, next to calendar links.
 - **About Emkay Home**, with a button to the full OpenVoiceOS control panel, and Emkay Dev with a terminal for those who want to look under the hood.
+- **Speech with Home Assistant's own Whisper and Piper**, if they run beside the house. The house's own is still the default.

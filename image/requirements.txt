@@ -67,3 +67,6 @@ ovos-media-output-plugin-ha>=0.1.0
 # what the house itself sends out and fetches (Emkay, Blocks, the brands'
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
 ovos-network-log>=0.1.0
+# Home Assistant's own Whisper and Piper: what they have (speech.py). By its
+# commit until it is on PyPI
+ovos-plugin-wyoming @ https://github.com/emkay-voice/ovos-plugin-wyoming/archive/3a3326a946fdf423603b069c3b9ab6d87c2d9c06.tar.gz
