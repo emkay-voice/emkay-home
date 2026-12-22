@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "Home Assistant-en ahotsak ez du erantzuten. Bitartean, Emkay-ek beraiek egiten dute.",
  "emkay-home.err.speech_ha": "Home Assistant-en ahotsak ez du erantzuten une honetan.",
  "emkay-home.assistant.models_label": "Zerbitzariko ereduak",
+ "emkay-home.ha.assist": "Emkay-k Home Assistant-en Assist-en ere erantzun dezake: Ezarpenak → Ahots-laguntzaileak, eta aukeratu Emkay Home elkarrizketa-agente gisa.",
  "emkay-home.ha.confirm": "Etxea Home Assistant-etik deskonektatu? Emkayak han geratzen dira Home Assistant-en ezabatu arte.",
  "emkay-home.err.ha_url": "Hori ez da Home Assistant-en helbide bat; edo deskonektatu lehenik.",
  "emkay-home.lang.page_title": "Hizkuntza eta lekua",

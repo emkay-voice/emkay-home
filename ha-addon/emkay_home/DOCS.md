@@ -22,6 +22,13 @@ Assistant (`http://homeassistant.local:8123`), and with the
 [OpenVoiceOS integration](https://github.com/emkay-voice/ha-ovos-integration) the
 house and every Emkay become devices here.
 
+## Emkay in Assist
+
+Connected, the house can be the one who answers when you press Home Assistant's
+Assist button: **Settings → Voice assistants → Add assistant**, and choose
+**Emkay Home** under *Conversation agent*. It answers there without saying it out
+loud at home. Home Assistant's own assistant is still there beside it.
+
 ## Options
 
 | Option | Default | |

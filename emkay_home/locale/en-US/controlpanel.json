@@ -135,6 +135,7 @@
  "emkay-home.speech.state.ha_gone": "Home Assistant's speech doesn't answer. The Emkays do speech themselves meanwhile.",
  "emkay-home.err.speech_ha": "Home Assistant's speech doesn't answer right now.",
  "emkay-home.assistant.models_label": "Models on the server",
+ "emkay-home.ha.assist": "Emkay can answer in Home Assistant's Assist too: Settings → Voice assistants, and choose Emkay Home as the conversation agent.",
  "emkay-home.ha.confirm": "Disconnect the house from Home Assistant? The Emkays stay there until you delete them in Home Assistant.",
  "emkay-home.err.ha_url": "That isn't an address for Home Assistant – or disconnect first.",
  "emkay-home.lang.page_title": "Language and place",
