@@ -58,7 +58,12 @@ ALLOWED = [name for msg_type in ("recognizer_loop:utterance",
                                  "ovos.attention.response",
                                  "ovos.attention.action",
                                  "ovos.attention.clear.response",
-                                 "ovos.attention.status.response")
+                                 "ovos.attention.status.response",
+                                 # the house's buttons on an Emkay's screen (ovos-skill-home-panel
+                                 # there, emkay-bootable hybrid): the house's smart home, asked and
+                                 # switched as by voice – what "turn on the light" may do already
+                                 "ovos.home.get", "ovos.home.site.get", "ovos.home.set",
+                                 "ovos.home.scene.activate")
            for name in both(msg_type)]
 
 
