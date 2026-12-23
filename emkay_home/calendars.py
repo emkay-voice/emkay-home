@@ -4,7 +4,10 @@ ovos-PHAL-plugin-calendar (the manager) runs here, in emkay_home, on the
 house's bus – like the home (home.py). Its page *Calendar* on the house's
 control panel makes the family's calendars and schedules and adds calendar
 addresses (ovos-calendar-plugin-ics) and calendars on a server (CalDAV,
-ovos-calendar-plugin-caldav), both installed with the house. The voice is
+ovos-calendar-plugin-caldav), both installed with the house. So are Home
+Assistant's to-do lists and calendars (ovos-calendar-plugin-homeassistant),
+by the house's own Home Assistant login (ha.py): they come by themselves when
+it is connected, and a new list can be made there or here. The voice is
 the three skills in the house's OVOS (skills.list) – the calendar, the lists
 and the schedules – with ovos-skill-alerts' own calendar and list intents
 left out, so a sentence has one answer (the calendar's SPEC.md part 6).
@@ -32,8 +35,15 @@ _calendar = {"plugin": None, "bus": None}
 
 
 def config() -> dict:
-    # the house is the house: it lends its calendar, it borrows none
-    return {"data_dir": str(settings.DATA / "calendar"), "sources": {"house": {"enabled": False}}}
+    return {
+        "data_dir": str(settings.DATA / "calendar"),
+        "is_house": True,                                   # what is kept here is the house's
+        "sources": {
+            "house": {"enabled": False},                    # it lends its calendar, it borrows none
+            # the house's own Home Assistant login (ha.py): one login for the house
+            "homeassistant": {"credentials_file": str(settings.DATA / "ha.json")},
+        },
+    }
 
 
 def ensure_voice() -> None:
