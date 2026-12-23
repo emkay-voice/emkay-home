@@ -24,6 +24,7 @@ APP = "ha-addon/emkay_home"
 CONFIG, CHANGELOG = f"{APP}/config.yaml", f"{APP}/CHANGELOG.md"
 #: what the app is made of
 PARTS = ("emkay_home", "image/requirements.txt", "panel", "speech", "caddy", "pyproject.toml", APP,
+         "tools/fetch_gui_web.py", "tools/fetch_xterm.py",
          f":!{CHANGELOG}", ":!*.md")
 PULLS = "https://github.com/emkay-voice/emkay-home/pull"
 FIRST = "# What is new in Emkay Home\n"
