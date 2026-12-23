@@ -27,6 +27,15 @@ emits:
     data: '{code, seconds}'
   skillmanager.list:
     when: "the house page shows the skills, or turns one on: which of them are running"
+  hive.send.downstream:
+    when: a message for one Emkay that thinks in the house, by HiveMind and not on the house's own bus
+    data: '{msg_type, peer, payload}'
+  ovos.intercom.message:
+    when: '"say something" for an Emkay that thinks for itself, by its intercom'
+    data: '{text}'
+  ovos.common_play.skill.search_end:
+    when: said once more, a moment after a skill said it, for when OCP missed it
+    data: '{skill_id, again: true}'
 listens:
   gui.interaction:
     does: 'a tap on an Emkay''s screen, on to the skill in the house that showed it'
@@ -152,3 +161,31 @@ listens:
   ovos.emkay_terminal.output:
     does: the terminal's screen, on to its page
     data: '{sid, n, data}'
+  gui.status.request:
+    does: answers at once that the house has no screen, so OCP doesn't wait for one
+    reply: '{connected: false}'
+  hive.client.connect:
+    does: 'an Emkay came: it is here now'
+  hive.client.disconnect:
+    does: an Emkay left
+  ovos.attention:
+    does: 'a notification from the house that reached no Emkay: shown where it was set, else in the room, else on all'
+  ovos.attention.clear:
+    does: 'the skill got its answer another way: the notification is taken away on every Emkay'
+  ovos.common_play.SEI.get:
+    does: '"what can you play?" from an Emkay that thinks in the house, answered at once: plain addresses'
+    reply: '{SEI: []}'
+  ovos.common_play.next:
+    does: 'stop pipeline and media controls in a session: the next song on the Emkay of that session'
+  ovos.common_play.pause:
+    does: 'stop pipeline and media controls in a session: pauses the music on the Emkay of that session'
+  ovos.common_play.previous:
+    does: 'stop pipeline and media controls in a session: the song before on the Emkay of that session'
+  ovos.common_play.resume:
+    does: 'stop pipeline and media controls in a session: goes on with the music on the Emkay of that session'
+  ovos.common_play.stop:
+    does: 'stop pipeline and media controls in a session: stops the music on the Emkay of that session'
+  ovos.common_play.skill.search_end:
+    does: 'a skill is done searching: said once more, for when OCP missed it'
+  speak:
+    does: 'what the house says by itself (a reminder, a timer) and reaches no Emkay: said where it was set, else in the room, else on all'
