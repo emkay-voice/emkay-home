@@ -38,7 +38,7 @@ ovos-PHAL-plugin-peers[webrtc]>=0.3.6
 ovos-PHAL-plugin-calendar>=0.1.5
 ovos-calendar-plugin-ics>=0.1.0
 # ... and the family's calendars on a server: Nextcloud, iCloud, Fastmail (CalDAV)
-ovos-calendar-plugin-caldav>=0.1.0a1
+ovos-calendar-plugin-caldav>=0.1.0
 # ... and Home Assistant's to-do lists and calendars, with those it brings from
 # others (Todoist, Bring!, Google …), by the login the house already has
 ovos-calendar-plugin-homeassistant>=0.1.0
