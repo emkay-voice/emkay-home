@@ -24,7 +24,7 @@ import threading
 from . import emkays, house, kept, settings
 
 LOG = logging.getLogger("emkay-home")
-PACKAGE = "ovos-media-provider-peer>=0.3.0"
+PACKAGE = "ovos-media-provider-peer>=0.3.1"
 #: the longest OCP searches (3 s more when it isn't said what kind of thing to play); 15 by itself. The lender has
 #: answered within 4
 SEARCH_SECONDS = 5

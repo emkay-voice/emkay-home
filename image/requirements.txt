@@ -48,7 +48,7 @@ ovos-PHAL-plugin-network-scanner>=0.1.2
 # yt-dlp, which makes streams of YouTube, SoundCloud and Bandcamp pages, here
 # in the house) and the house's providers – the music folder, radio, the
 # news, YouTube, SoundCloud, Bandcamp
-ovos-PHAL-plugin-media-lender[yt-dlp]>=0.1.2
+ovos-PHAL-plugin-media-lender[yt-dlp]>=0.1.3
 ovos-media-provider-local
 ovos-media-provider-pyradios
 ovos-media-provider-news

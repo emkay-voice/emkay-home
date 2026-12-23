@@ -53,7 +53,7 @@ def test_a_house_from_before_asks_the_lender_too(the_house):
     conf = json.loads((path / "mycroft.conf").read_text())
     assert conf == {"lang": "da-dk", "media_providers": {"peer": {"here": True}},
                     "intents": {"ovos-ocp-pipeline-plugin": {"max_timeout": 5}}}
-    assert "ovos-media-provider-peer>=0.3.0" in (path / "skills.list").read_text()
+    assert "ovos-media-provider-peer>=0.3.1" in (path / "skills.list").read_text()
     assert not music.asks_the_lender()
     # turned off by hand it stays off
     (path / "mycroft.conf").write_text('{"media_providers": {"peer": {"here": false}},'
