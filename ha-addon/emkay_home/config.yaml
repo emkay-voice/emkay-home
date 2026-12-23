@@ -1,7 +1,7 @@
 # Emkay Home as a Home Assistant add-on: the same house as the normal
 # installation (compose/), in one container – see Dockerfile and DOCS.md.
 name: Emkay Home
-version: "0.1.0"
+version: "2026.12.23"
 slug: emkay_home
 description: The OpenVoiceOS for the house – every Emkay in it a satellite
 url: https://emkay.ai/home/

@@ -1,6 +1,6 @@
 # What is new in Emkay Home
 
-## Next
+## 2026.12.23
 
 The first version with a number of its own: from now on Home Assistant tells you when there is a new one.
 
