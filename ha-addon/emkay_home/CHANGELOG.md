@@ -1,5 +1,13 @@
 # What is new in Emkay Home
 
+## 2026.12.24
+
+- CalDAV never set up isn't said to be away ([#154](https://github.com/emkay-voice/emkay-home/pull/154))
+- Home Assistant's lists and calendars in the house ([#153](https://github.com/emkay-voice/emkay-home/pull/153))
+- Emkays may ask the house's smart home for their screen's buttons (ovos.home.get/site.get/set/scene.activate)
+- The house's music: whole songs before clips, and searches that don't mix their answers ([#150](https://github.com/emkay-voice/emkay-home/pull/150))
+- ovos-gui-web 0.2.0a85: a page's tabs stay at the top on a long page ([#149](https://github.com/emkay-voice/emkay-home/pull/149))
+
 ## 2026.12.23
 
 The first version with a number of its own: from now on Home Assistant tells you when there is a new one.
