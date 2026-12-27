@@ -28,6 +28,7 @@ looked through beforehand (Core.look_through_store): what wouldn't fit isn't sho
                        "handed": [names] that came with the house once and are yours now}
     emkay-moved.json  {"handed": [items], "dropped": [names]}: what left the house's list (defaults.py), until
                        the next start has done it. A file of its own: the watch that runs meanwhile may be an older one
+    emkay-move-in/    another house's part of OVOS, to be put in place at the next start (move.py)
     emkay-here.json   {name: {"name", "version", "ids", "summary", "folder"}}: the skills that are installed
 """
 import json
@@ -49,6 +50,7 @@ HOLD = "emkay-hold.txt"
 FITS = "emkay-fits.json"
 HERE = "emkay-here.json"
 MOVED = "emkay-moved.json"
+MOVE_IN = "emkay-move-in"
 #: the store the house's control panel shows, and how a house is called in it
 STORE = "https://store.emkay.ai/data/skills.json"
 DEVICE = "home"
@@ -147,6 +149,17 @@ def forget(folder, name: str) -> bool:
         return False
     save(folder, {**data, "items": left})
     return True
+
+
+def put_in_place(new, folder, before) -> None:
+    """Each file or folder at the top of `new` takes the place of the one in `folder`, which goes to `before`."""
+    folder.mkdir(parents=True, exist_ok=True)
+    before.mkdir(parents=True, exist_ok=True)
+    for p in sorted(new.iterdir()):
+        there = folder / p.name
+        if there.exists() or there.is_symlink():
+            shutil.move(str(there), str(before / p.name))
+        shutil.move(str(p), str(there))
 
 
 def missing(folder) -> list:
@@ -289,7 +302,28 @@ class Core:
             return error
 
     # -- before OVOS --
+    def move_in(self) -> None:
+        """Another house moves in here: what belongs to OVOS, before it starts."""
+        new = self.conf / MOVE_IN
+        if not new.is_dir():
+            return
+        home = self.conf.parent.parent
+        before = home / ".local/share/mycroft/emkay-before"
+        shutil.rmtree(before, ignore_errors=True)
+        try:
+            for name, folder in (("ovos-config", self.conf), ("ovos-share", home / ".local/share/mycroft"),
+                                 ("ovos-state", home / ".local/state/mycroft")):
+                if (new / name).is_dir():
+                    put_in_place(new / name, folder, before / name)
+            self.mark.unlink(missing_ok=True)       # as a new container: its list, and what was installed by hand
+        finally:
+            shutil.rmtree(new, ignore_errors=True)
+
     def start(self) -> None:
+        try:
+            self.move_in()
+        except OSError:
+            LOG.exception("another house could not move in")
         # new until its first start has come to the end: stopped halfway (the house asks for a
         # restart when it is set up), what was installed by then is the house's too
         new = "house" not in self.notes()

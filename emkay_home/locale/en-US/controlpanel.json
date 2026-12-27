@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "Not installed: it doesn't fit this version. It is tried again at the next update.",
  "emkay-home.kept.forget": "Forget it",
  "emkay-home.kept.confirm": "It isn't tried again. Forget it?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Move the house",
+ "emkay-home.move.lead": "Everything the house knows in one sealed file: skills, settings, plans, calendars and hubs. Unpack it in another house – on a new machine, or in the cloud.",
+ "emkay-home.move.open": "Move the house"
 }

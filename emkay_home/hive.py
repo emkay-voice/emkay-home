@@ -187,6 +187,19 @@ def _hivemind_core():
     return str(here) if here.exists() else "hivemind-core"
 
 
+_running = {"proc": None}
+
+
+def stop():
+    """hivemind-core stops; the caller sees to it that the house does too."""
+    proc = _running["proc"]
+    if proc is not None and proc.returncode is None:
+        try:
+            proc.kill()
+        except ProcessLookupError:
+            pass
+
+
 async def keep_running(argv=None):
     """Run hivemind-core and start it again if it stops."""
     argv = argv or (_hivemind_core(), "listen")
@@ -194,7 +207,7 @@ async def keep_running(argv=None):
     while True:
         LOG.info("starting %s", " ".join(argv))
         try:
-            proc = await asyncio.create_subprocess_exec(*argv)
+            proc = _running["proc"] = await asyncio.create_subprocess_exec(*argv)
             started = asyncio.get_running_loop().time()
             code = await proc.wait()
         except FileNotFoundError:

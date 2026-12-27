@@ -29,7 +29,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import asks, assistant, defaults, deliver, emkays, guardian, ha, hive, home, house, kept, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
+from . import asks, assistant, defaults, deliver, emkays, guardian, ha, hive, home, house, kept, move, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -701,6 +701,40 @@ class Skill(Base):
         self.write({"removed": name})
 
 
+class Move(Guess):
+    """Move the house (move.py): POST /api/move/out {"password"} is the sealed
+    file; POST /api/move/in is one, with its password in X-Password (base64) –
+    what the house is now goes. Only for someone signed in with the house's
+    password; a wrong one for the file is a guess like any other."""
+    def get(self, way):
+        self.need_login()
+        self.write({"busy": move.busy(), "password_min": move.PASSWORD_MIN})
+
+    async def post(self, way):
+        self.need_login()
+        loop = asyncio.get_running_loop()
+        if way == "out":
+            password = str(self.body().get("password") or "")
+            if len(password) < move.PASSWORD_MIN:
+                raise tornado.web.HTTPError(400)
+            sealed = await loop.run_in_executor(None, move.pack, password)
+            self.set_header("Content-Type", "application/octet-stream")
+            self.set_header("Content-Disposition", f'attachment; filename="{time.strftime("%Y-%m-%d")}.emkayhome"')
+            return self.write(sealed)
+        self.may_guess()
+        try:
+            password = base64.b64decode(self.request.headers.get("X-Password", "")).decode()
+            await loop.run_in_executor(None, move.lay_out, self.request.body, password)
+        except (ValueError, move.Refused) as e:
+            why = str(e) if isinstance(e, move.Refused) else "password"
+            if why == "password":
+                _guessed_wrong(_who(self))
+            self.set_status(409)
+            return self.write({"why": why})
+        self.write({"ok": True})
+        loop.create_task(move.move_in())
+
+
 class Clients(Base):
     def get(self):
         self.need_login()
@@ -1206,6 +1240,7 @@ def make_app():
         (r"/api/logout", Logout),
         (r"/api/lang", Lang),
         (r"/api/location", Location),
+        (r"/api/move/(out|in)", Move),
         (r"/api/clients", Clients),
         (r"/api/clients/remove", Remove),
         (r"/api/invite", Invite),

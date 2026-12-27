@@ -113,6 +113,10 @@ listens:
     does: 'control panel: the house''s language and time zone'
   ovos.emkay_home.lang.zones:
     does: 'control panel: the time zones'
+  ovos.emkay_home.move.open:
+    does: 'control panel: the address of the house page''s Move the house, opened'
+  ovos.emkay_home.move.status:
+    does: 'control panel: the page Move the house is shown'
   ovos.emkay_home.pair:
     does: 'control panel: makes a one-time code to add an Emkay, shown as a QR code'
   ovos.emkay_home.restart:
