@@ -24,7 +24,10 @@ jobs:
       - name: Install the house
         env:
           EMKAY_HOME_BUILD: "1"
-        run: bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
+        run: |
+          # some runners have a web server on port 80, and the walk below looks for the house there
+          sudo systemctl stop apache2 nginx 2>/dev/null || true
+          bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
 
       - name: Wait for OpenVoiceOS (skills installed and loaded)
         run: |
