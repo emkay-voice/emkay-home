@@ -47,6 +47,7 @@ CODE_PREFIX = "OVOS-PEERS-HOUSE-1:"
 #: in ovos_core, not here: kept.py says whether it is
 BUILD_BUDDY = "ovos-skill-build-buddy"
 RADIO = "ovos-skill-radio"
+TELEVISION = "ovos-skill-tv"
 
 
 def config() -> dict:
@@ -79,6 +80,10 @@ def config() -> dict:
         # the broadcasters' programmes, which a web page may not read either
         offer.append("ovos.radio.guide")
         groups["ovos.radio.guide"] = ["read"]
+    if TELEVISION in kept.here(settings.OVOS_CONFIG):
+        # the channels turned on in the house, and what is on them; terms accepted here cover what is lent
+        offer.append("ovos.tv.guide")
+        groups["ovos.tv.guide"] = ["read"]
     if assistant.on():
         offer.append("ovos.persona")
         groups["ovos.persona"] = ["read"]
@@ -307,7 +312,7 @@ def emkays() -> list:
 
 #: everything the house may lend: a removed Emkay may use none of it
 LENT = ("ovos.home", "ovos.persona", "ovos.calendar", "ovos.lists", "ovos.media", "ovos.media.output", "ovos.build_buddy",
-        "ovos.radio.guide")
+        "ovos.radio.guide", "ovos.tv.guide")
 
 
 def _set_permit(plugin, device, groups, offers=("ovos.home",)):
