@@ -64,9 +64,11 @@ ovos-media-provider-bandcamp
 # the network, a Snapcast server's groups, Home Assistant's media players
 # through the house's link to HA (0.1.1: ovos.ha.media.*)
 ovos-PHAL-plugin-media-output>=0.1.3
-ovos-media-output-plugin-cast>=0.1.0
+ovos-media-output-plugin-cast>=0.1.2
 ovos-media-output-plugin-snapcast>=0.1.0
-ovos-media-output-plugin-ha>=0.1.0
+ovos-media-output-plugin-ha>=0.1.2
+# a Kodi in a room, as a screen (ovos-skill-tv) and a speaker
+ovos-media-output-plugin-kodi>=0.1.0a1
 # what the house itself sends out and fetches (Emkay, Blocks, the brands'
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
 ovos-network-log>=0.1.0
