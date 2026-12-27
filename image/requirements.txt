@@ -11,7 +11,7 @@ ovos-bus-names>=0.1.0a1
 
 # the house and its Emkays in Home Assistant (emkay_home/ha.py); it brings
 # ovos-bus-client and ovos-plugin-manager
-ovos-phal-plugin-ha-link>=0.1.4
+ovos-phal-plugin-ha-link>=0.1.5
 
 # every brand in the house in one home (emkay_home/home.py): the manager and
 # the brands that come with the house, so whatever the family has can just be
@@ -31,7 +31,7 @@ ovos-home-plugin-zigbee2mqtt>=0.1.0a3
 ovos-home-plugin-ihc>=0.1.0a1
 # ... lent to Emkays that think for themselves: they borrow the home over
 # WebRTC on the LAN, no STUN (emkay_home/peers.py, #55)
-ovos-PHAL-plugin-peers[webrtc]>=0.3.6
+ovos-PHAL-plugin-peers[webrtc]>=0.3.7
 # the family's calendars, lists and schedules (emkay_home/calendars.py): the
 # manager, and calendar addresses (the school's, the bins); lent with peers
 # alongside each Emkay's own
@@ -63,10 +63,12 @@ ovos-media-provider-bandcamp
 # kinds that come with the house – Chromecasts and DLNA renderers found on
 # the network, a Snapcast server's groups, Home Assistant's media players
 # through the house's link to HA (0.1.1: ovos.ha.media.*)
-ovos-PHAL-plugin-media-output>=0.1.3
-ovos-media-output-plugin-cast>=0.1.0
+ovos-PHAL-plugin-media-output>=0.2.0
+ovos-media-output-plugin-cast>=0.1.2
 ovos-media-output-plugin-snapcast>=0.1.0
-ovos-media-output-plugin-ha>=0.1.0
+ovos-media-output-plugin-ha>=0.1.2
+# a Kodi in a room, as a screen (ovos-skill-tv) and a speaker
+ovos-media-output-plugin-kodi>=0.1.0a1
 # what the house itself sends out and fetches (Emkay, Blocks, the brands'
 # clouds …), in the same log as its OVOS's, for Guardian (guardian.py)
 ovos-network-log>=0.1.0
