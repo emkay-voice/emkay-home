@@ -27,6 +27,7 @@ jobs:
         run: |
           # some runners have a web server on port 80, and the walk below looks for the house there
           sudo systemctl stop apache2 nginx 2>/dev/null || true
+          sudo fuser -k 80/tcp 443/tcp || true
           bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
 
       - name: Wait for OpenVoiceOS (skills installed and loaded)

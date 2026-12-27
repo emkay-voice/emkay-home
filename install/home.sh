@@ -144,6 +144,7 @@ en|welcome_up|The house is running.
 en|welcome_unknown|Is the house running? emkay-home tells you.
 en|welcome_shell|emkay-home shell – a terminal inside the assistant: help, ls-skills, ovos-say-to, bus watch
 en|later|Run emkay-home to see this again.
+en|ports_cloud|Port 80 or 443 is taken – a house in the cloud needs both.
 en|addr_private|This machine’s own address (%s) isn’t one on the internet – say which it is: --address
 en|cert_wait|The house answers, but its certificate isn’t there yet – is port 80 open? It keeps trying.
 en|key|The link is the key to the house: it opens it the first time. Keep it to yourself.
@@ -188,6 +189,7 @@ da|welcome_up|Huset kører.
 da|welcome_unknown|Kører huset? emkay-home fortæller det.
 da|welcome_shell|emkay-home shell – en terminal inde i assistenten: help, ls-skills, ovos-say-to, bus watch
 da|later|Kør emkay-home for at se dette igen.
+da|ports_cloud|Port 80 eller 443 er optaget – et hus i skyen skal bruge begge.
 da|addr_private|Maskinens egen adresse (%s) er ikke en adresse på internettet – fortæl, hvad den er: --address
 da|cert_wait|Huset svarer, men certifikatet er der ikke endnu – er port 80 åben? Det prøver igen.
 da|key|Linket er nøglen til huset: det åbner det første gang. Hold det for dig selv.
@@ -232,6 +234,7 @@ de|welcome_up|Das Haus läuft.
 de|welcome_unknown|Läuft das Haus? emkay-home sagt es dir.
 de|welcome_shell|emkay-home shell – ein Terminal im Assistenten: help, ls-skills, ovos-say-to, bus watch
 de|later|Mit emkay-home siehst du das hier wieder.
+de|ports_cloud|Port 80 oder 443 ist belegt – ein Haus in der Cloud braucht beide.
 de|addr_private|Die eigene Adresse dieses Rechners (%s) ist keine im Internet – gib sie an: --address
 de|cert_wait|Das Haus antwortet, aber sein Zertifikat ist noch nicht da – ist Port 80 offen? Es versucht es weiter.
 de|key|Der Link ist der Schlüssel zum Haus: Er öffnet es beim ersten Mal. Behalte ihn für dich.
@@ -276,6 +279,7 @@ es|welcome_up|La casa está en marcha.
 es|welcome_unknown|¿Está en marcha la casa? emkay-home te lo dice.
 es|welcome_shell|emkay-home shell – un terminal dentro del asistente: help, ls-skills, ovos-say-to, bus watch
 es|later|Ejecuta emkay-home para ver esto de nuevo.
+es|ports_cloud|El puerto 80 o 443 está ocupado – una casa en la nube necesita los dos.
 es|addr_private|La dirección de esta máquina (%s) no es de internet – indica cuál es: --address
 es|cert_wait|La casa responde, pero su certificado aún no está – ¿está abierto el puerto 80? Sigue intentándolo.
 es|key|El enlace es la llave de la casa: la abre la primera vez. No lo compartas.
@@ -320,6 +324,7 @@ ca|welcome_up|La casa funciona.
 ca|welcome_unknown|Funciona la casa? emkay-home t’ho diu.
 ca|welcome_shell|emkay-home shell – un terminal dins l’assistent: help, ls-skills, ovos-say-to, bus watch
 ca|later|Executa emkay-home per tornar a veure això.
+ca|ports_cloud|El port 80 o 443 està ocupat – una casa al núvol necessita tots dos.
 ca|addr_private|L’adreça d’aquesta màquina (%s) no és d’internet – indica quina és: --address
 ca|cert_wait|La casa respon, però el certificat encara no hi és – és obert el port 80? Ho continua provant.
 ca|key|L’enllaç és la clau de la casa: l’obre la primera vegada. No el comparteixis.
@@ -364,6 +369,7 @@ gl|welcome_up|A casa está en marcha.
 gl|welcome_unknown|Está en marcha a casa? emkay-home dicho.
 gl|welcome_shell|emkay-home shell – un terminal dentro do asistente: help, ls-skills, ovos-say-to, bus watch
 gl|later|Executa emkay-home para ver isto de novo.
+gl|ports_cloud|O porto 80 ou 443 está ocupado – unha casa na nube precisa os dous.
 gl|addr_private|O enderezo desta máquina (%s) non é de internet – indica cal é: --address
 gl|cert_wait|A casa responde, pero o seu certificado aínda non está – está aberto o porto 80? Segue intentándoo.
 gl|key|A ligazón é a chave da casa: ábrea a primeira vez. Non a compartas.
@@ -408,6 +414,7 @@ eu|welcome_up|Etxea martxan dago.
 eu|welcome_unknown|Etxea martxan dago? emkay-home-k esaten dizu.
 eu|welcome_shell|emkay-home shell – terminal bat laguntzailearen barruan: help, ls-skills, ovos-say-to, bus watch
 eu|later|Exekutatu emkay-home hau berriro ikusteko.
+eu|ports_cloud|80 edo 443 ataka hartuta dago – hodeiko etxe batek biak behar ditu.
 eu|addr_private|Makina honen helbidea (%s) ez da Internetekoa – esan zein den: --address
 eu|cert_wait|Etxeak erantzuten du, baina ziurtagiria ez dago oraindik – irekita dago 80 ataka? Saiatzen jarraitzen du.
 eu|key|Esteka etxearen giltza da: lehen aldian irekitzen du. Gorde zuretzat.
@@ -452,6 +459,7 @@ fr|welcome_up|La maison tourne.
 fr|welcome_unknown|La maison tourne-t-elle ? emkay-home vous le dit.
 fr|welcome_shell|emkay-home shell – un terminal dans l’assistant : help, ls-skills, ovos-say-to, bus watch
 fr|later|Lancez emkay-home pour revoir ceci.
+fr|ports_cloud|Le port 80 ou 443 est pris – une maison dans le cloud a besoin des deux.
 fr|addr_private|L’adresse de cette machine (%s) n’est pas sur internet – indiquez-la : --address
 fr|cert_wait|La maison répond, mais son certificat n’est pas encore là – le port 80 est-il ouvert ? Elle réessaie.
 fr|key|Le lien est la clé de la maison : il l’ouvre la première fois. Gardez-le pour vous.
@@ -496,6 +504,7 @@ it|welcome_up|La casa è in funzione.
 it|welcome_unknown|La casa è in funzione? Te lo dice emkay-home.
 it|welcome_shell|emkay-home shell – un terminale dentro l’assistente: help, ls-skills, ovos-say-to, bus watch
 it|later|Esegui emkay-home per rivedere questo.
+it|ports_cloud|La porta 80 o 443 è occupata – una casa nel cloud ha bisogno di entrambe.
 it|addr_private|L’indirizzo di questa macchina (%s) non è su internet – indica qual è: --address
 it|cert_wait|La casa risponde, ma il certificato non c’è ancora – la porta 80 è aperta? Continua a provare.
 it|key|Il link è la chiave della casa: la apre la prima volta. Tienilo per te.
@@ -540,6 +549,7 @@ nl|welcome_up|Het huis draait.
 nl|welcome_unknown|Draait het huis? emkay-home vertelt het je.
 nl|welcome_shell|emkay-home shell – een terminal in de assistent: help, ls-skills, ovos-say-to, bus watch
 nl|later|Voer emkay-home uit om dit opnieuw te zien.
+nl|ports_cloud|Poort 80 of 443 is bezet – een huis in de cloud heeft ze allebei nodig.
 nl|addr_private|Het eigen adres van deze machine (%s) is geen adres op internet – geef het op: --address
 nl|cert_wait|Het huis antwoordt, maar het certificaat is er nog niet – staat poort 80 open? Het blijft proberen.
 nl|key|De link is de sleutel van het huis: hij opent het de eerste keer. Houd hem voor jezelf.
@@ -584,6 +594,7 @@ pt|welcome_up|A casa está a funcionar.
 pt|welcome_unknown|A casa está a funcionar? O emkay-home diz-lhe.
 pt|welcome_shell|emkay-home shell – um terminal dentro do assistente: help, ls-skills, ovos-say-to, bus watch
 pt|later|Execute emkay-home para ver isto de novo.
+pt|ports_cloud|A porta 80 ou 443 está ocupada – uma casa na nuvem precisa das duas.
 pt|addr_private|O endereço desta máquina (%s) não é da internet – indique qual é: --address
 pt|cert_wait|A casa responde, mas o certificado ainda não está lá – a porta 80 está aberta? Continua a tentar.
 pt|key|A ligação é a chave da casa: abre-a da primeira vez. Guarde-a para si.
@@ -910,6 +921,8 @@ elif [ -z "$HTTP_PORT$HTTPS_PORT" ]; then
   if port_free 80 && port_free 443; then
     HTTP_PORT=80; HTTPS_PORT=443
     ok "$(say ports 80 443)"
+  elif [ "$WHERE" = cloud ]; then
+    die "$(say ports_cloud)" nolog
   else
     HTTP_PORT=8080; HTTPS_PORT=8443
     warn "$(say ports_moved 8080 8443)"
