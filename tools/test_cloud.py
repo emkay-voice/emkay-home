@@ -101,6 +101,27 @@ def test_the_qr_code_goes_straight_to_https(cloud):
     assert app.new_invite("Phone", "203.0.113.7")["url"].startswith("https://203.0.113.7/pair#t=")
 
 
+def test_an_emkay_that_only_gives_a_made_up_name_gets_an_answer():
+    from emkay_home import peers
+    heard = []
+
+    class Connector:
+        def answer(self, device, sdp):
+            heard.append(sdp)
+            return "answer"
+
+        def accept(self, device, sdp):
+            heard.append(sdp)
+    c = Connector()
+    peers.answer_strangers(c)
+    line = "a=candidate:1 1 udp 2113937151 3f0c1f1e-0000-4000-8000-0123456789ab.local 50000 typ host generation 0"
+    assert c.answer("d", line) == "answer"
+    c.accept("d", line.replace("3f0c1f1e-0000-4000-8000-0123456789ab.local", "10.0.0.7"))
+    assert heard == ["a=candidate:1 1 udp 2113937151 192.0.2.1 50000 typ host generation 0",
+                     "a=candidate:1 1 udp 2113937151 10.0.0.7 50000 typ host generation 0"]
+    peers.answer_strangers(None)
+
+
 def test_it_leaves_the_network_alone(cloud, monkeypatch):
     def never(*_):
         raise AssertionError("it looked around")

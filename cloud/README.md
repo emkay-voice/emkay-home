@@ -52,7 +52,7 @@ key itself and shows the link. The firewall is then yours to see to (below).
 | Password | At least 10 characters. After five wrong ones the house waits, longer each time. |
 | Adding an Emkay | With the QR code. A device can't ask to join by itself. |
 | The network | The house doesn't look for devices or speakers: the network there is other people's. |
-| Firewall | `start.sh` closes everything but 80, 443, 8500 (the control panel's pages, behind the sign-in) and ssh. |
+| Firewall | `start.sh` closes everything but 80, 443, 8500 (the control panel's pages, behind the sign-in), ssh, and the UDP ports Linux hands out, where Emkays that think for themselves connect (WebRTC, encrypted). |
 | Updates | Every night, the house and the server's own security updates. |
 
 ## A name instead of a number

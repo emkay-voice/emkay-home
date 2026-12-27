@@ -32,6 +32,7 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import time
 
 from . import kept, settings
@@ -121,10 +122,28 @@ def _start_now() -> None:
     # no My Emkay in the house: a sync state that is never there
     plugin = PeersPlugin(bus=bus, config=config(), state=state, sync_file=state / "no-my-emkay.json")
     _peers.update(plugin=plugin, bus=bus)
+    if settings.CLOUD:
+        answer_strangers(plugin.connector)
     ensure_house(plugin)
     tidy_store(plugin)
     use_house_pairing(plugin, bus)
     use_rooms(plugin.exchange)
+
+
+def answer_strangers(connector) -> None:
+    """In the cloud an Emkay is behind its own router, and what it says of where it is leads nowhere from here. That
+    is all right: the house has a public address, so the Emkay finds the house, and the house answers where the
+    knock came from. But a browser that may not use the microphone gives only a made-up name ("….local") that can't
+    be looked up here, and with no address at all aiortc gives up before anyone has knocked. So such a name becomes
+    an address that is nobody's (192.0.2.1, RFC 5737)."""
+    if connector is None:
+        return
+
+    def somewhere(sdp):
+        return re.sub(r"(a=candidate:(?:\S+ ){4})[\w-]+\.local\b", r"\g<1>192.0.2.1", sdp)
+    answer, accept = connector.answer, connector.accept
+    connector.answer = lambda device, sdp: answer(device, somewhere(sdp))
+    connector.accept = lambda device, sdp: accept(device, somewhere(sdp))
 
 
 def use_rooms(exchange) -> None:

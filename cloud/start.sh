@@ -27,10 +27,13 @@ main() {
 
   # The house's containers use the machine's own network, so this holds for them
   # too: only its front (80 for the certificate, 443), the control panel's pages
-  # (behind the house's sign-in) and ssh – on the port it really has.
+  # (behind the house's sign-in) and ssh – on the port it really has. And the
+  # ports Linux itself gives out, udp only: there an Emkay that thinks for
+  # itself reaches the house (WebRTC, emkay_home/peers.py).
   local p
   for p in $(sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }' | sort -u | grep . || echo 22); do ufw allow "$p/tcp"; done >> "$log" 2>&1
-  for p in 80/tcp 443/tcp 443/udp 8500/tcp; do ufw allow "$p"; done >> "$log" 2>&1
+  local given; given="$(awk '{ print $1 ":" $2 }' /proc/sys/net/ipv4/ip_local_port_range)"
+  for p in 80/tcp 443/tcp 443/udp 8500/tcp "$given/udp"; do ufw allow "$p"; done >> "$log" 2>&1
   ufw --force enable >> "$log" 2>&1 || { echo "no firewall, no house – see $log" >&2; exit 1; }
 
   # OpenVoiceOS and speech take 3–4 GB: some swap on a small server
