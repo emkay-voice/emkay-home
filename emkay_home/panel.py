@@ -46,7 +46,7 @@ def prepare():
         webui["access_token"] = secrets.token_urlsafe(32)
         changed = True
     names = set(webui.get("hostnames") or [])
-    want = {f"{socket.gethostname()}.local", *settings.EXTRA_NAMES}
+    want = {f"{socket.gethostname()}.local", *settings.EXTRA_NAMES, *([settings.ADDRESS] if settings.ADDRESS else [])}
     if not want <= names:
         webui["hostnames"] = sorted(names | want)
         changed = True

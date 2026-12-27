@@ -46,6 +46,17 @@ jobs:
       - if: always()
         run: docker logs emkay_home; docker logs panel; docker logs caddy
 
+  # A house on the internet (cloud/): its certificate from a test Let's Encrypt,
+  # and who is let in
+  cloud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -f image/Dockerfile -t emkay-home:ci .
+      - name: Walk up to it from the outside
+        run: tools/cloud_check.sh
+
   # OpenVoiceOS with the house's skills in it (core/): a new house comes up with
   # all of them, without internet – on a PC and on a Raspberry Pi's kind of machine
   core:

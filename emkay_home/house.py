@@ -44,6 +44,13 @@ def set_password(state, password):
                          "hash": hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 300_000).hex()}
 
 
+def key_fits(key):
+    """In the cloud: whether this is the key the house was made with. Without a
+    key set, nothing fits: the house stays closed rather than open to anyone."""
+    want = settings.KEY_SHA256
+    return bool(want) and secrets.compare_digest(hashlib.sha256(str(key).encode()).hexdigest(), want)
+
+
 def check_password(state, password):
     p = state.get("password")
     if not p:
@@ -189,6 +196,11 @@ def set_location(tz):
 
 # --- addresses ----------------------------------------------------------------
 
+def address():
+    """Where the Emkays reach the house: its address in the cloud, or on the LAN."""
+    return settings.ADDRESS if settings.CLOUD and settings.ADDRESS else lan_ip()
+
+
 def lan_ip():
     """This machine's address on the LAN (nothing is sent)."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -214,7 +226,7 @@ def reached_by(host):
     """The house's own address, for a device on the network: the name it was opened by. Not a loopback name;
     and Home Assistant may be opened from outside, by a name that isn't the house's."""
     if is_loopback(host) or (settings.SUPERVISOR_TOKEN and not may_have_certificate(host)):
-        return lan_ip()
+        return address()
     return host
 
 
@@ -245,6 +257,8 @@ def ca_pem():
     """The house's root certificate, as Caddy serves it at /ca.crt. emkay-home
     never sees Caddy's storage (where the CA's key is)."""
     global _ca_cache
+    if settings.CLOUD:      # its certificate is one everybody trusts already
+        return None
     if _ca_cache is None:
         try:
             with urllib.request.urlopen(settings.CA_URL, timeout=3) as r:

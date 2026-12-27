@@ -21,7 +21,14 @@
 # (only the house's own, never a public name).
 #
 # To use a certificate the house already has instead, see docs/certificates.md.
+#
+# A house on the internet (cloud/, EMKAY_HOME_WHERE=cloud) has one address,
+# EMKAY_HOME_ADDRESS, and a certificate everybody trusts, from Let's Encrypt:
+# EMKAY_HOME_CERTS says which of the (certs-…) below it uses. Plain http only
+# sends the browser on to https there.
 {
+	# (a browser that opens a bare IP address doesn't say which one)
+	{$EMKAY_HOME_SNI}
 	admin off
 	http_port {$HTTP_PORT:80}
 	https_port {$HTTPS_PORT:443}
@@ -52,16 +59,41 @@ import ingress*.caddy
 	}
 }
 
+# Which certificate: the house's own CA …
+(certs-home) {
+	tls internal {
+		on_demand
+	}
+}
+
+# … Let's Encrypt, for a name …
+(certs-name) {
+	tls {
+		issuer acme {
+			dir {$EMKAY_HOME_ACME:https://acme-v02.api.letsencrypt.org/directory}
+		}
+	}
+}
+
+# … or for a bare IP address, which only its "shortlived" profile does: six
+# days, renewed by Caddy long before
+(certs-address) {
+	tls {
+		issuer acme {
+			dir {$EMKAY_HOME_ACME:https://acme-v02.api.letsencrypt.org/directory}
+			profile shortlived
+		}
+	}
+}
+
 (page) {
 	reverse_proxy 127.0.0.1:{$EMKAY_HOME_PORT:8099} {
 		header_up X-Forwarded-Proto {scheme}
 	}
 }
 
-https:// {
-	tls internal {
-		on_demand
-	}
+https://{$EMKAY_HOME_ADDRESS} {
+	import certs-{$EMKAY_HOME_CERTS:home}
 	import ca
 	request_header -X-Emkay-Ingress
 
@@ -174,7 +206,8 @@ https:// {
 	}
 }
 
-http:// {
+# At home: the welcome page, which helps a device trust the house
+(http-home) {
 	import ca
 	request_header -X-Emkay-Ingress
 	# Emkay needs https (the microphone); the welcome page helps get there
@@ -185,12 +218,19 @@ http:// {
 	}
 }
 
+# On the internet nothing is said in the clear
+(http-cloud) {
+	redir https://{$EMKAY_HOME_ADDRESS}{uri} 308
+}
+
+http:// {
+	import http-{$EMKAY_HOME_WHERE:home}
+}
+
 # The control panel: Emkay Home says whether the browser is signed in, and
 # hands Caddy the panel's token to pass on (or sends the browser to sign in).
-https://:{$PANEL_PORT:8500} {
-	tls internal {
-		on_demand
-	}
+https://{$EMKAY_HOME_ADDRESS}:{$PANEL_PORT:8500} {
+	import certs-{$EMKAY_HOME_CERTS:home}
 	request_header -X-Emkay-Ingress
 	forward_auth 127.0.0.1:{$EMKAY_HOME_PORT:8099} {
 		uri /api/panel-auth

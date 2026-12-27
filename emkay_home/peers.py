@@ -64,10 +64,10 @@ def config() -> dict:
     if _has("ovos_phal_plugin_media_lender"):
         offer.append("ovos.media")
         groups["ovos.media"] = ["read"]
-    if _has("ovos_phal_plugin_media_output"):
+    if _has("ovos_phal_plugin_media_output") and not settings.CLOUD:      # speakers.py
         offer.append("ovos.media.output")
         groups["ovos.media.output"] = ["read", "control"]
-    if _has("ovos_phal_plugin_network_scanner"):
+    if _has("ovos_phal_plugin_network_scanner") and not settings.CLOUD:   # netscan.py
         offer += ["ovos.netscan", "ovos.presence", "ovos.internet"]
         groups.update({"ovos.netscan": ["read"], "ovos.presence": ["read"], "ovos.internet": ["read"]})
     if BUILD_BUDDY in kept.here(settings.OVOS_CONFIG):
@@ -161,7 +161,7 @@ def use_house_pairing(plugin, bus) -> None:
         from . import app, house
         host = str((message.data or {}).get("host") or "")
         if not host or house.is_loopback(host):
-            host = house.lan_ip()
+            host = house.address()
         inv = app.new_invite("", host)
         bus.emit(message.response({"code": inv["url"], "seconds": inv["seconds"]}))
     bus.on("ovos.peers.house.pair", pair)

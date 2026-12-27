@@ -42,6 +42,18 @@ PERSONA_DIR = Path(os.environ.get("EMKAY_HOME_PERSONAS", "/ovos-persona"))
 #: Where an Ollama in the house listens (compose/assistant.yml: localhost only).
 OLLAMA_URL = os.environ.get("EMKAY_HOME_OLLAMA", "http://127.0.0.1:11434").rstrip("/")
 
+#: Where the house stands: at home, or on a rented server on the internet
+#: (cloud/README.md). There, anyone can knock: the first start wants the key
+#: the house was made with, and the house doesn't look around on a network
+#: that belongs to others.
+CLOUD = os.environ.get("EMKAY_HOME_WHERE", "home").strip().lower() == "cloud"
+#: Its address there: a public IP address, or a name.
+ADDRESS = os.environ.get("EMKAY_HOME_ADDRESS", "").strip().lower()
+#: SHA-256 of the key for the first start (hex). The key itself is only in the link its owner has.
+KEY_SHA256 = os.environ.get("EMKAY_HOME_KEY_SHA256", "").strip().lower()
+#: The shortest password: anyone on the internet may guess at one in the cloud.
+PASSWORD_MIN = 10 if CLOUD else 6
+
 #: Where the page listens; only Caddy talks to it.
 LISTEN_HOST = os.environ.get("EMKAY_HOME_LISTEN", "127.0.0.1")
 LISTEN_PORT = _int("EMKAY_HOME_PORT", 8099)

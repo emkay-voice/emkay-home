@@ -59,6 +59,8 @@ async def start() -> None:
     """The house's network, and its voice."""
     if _netscan["plugin"] is not None:
         return
+    if settings.CLOUD:      # the network there is other people's
+        return
     ensure_voice()
     try:
         await asyncio.get_running_loop().run_in_executor(None, _start_now)

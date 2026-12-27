@@ -108,7 +108,7 @@ def _host(host: str) -> str:
     """The name the panel was opened by, for an address the reader's browser
     reaches the house by; the house's own address on the LAN without one."""
     host = (host or "").strip()
-    return house.reached_by(host) if host else house.lan_ip()
+    return house.reached_by(host) if host else house.address()
 
 
 def _base(host: str) -> str:
