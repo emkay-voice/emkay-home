@@ -57,6 +57,37 @@ jobs:
       - name: Walk up to it from the outside
         run: tools/cloud_check.sh
 
+  # … and what cloud-init runs on a new server, on a machine like one: all but
+  # the certificate, as nobody on the internet can reach this address
+  cloud-start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the house
+        env:
+          EMKAY_HOME_BUILD: "1"
+          EMKAY_HOME_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+          EMKAY_HOME_ACME: https://127.0.0.1:9/directory
+        run: |
+          sudo systemctl stop apache2 nginx 2>/dev/null || true
+          sudo -E bash -s -- --address "$(hostname -I | awk '{print $1}')" --key-sha256 "$(printf %s a-key | sha256sum | cut -d' ' -f1)" < cloud/start.sh
+      - name: What is there now
+        run: |
+          sudo ufw status verbose | tee ufw.txt
+          grep -q "Status: active" ufw.txt && grep -q "deny (incoming)" ufw.txt
+          for p in 22/tcp 80/tcp 443/tcp 8500/tcp; do grep -q "^$p .*ALLOW" ufw.txt; done
+          systemctl is-active emkay-home-nightly.timer
+          curl -fsS http://127.0.0.1:8099/api/info | tee info.json
+          grep -q '"needs_key": true' info.json
+          sudo grep EMKAY_HOME_ /opt/emkay-home/compose/.env
+          sudo grep -q "^EMKAY_HOME_CERTS=address$" /opt/emkay-home/compose/.env
+          # an update leaves it standing where it stands
+          sudo -E EMKAY_HOME_ACME=https://127.0.0.1:9/directory bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
+          curl -fsS http://127.0.0.1:8099/api/info | grep -q '"needs_key": true'
+      - if: always()
+        run: sudo cat /var/log/emkay-home-cloud.log | tail -40; sudo tail -40 /tmp/emkay-home-install.log; sudo docker ps
+
   # OpenVoiceOS with the house's skills in it (core/): a new house comes up with
   # all of them, without internet – on a PC and on a Raspberry Pi's kind of machine
   core:

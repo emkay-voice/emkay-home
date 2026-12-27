@@ -973,13 +973,13 @@ fetch_setup() {
   local f
   # assistant*.yml: Ollama for the house's assistant, added only when wanted (compose/assistant.yml)
   for f in compose/docker-compose.yml compose/assistant.yml compose/assistant-gpu.yml compose/.env.example caddy/Caddyfile; do
-    curl -fsSL "$RAW/$REF/$f" | $SUDO tee "$DIR/$f.new" > /dev/null || return 1
+    curl -fsSL --retry 5 "$RAW/$REF/$f" | $SUDO tee "$DIR/$f.new" > /dev/null || return 1
     $SUDO mv "$DIR/$f.new" "$DIR/$f"
   done
   # the `emkay-home` command, and the installer it runs for its texts
   $SUDO mkdir -p "$DIR/bin" || return 1
   for f in home.sh emkay-home; do
-    curl -fsSL "$RAW/$REF/install/$f" | $SUDO tee "$DIR/bin/$f.new" > /dev/null || return 1
+    curl -fsSL --retry 5 "$RAW/$REF/install/$f" | $SUDO tee "$DIR/bin/$f.new" > /dev/null || return 1
     $SUDO mv "$DIR/bin/$f.new" "$DIR/bin/$f"
   done
   # a new file put in place, not the old one written over: "emkay-home

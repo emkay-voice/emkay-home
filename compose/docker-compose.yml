@@ -235,6 +235,7 @@ services:
       EMKAY_HOME_ADDRESS: ${EMKAY_HOME_ADDRESS:-}
       EMKAY_HOME_CERTS: ${EMKAY_HOME_CERTS:-home}
       EMKAY_HOME_SNI: ${EMKAY_HOME_ADDRESS:+default_sni ${EMKAY_HOME_ADDRESS}}
+      EMKAY_HOME_ACME: ${EMKAY_HOME_ACME:-https://acme-v02.api.letsencrypt.org/directory}
       HTTP_PORT: ${HTTP_PORT:-80}
       HTTPS_PORT: ${HTTPS_PORT:-443}
       PANEL_PORT: ${PANEL_PORT:-8500}

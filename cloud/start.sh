@@ -39,7 +39,7 @@ main() {
       && echo '/swapfile none swap sw 0 0' >> /etc/fstab; } >> "$log" 2>&1 || rm -f /swapfile
   fi
 
-  curl -fsSL "https://raw.githubusercontent.com/emkay-voice/emkay-home/$REF/install/home.sh" -o /root/emkay-home.sh \
+  curl -fsSL --retry 5 "https://raw.githubusercontent.com/emkay-voice/emkay-home/$REF/install/home.sh" -o /root/emkay-home.sh \
     && bash /root/emkay-home.sh --cloud --ref "$REF" "$@" || exit 1
   rm -f /root/emkay-home.sh
 
