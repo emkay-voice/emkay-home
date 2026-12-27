@@ -69,7 +69,10 @@ jobs:
           EMKAY_HOME_REF: ${{ github.event.pull_request.head.sha || github.sha }}
           EMKAY_HOME_ACME: https://127.0.0.1:9/directory
         run: |
+          # a runner isn't quite an empty server: what is on the house's ports goes
+          sudo ss -ltnp '( sport = :80 or sport = :443 )'
           sudo systemctl stop apache2 nginx 2>/dev/null || true
+          sudo fuser -k 80/tcp 443/tcp || true
           sudo env EMKAY_HOME_BUILD=1 EMKAY_HOME_REF="$EMKAY_HOME_REF" EMKAY_HOME_ACME="$EMKAY_HOME_ACME" \
             bash -s -- --address "$(hostname -I | awk '{print $1}')" --key-sha256 "$(printf %s a-key | sha256sum | cut -d' ' -f1)" < cloud/start.sh
       - name: What is there now
@@ -82,6 +85,7 @@ jobs:
           grep -q '"needs_key": true' info.json
           sudo grep EMKAY_HOME_ /opt/emkay-home/compose/.env
           sudo grep -q "^EMKAY_HOME_CERTS=address$" /opt/emkay-home/compose/.env
+          sudo grep -q "^HTTP_PORT=80$" /opt/emkay-home/compose/.env
           # an update leaves it standing where it stands
           sudo env EMKAY_HOME_BUILD=1 EMKAY_HOME_ACME=https://127.0.0.1:9/directory bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
           curl -fsS http://127.0.0.1:8099/api/info | grep -q '"needs_key": true'
