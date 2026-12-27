@@ -66,12 +66,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Make the house
         env:
-          EMKAY_HOME_BUILD: "1"
           EMKAY_HOME_REF: ${{ github.event.pull_request.head.sha || github.sha }}
           EMKAY_HOME_ACME: https://127.0.0.1:9/directory
         run: |
           sudo systemctl stop apache2 nginx 2>/dev/null || true
-          sudo -E bash -s -- --address "$(hostname -I | awk '{print $1}')" --key-sha256 "$(printf %s a-key | sha256sum | cut -d' ' -f1)" < cloud/start.sh
+          sudo env EMKAY_HOME_BUILD=1 EMKAY_HOME_REF="$EMKAY_HOME_REF" EMKAY_HOME_ACME="$EMKAY_HOME_ACME" \
+            bash -s -- --address "$(hostname -I | awk '{print $1}')" --key-sha256 "$(printf %s a-key | sha256sum | cut -d' ' -f1)" < cloud/start.sh
       - name: What is there now
         run: |
           sudo ufw status verbose | tee ufw.txt
@@ -83,7 +83,7 @@ jobs:
           sudo grep EMKAY_HOME_ /opt/emkay-home/compose/.env
           sudo grep -q "^EMKAY_HOME_CERTS=address$" /opt/emkay-home/compose/.env
           # an update leaves it standing where it stands
-          sudo -E EMKAY_HOME_ACME=https://127.0.0.1:9/directory bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
+          sudo env EMKAY_HOME_BUILD=1 EMKAY_HOME_ACME=https://127.0.0.1:9/directory bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
           curl -fsS http://127.0.0.1:8099/api/info | grep -q '"needs_key": true'
       - if: always()
         run: sudo cat /var/log/emkay-home-cloud.log | tail -40; sudo tail -40 /tmp/emkay-home-install.log; sudo docker ps
