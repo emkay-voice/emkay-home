@@ -241,7 +241,17 @@ def rename(cid: str, name: str) -> dict:
 
 
 def remove(cid: str) -> dict:
+    """An Emkay out of the house – both ways, when it is known as one that thinks for itself and in the house."""
     cid = str(cid or "")
+    from . import emkays
+    other = emkays.twin(cid)
+    done = _remove(cid)
+    if done and other:
+        _remove(other)
+    return {"ok": True} if done else {"error": "emkay-home.err.gone"}
+
+
+def _remove(cid: str) -> bool:
     if cid.startswith(PEER):
         from . import peers
         done = peers.remove(cid[len(PEER):])
@@ -256,7 +266,7 @@ def remove(cid: str) -> dict:
     if done:
         from . import emkays
         emkays.forget(cid)
-    return {"ok": True} if done else {"error": "emkay-home.err.gone"}
+    return bool(done)
 
 
 def joins() -> dict:

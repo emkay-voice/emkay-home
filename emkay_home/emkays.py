@@ -151,8 +151,48 @@ def put(cid: str, room: str = "", name: str = "") -> bool:
             room = same or plugin.home.update_room(None, name=name)
     elif room and room not in {r["id"] for r in rooms()}:
         return False
-    _stand(site_of(cid), room)
+    for c in filter(None, (cid, twin(cid))):
+        _stand(site_of(c), room)
     return True
+
+
+# --- one Emkay, two ways ----------------------------------------------------------
+# An Emkay in the house can change where it thinks (peers.think_in_house), and back again. It is known here by one id
+# each way, and is one Emkay on the page: the way it is here now.
+
+def _twins() -> dict:
+    """{device that thinks for itself: its id when it thinks in the house}"""
+    return dict(house.load_state().get("twins") or {})
+
+
+def twin(cid: str) -> str:
+    """The same Emkay, the other way; "" when it only has one."""
+    cid, twins = str(cid), _twins()
+    if cid.startswith(PEER):
+        return twins.get(cid[len(PEER):], "")
+    return next((PEER + d for d, c in twins.items() if c == cid), "")
+
+
+def pair_up(device: str, cid: str) -> None:
+    """This Emkay thinks in the house too now, as `cid`. The key it had for that before is no use any more."""
+    st, old = house.load_state(), _twins().get(device)
+    house.save_state({**st, "twins": {**_twins(), device: cid}})
+    room = _room(site_of(PEER + device)) if home._home["plugin"] is not None else ""
+    if old and old != cid:
+        hive.delete_client(old)
+        forget(old)
+    if room:
+        _stand(site_of(cid), room)
+
+
+def _once(all_: list) -> list:
+    there = {e["id"]: e for e in all_}
+    hidden = set()
+    for device, cid in _twins().items():
+        itself, inside = there.get(PEER + device), there.get(cid)
+        if itself and inside:
+            hidden.add(cid if itself["here"] or not (inside["here"] or inside["seen"]) else PEER + device)
+    return [e for e in all_ if e["id"] not in hidden]
 
 
 # --- the page -------------------------------------------------------------------
@@ -174,7 +214,7 @@ def everything() -> dict:
     for e in out:
         e["room"] = _room(site_of(e["id"]))
         e["reminders"] = e["id"] not in off
-    return {"emkays": sorted(out, key=lambda e: e["name"].lower()), "rooms": rooms(), "home": home._home["plugin"] is not None}
+    return {"emkays": sorted(_once(out), key=lambda e: e["name"].lower()), "rooms": rooms(), "home": home._home["plugin"] is not None}
 
 
 def known(cid: str) -> bool:

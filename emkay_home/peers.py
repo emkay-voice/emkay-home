@@ -48,6 +48,8 @@ CODE_PREFIX = "OVOS-PEERS-HOUSE-1:"
 BUILD_BUDDY = "ovos-skill-build-buddy"
 RADIO = "ovos-skill-radio"
 TELEVISION = "ovos-skill-tv"
+#: an Emkay that is in the house already, and wants to think in it: it gets its key here (think_in_house)
+THINK = "ovos.emkay_home.think"
 
 
 def config() -> dict:
@@ -91,7 +93,11 @@ def config() -> dict:
     if assistant.on():
         offer.append("ovos.persona")
         groups["ovos.persona"] = ["read"]
-    return {"offer": offer, "offer_groups": groups}
+    offer.append(THINK)
+    # a satellite can turn on the lights: only for those that may already
+    groups[THINK] = ["control"]
+    return {"offer": offer, "offer_groups": groups,
+            "custom_offers": [{"ns": THINK, "title": "Think in the house", "requests": {"control": [f"{THINK}.house"]}, "timeout": 30}]}
 
 
 def _has(module: str) -> bool:
@@ -136,6 +142,7 @@ def _start_now() -> None:
     ensure_house(plugin)
     tidy_store(plugin)
     use_house_pairing(plugin, bus)
+    bus.on(f"{THINK}.house", lambda m: think_in_house(bus, m))
     use_rooms(plugin.exchange)
 
 
@@ -195,6 +202,33 @@ def use_house_pairing(plugin, bus) -> None:
     bus.on("ovos.peers.house.pair", pair)
 
 
+def think_in_house(bus, message) -> None:
+    """An Emkay that thinks for itself gets what it needs to think in the house: the link it would have had from
+    "Add an Emkay" (app.pairing_link), over the connection it has here already. So where it thinks is one tap."""
+    device = ((message.context or {}).get("peers") or {}).get("from")
+    e = next((e for e in emkays() if e["id"] == device), None)
+    if e is None or _peers.get("loop") is None:
+        return                      # not over peers, or one that was taken out of the house
+
+    async def link():
+        from . import app, emkays as here, house, people
+        host = str((message.data or {}).get("host") or "")
+        host = host if house.is_ours(host) else house.address()
+        url, cid = await app.move_in(host, e["name"])
+        # the same Emkay as before: its place, and whose it is, go with it
+        await asyncio.get_running_loop().run_in_executor(None, lambda: (here.pair_up(device, cid), people.follow(here.PEER + device, cid)))
+        return url
+
+    def done(future):
+        try:
+            answer = {"ok": True, "url": future.result()}
+        except Exception as error:  # noqa: BLE001 - it stays where it is
+            LOG.warning("%s could not start thinking in the house: %s", e["name"], error)
+            answer = {"ok": False, "error": {"code": "failed"}}
+        bus.emit(message.response(answer))
+    asyncio.run_coroutine_threadsafe(link(), _peers["loop"]).add_done_callback(done)
+
+
 def ensure_house(plugin) -> None:
     """The house's group, meeting in the house itself – made once."""
     house = plugin.state.get("house") or {}
@@ -211,6 +245,7 @@ async def start() -> None:
     """Lend the home to the house's Emkays."""
     if _peers["plugin"] is not None:
         return
+    _peers["loop"] = asyncio.get_running_loop()
     try:
         await asyncio.get_running_loop().run_in_executor(None, _start_now)
         plugin = _peers["plugin"]
@@ -316,7 +351,7 @@ def emkays() -> list:
 
 #: everything the house may lend: a removed Emkay may use none of it
 LENT = ("ovos.home", "ovos.persona", "ovos.calendar", "ovos.lists", "ovos.media", "ovos.media.output", "ovos.build_buddy",
-        "ovos.radio.guide", "ovos.tv.guide", "ovos.people.house")
+        "ovos.radio.guide", "ovos.tv.guide", "ovos.people.house", THINK)
 
 
 def _set_permit(plugin, device, groups, offers=("ovos.home",)):
@@ -329,7 +364,7 @@ def _set_permit(plugin, device, groups, offers=("ovos.home",)):
 #: what an Emkay may change, or only ask: the home, the family's calendar and
 #: lists – one switch on the house page for all of them (music and the
 #: assistant are only asked)
-CHANGEABLE = ("ovos.home", "ovos.calendar", "ovos.lists")
+CHANGEABLE = ("ovos.home", "ovos.calendar", "ovos.lists", THINK)
 
 
 def permit(device: str, control: bool) -> bool:

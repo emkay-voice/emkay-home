@@ -230,6 +230,11 @@ def reached_by(host):
     return host
 
 
+def is_ours(host):
+    """Is this a name or address the house has a certificate for?"""
+    return bool(host) and not is_loopback(host) and (may_have_certificate(host) or host == address())
+
+
 def may_have_certificate(name):
     """Whether Caddy may make a certificate for this name (its on-demand "ask"):
     the house's own addresses and names, never a public one."""

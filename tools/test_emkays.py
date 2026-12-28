@@ -125,3 +125,24 @@ def test_what_a_borrower_asks_comes_from_its_room():
     sites = [(f["message"]["data"]["site_id"], f["message"]["context"]["session"]["site_id"]) for f in asked]
     assert sites == [("emkay-tab", "emkay-tab"), ("bedroom", "bedroom"), ("unknown", "unknown")]
     assert asked[0]["message"]["context"]["session"]["lang"] == "da-DK"
+
+
+def test_one_emkay_that_thinks_in_the_house_or_for_itself(the_house, monkeypatch):
+    """It is on the page once, the way it is here now, and its room goes with it (peers.think_in_house)."""
+    state, gone, online = {"code_clients": ["c0de"]}, [], {"tab": True}
+    monkeypatch.setattr(house, "load_state", lambda: dict(state))
+    monkeypatch.setattr(house, "save_state", state.update)
+    monkeypatch.setattr(hive, "delete_client", lambda cid: gone.append(cid) or True)
+    monkeypatch.setattr(peers, "emkays", lambda: [{"id": "tab", "name": "Kitchen", "online": online["tab"], "control": True}])
+    ids = lambda: [e["id"] for e in emkays.everything()["emkays"] if e["how"] != "code"]  # noqa: E731
+    emkays.put("peer:tab", "home:stue")
+    emkays.pair_up("tab", CID)
+    assert emkays.twin(CID) == "peer:tab" and emkays.twin("peer:tab") == CID and emkays.twin("c0de") == ""
+    assert ids() == ["peer:tab"] and one("peer:tab")["room"] == "home:stue"
+    online["tab"] = False
+    emkays.came(msg({"key": KEY, "peer": f"{WAY}::default"}))
+    assert ids() == [CID] and one(CID)["room"] == "home:stue"
+    assert emkays.put(CID, "") and not emkays._room(emkays.site_of("peer:tab"))
+    # again, with a new key: the old one is taken back
+    emkays.pair_up("tab", "new")
+    assert gone == [CID] and emkays.twin("peer:tab") == "new"

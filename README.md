@@ -224,6 +224,8 @@ only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
   is here now and whether it thinks in the house or for itself. Each has a page: its name, its room – "turn off the light" said there is
   the light in that room –, *Say something here* to find out which it is, and *Remove*. Every Emkay has
   a place of its own that it and the house both work out from its key, so there is nothing to set up.
+  An Emkay can change where it thinks, on itself, with one tap: it is in the house already, so the house gives it the
+  key it needs. It is still one Emkay here, with its room and whose it is.
 - **People**, under *Emkays*, is who uses them (`/api/people`, [`emkay_home/people.py`](emkay_home/people.py)).
   Nothing needs it, and with nobody on the list everything works as always. See [People](#people).
 - **The home** and **Speech and answers** are short lists of the pages that
