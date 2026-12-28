@@ -58,7 +58,7 @@ def config() -> dict:
     going – a browser can't look at the network), and its assistant once it is
     turned on (assistant.py) – off until then, so nothing is offered that
     isn't there."""
-    from . import assistant
+    from . import assistant, people
     offer, groups = ["ovos.home"], {"ovos.home": ["read", "control"]}
     if _has_calendar():
         offer += ["ovos.calendar", "ovos.lists"]
@@ -84,6 +84,10 @@ def config() -> dict:
         # the channels turned on in the house, and what is on them; terms accepted here cover what is lent
         offer.append("ovos.tv.guide")
         groups["ovos.tv.guide"] = ["read"]
+    if people.there():
+        # who uses the house (people.py), so an Emkay that thinks for itself understands "it's Emma now" too
+        offer.append("ovos.people.house")
+        groups["ovos.people.house"] = ["read", "control"]
     if assistant.on():
         offer.append("ovos.persona")
         groups["ovos.persona"] = ["read"]
@@ -312,7 +316,7 @@ def emkays() -> list:
 
 #: everything the house may lend: a removed Emkay may use none of it
 LENT = ("ovos.home", "ovos.persona", "ovos.calendar", "ovos.lists", "ovos.media", "ovos.media.output", "ovos.build_buddy",
-        "ovos.radio.guide", "ovos.tv.guide")
+        "ovos.radio.guide", "ovos.tv.guide", "ovos.people.house")
 
 
 def _set_permit(plugin, device, groups, offers=("ovos.home",)):

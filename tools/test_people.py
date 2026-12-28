@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from emkay_home import emkays, hive, home, house, people, settings  # noqa: E402
+from emkay_home import emkays, hive, home, house, peers, people, settings  # noqa: E402
 
 KITCHEN, TABLET = hive.client_id("kitchen-key"), hive.client_id("tablet-key")
 
@@ -78,6 +78,7 @@ def the_house(monkeypatch, tmp_path):
     monkeypatch.setattr(house, "restart_ovos", lambda: restarts.append(1))
     monkeypatch.setitem(people._bus, "bus", bus)
     monkeypatch.setattr(people, "_teachers", {"math": {"en-US": "maths", "da-DK": "matematik"}})
+    monkeypatch.setattr(emkays, "known", lambda cid: cid in (KITCHEN, TABLET, "peer:x"))
     monkeypatch.setattr(hive, "devices", lambda: {KITCHEN: "hive:1", TABLET: "hive:2"})
     monkeypatch.setattr(emkays, "everything", lambda: {"emkays": [{"id": KITCHEN, "name": "Kitchen", "how": "house", "here": True},
                                                                   {"id": TABLET, "name": "Tablet", "how": "house", "here": False},
@@ -108,6 +109,12 @@ def test_taken_off_the_list_by_hand_it_stays_off(the_house):
     assert not people.ensure() and the_house.conf.read_text() == "{}"
 
 
+def test_it_is_lent_to_the_emkays_that_think_for_themselves(the_house):
+    assert "ovos.people.house" in peers.config()["offer"] and "ovos.people.house" in peers.LENT
+    (settings.OVOS_CONFIG / "skills.list").write_text("ovos-skill-weather\n")
+    assert "ovos.people.house" not in peers.config()["offer"]
+
+
 def test_no_voices_and_faces_in_a_cloud_house(the_house, monkeypatch):
     own = {"verifiers": {"voices": "seen", "cards": "proved"}, "minutes": 5}
     the_house.conf.write_text(json.dumps({"utterance_transformers": {"ovos-people-plugin": own}}))
@@ -132,9 +139,13 @@ def test_whose_an_emkay_is_and_who_is_at_it(the_house):
     assert people.put(name="  Emma ", manages=False, picture="cat") and not people.put(name="Emil", picture="skull")
     emma = people.everything()["people"][0]
     assert emma["name"] == "Emma" and emma["picture"] == "cat"
-    assert people.give(TABLET, emma["id"]) and people.at(KITCHEN, emma["id"]) and not people.at("peer:x", emma["id"])
+    assert people.give(TABLET, emma["id"]) and people.at(KITCHEN, emma["id"]) and not people.at("peer:y", emma["id"])
     assert people.everything()["emkays"] == [{"id": KITCHEN, "name": "Kitchen", "whose": "", "now": emma["id"], "level": 5},
-                                             {"id": TABLET, "name": "Tablet", "whose": emma["id"], "now": "", "level": 0}]
+                                             {"id": TABLET, "name": "Tablet", "whose": emma["id"], "now": "", "level": 0},
+                                             {"id": "peer:x", "name": "Phone", "whose": "", "now": "", "level": 0}]
+    # one that thinks for itself is an Emkay like the others
+    assert people.give("peer:x", emma["id"]) and people.at("peer:x", emma["id"]) and the_house.bus.devices["peer:x"] == emma["id"]
+    assert people.everything()["emkays"][2] == {"id": "peer:x", "name": "Phone", "whose": emma["id"], "now": emma["id"], "level": 5}
     assert people.at(KITCHEN) and people.everything()["emkays"][0]["now"] == ""
 
 

@@ -446,7 +446,7 @@ function openEmkay(e, house, back) {
     }
   };
   draw();
-  const who = e.how === "house" ? whoCard(e.id) : null;
+  const who = e.how !== "code" ? whoCard(e.id) : null;
   page.append(card, ...(about.children.length ? [about] : []), ...(who ? [who.card] : []), away);
   const timer = setInterval(async () => {
     if (document.hidden) return;
