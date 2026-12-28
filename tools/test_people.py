@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from emkay_home import emkays, hive, home, house, people, settings  # noqa: E402
+from emkay_home import emkays, hive, home, house, peers, people, settings  # noqa: E402
 
 KITCHEN, TABLET = hive.client_id("kitchen-key"), hive.client_id("tablet-key")
 
@@ -107,6 +107,12 @@ def test_taken_off_the_list_by_hand_it_stays_off(the_house):
     (settings.OVOS_CONFIG / "skills.list").write_text("ovos-skill-weather\n")
     the_house.conf.write_text("{}")
     assert not people.ensure() and the_house.conf.read_text() == "{}"
+
+
+def test_it_is_lent_to_the_emkays_that_think_for_themselves(the_house):
+    assert "ovos.people.house" in peers.config()["offer"] and "ovos.people.house" in peers.LENT
+    (settings.OVOS_CONFIG / "skills.list").write_text("ovos-skill-weather\n")
+    assert "ovos.people.house" not in peers.config()["offer"]
 
 
 def test_no_voices_and_faces_in_a_cloud_house(the_house, monkeypatch):

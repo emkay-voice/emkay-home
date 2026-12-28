@@ -44,12 +44,17 @@ def _conf() -> dict:
         return {}
 
 
+def there() -> bool:
+    """Is the plugin on the house's list? It can be taken off by hand."""
+    lst = settings.OVOS_CONFIG / "skills.list"
+    return PLUGIN in {kept.name_of(ln) for ln in (lst.read_text().splitlines() if lst.exists() else [])}
+
+
 def ensure(show=None) -> bool:
     """The plugin turned on, first in the pipeline. In a cloud house nobody is known by voice or face: those would
     leave the house. True if anything changed; ovos_core reads it when it starts, so it is started again."""
-    lst = settings.OVOS_CONFIG / "skills.list"
-    if PLUGIN not in {kept.name_of(ln) for ln in (lst.read_text().splitlines() if lst.exists() else [])}:
-        return False            # taken off the list by hand
+    if not there():
+        return False
     conf = _conf()
     before = json.dumps(conf)
     own = conf.setdefault("utterance_transformers", {}).setdefault(PLUGIN, {})

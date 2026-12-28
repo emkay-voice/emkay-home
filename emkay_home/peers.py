@@ -48,7 +48,6 @@ CODE_PREFIX = "OVOS-PEERS-HOUSE-1:"
 BUILD_BUDDY = "ovos-skill-build-buddy"
 RADIO = "ovos-skill-radio"
 TELEVISION = "ovos-skill-tv"
-PEOPLE = "ovos-people-plugin"
 
 
 def config() -> dict:
@@ -59,7 +58,7 @@ def config() -> dict:
     going – a browser can't look at the network), and its assistant once it is
     turned on (assistant.py) – off until then, so nothing is offered that
     isn't there."""
-    from . import assistant
+    from . import assistant, people
     offer, groups = ["ovos.home"], {"ovos.home": ["read", "control"]}
     if _has_calendar():
         offer += ["ovos.calendar", "ovos.lists"]
@@ -85,7 +84,7 @@ def config() -> dict:
         # the channels turned on in the house, and what is on them; terms accepted here cover what is lent
         offer.append("ovos.tv.guide")
         groups["ovos.tv.guide"] = ["read"]
-    if PEOPLE in kept.here(settings.OVOS_CONFIG):
+    if people.there():
         # who uses the house (people.py), so an Emkay that thinks for itself understands "it's Emma now" too
         offer.append("ovos.people.house")
         groups["ovos.people.house"] = ["read", "control"]
