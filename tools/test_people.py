@@ -18,6 +18,8 @@ class Bus:
 
     def __init__(self):
         self.ears, self.sent = {}, []
+        self.connected_event = threading.Event()
+        self.connected_event.set()
         self.people, self.devices, self.now, self.lessons = {}, {}, {}, [{"id": "k1", "name": "Emma", "teacher": "math", "at": 5, "where": f"emkay-{KITCHEN}", "right": 14, "total": 20}]
 
     def on(self, name, ear):
@@ -170,6 +172,8 @@ def test_only_the_emkay_it_is_about_is_told(the_house, monkeypatch):
 
 
 def test_it_runs_without_the_plugin_and_the_home(the_house, monkeypatch):
+    the_house.bus.connected_event.clear()          # ovos_core isn't up yet
+    assert not people.everything()["running"]
     monkeypatch.setitem(people._bus, "bus", None)
     monkeypatch.setitem(home._home, "plugin", None)
     now = people.everything()

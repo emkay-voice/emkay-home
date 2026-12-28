@@ -11,12 +11,19 @@
 // the house's part of a turn (Emkay adds hearing and speaking, or the house
 // does with speech in it: tools/speak.py).
 import { execSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [file, question = "what time is it", seconds = "90"] = process.argv.slice(2);
-const { link } = JSON.parse(readFileSync(file, "utf8"));
+const pairing = JSON.parse(readFileSync(file, "utf8"));
+const { link } = pairing;
+// the house knows an Emkay by its key from the first time on: kept with the pairing, as an Emkay does
+if (!link.noiseKey) {
+  link.noiseKey = randomBytes(32).toString("hex");
+  writeFileSync(file, JSON.stringify(pairing));
+}
 
 const EMKAY = "https://raw.githubusercontent.com/emkay-voice/emkay/main";
 // GitHub is busy now and then (503): try again, and never take its error page for the file

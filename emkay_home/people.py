@@ -14,7 +14,6 @@ A person is not an Emkay: one can have none, or three. An Emkay that thinks for 
 
     DATA/people.json {"kind": "home", "from": {source: person id}, "not": [source]}
 """
-import asyncio
 import json
 import logging
 import threading
@@ -108,7 +107,7 @@ def place(kind=None, show=None) -> bool:
 
 def _ask(msg_type: str, data=None, timeout: float = 4) -> dict:
     from ovos_bus_client.message import Message
-    if _bus["bus"] is None:
+    if _bus["bus"] is None or not _bus["bus"].connected_event.is_set():
         return {}
     with _one:
         answer = _bus["bus"].wait_for_response(Message(msg_type, data or {}), f"{msg_type}.response", timeout=timeout)
@@ -123,7 +122,7 @@ def _gather(asks: dict, timeout: float = 2) -> dict:
     """Ask several at once: {key: answer}, of those that answered in time."""
     from ovos_bus_client.message import Message
     bus, got, all_in = _bus["bus"], {}, threading.Event()
-    if bus is None or not asks:
+    if bus is None or not asks or not bus.connected_event.is_set():
         return {}
 
     def hear(key):
@@ -262,7 +261,7 @@ def settle(teacher: str, lesson: str, counts: bool) -> bool:
 def forget(device) -> None:
     """An Emkay was removed from the house: the next one with its number is everybody's."""
     from ovos_bus_client.message import Message
-    if device and _bus["bus"] is not None:
+    if device and _bus["bus"] is not None and _bus["bus"].connected_event.is_set():
         _bus["bus"].emit(Message("ovos.people.device.set", {"device": device}))
         _bus["bus"].emit(Message("ovos.people.here.set", {"device": device}))
 
@@ -292,13 +291,16 @@ def _start_now() -> None:
     bus.on("ovos.teacher.announce", announced)
     bus.on("ovos.teacher.gone", lambda m: _teachers.pop(str((m.data or {}).get("teacher_id")), None))
     bus.run_in_thread()
-    bus.connected_event.wait(30)
     _bus["bus"] = bus
+    bus.connected_event.wait()
     bus.emit(Message("ovos.teacher.pipeline.ping"))      # those that were there before us
 
 
-async def start() -> None:
-    try:
-        await asyncio.get_running_loop().run_in_executor(None, _start_now)
-    except Exception as e:  # noqa: BLE001 - the house runs without it
-        LOG.warning("the house's people can't be asked about: %s", e)
+def start() -> None:
+    """In a thread of its own: it waits for the bus, and the page needs the loop's few threads meanwhile."""
+    def run():
+        try:
+            _start_now()
+        except Exception as e:  # noqa: BLE001 - the house runs without it
+            LOG.warning("the house's people can't be asked about: %s", e)
+    threading.Thread(target=run, name="people", daemon=True).start()

@@ -45,6 +45,7 @@ jobs:
         run: python3 tools/smoke.py "$(hostname -I | awk '{print $1}')" --panel 8500 > pairing.json
 
       - name: Ask the house
+        shell: bash     # with pipefail: the second answer counts too
         run: |
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
           node tools/ask.mjs pairing.json "what time is it" 120

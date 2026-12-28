@@ -70,7 +70,7 @@ async def main(run_hivemind=True):
     # what the house says by itself – a reminder, a timer, a plan – where someone hears it (deliver.py)
     tasks.append(asyncio.create_task(deliver.start()))
     # who uses the Emkays, and who is at each now (people.py)
-    tasks.append(asyncio.create_task(people.start()))
+    people.start()
     # a skill asked for by voice, for someone signed in to say yes to (asks.py)
     tasks.append(asyncio.create_task(asks.listen()))
     # what the house sends out and fetches (guardian.py)
