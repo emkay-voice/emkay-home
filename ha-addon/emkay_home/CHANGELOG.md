@@ -1,5 +1,15 @@
 # What is new in Emkay Home
 
+## 2026.12.28
+
+- People: who uses the Emkays, whose each is, and who is at it now ([#165](https://github.com/emkay-voice/emkay-home/pull/165))
+- Move the house in the other 12 languages ([#164](https://github.com/emkay-voice/emkay-home/pull/164))
+- Move the house: everything it knows in a sealed file, unpacked in another house ([#160](https://github.com/emkay-voice/emkay-home/pull/160))
+- A house in the cloud: certificate for an IP address, a key for the first start, and a recipe ([#158](https://github.com/emkay-voice/emkay-home/pull/158))
+- Lend the television's channels when the TV skill is in the house ([#159](https://github.com/emkay-voice/emkay-home/pull/159))
+- Lend the radio guide when the radio skill is in the house ([#156](https://github.com/emkay-voice/emkay-home/pull/156))
+- Screens in the house: Kodi, and televisions on, off and their input ([#155](https://github.com/emkay-voice/emkay-home/pull/155))
+
 ## 2026.12.24
 
 - CalDAV never set up isn't said to be away ([#154](https://github.com/emkay-voice/emkay-home/pull/154))
