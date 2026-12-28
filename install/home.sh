@@ -1058,6 +1058,29 @@ fi
 if [ -n "${EMKAY_HOME_BEFORE_START:-}" ]; then
   $EMKAY_HOME_BEFORE_START >> "$LOG" 2>&1 || true
 fi
+
+# What the skills keep in ~/.local/share – what the children have learned with the
+# teachers, among other things – was in ovos_core's container itself until it got a
+# volume (#161), and would go with the container now. So once, in a house from before
+# that: out of the old container, and into the new one's volume before it starts.
+# A house that can't do it is updated all the same, and the copy is kept beside it.
+CORE_SHARE=/home/ovos/.local/share
+KEPT="$DIR/before-update"
+share_is_in_the_container() {
+  $SUDO docker inspect ovos_core > /dev/null 2>&1 || return 1
+  ! $SUDO docker inspect -f '{{range .Mounts}}{{println .Destination}}{{end}}' ovos_core | grep -qx "$CORE_SHARE"
+}
+keep_share() {
+  $SUDO rm -rf "$KEPT" && $SUDO mkdir -m 700 -p "$KEPT" \
+    && $SUDO docker cp -a "ovos_core:$CORE_SHARE/." "$KEPT/" \
+    && $SUDO rm -rf "$KEPT/mycroft" \
+    && $DC up --no-start --no-build --remove-orphans \
+    && $SUDO docker cp -a "$KEPT/." "ovos_core:$CORE_SHARE/" \
+    && $SUDO rm -rf "$KEPT"
+}
+if share_is_in_the_container; then
+  keep_share >> "$LOG" 2>&1 || true
+fi
 step start $DC up -d --no-build --remove-orphans || die "$(say start)"
 [ "$CADDY_CHANGED" = 1 ] && { $DC restart caddy >> "$LOG" 2>&1 || true; }
 

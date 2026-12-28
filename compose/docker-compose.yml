@@ -25,6 +25,7 @@ x-hardened: &hardened
 volumes:
   ovos_config:      # ~/.config/mycroft – mycroft.conf and skills.list (emkay_home seeds them)
   ovos_share:       # ~/.local/share/mycroft
+  ovos_data:        # the rest of ~/.local/share – what a skill keeps in a folder of its own (the teachers' learners)
   ovos_state:       # ~/.local/state/mycroft
   ovos_nltk:
   ovos_persona:
@@ -98,6 +99,7 @@ services:
     volumes:
       - ovos_config:/home/ovos/.config/mycroft
       - ovos_persona:/home/ovos/.config/ovos_persona
+      - ovos_data:/home/ovos/.local/share
       - ovos_share:/home/ovos/.local/share/mycroft
       - ovos_state:/home/ovos/.local/state/mycroft
       - ovos_nltk:/home/ovos/nltk_data

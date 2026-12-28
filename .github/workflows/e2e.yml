@@ -52,6 +52,30 @@ jobs:
           node tools/ask.mjs pairing.json "what time is it" 60 | tee ask-warm.txt
           echo "**The house answers** (warm): $(grep -o 'answered in [0-9.]* s' ask-warm.txt)" >> "$GITHUB_STEP_SUMMARY"
 
+      # What the children have learned with the teachers (emkay-home#161). First a house
+      # from before ovos_data: its learners are in the container, and the installer's
+      # update has to bring them along. The step after this makes ovos_core anew once more.
+      - name: An update keeps what the children have learned
+        env:
+          EMKAY_HOME_BUILD: "1"
+        run: |
+          DC="sudo docker compose --project-directory /opt/emkay-home/compose"
+          sudo sed -i '/ovos_data:\/home\/ovos\/.local\/share$/d' /opt/emkay-home/compose/docker-compose.yml
+          $DC up -d --no-build ovos_core
+          sudo docker volume rm compose_ovos_data
+          sudo docker exec -i ovos_core python - <<'EOF'
+          from ovos_teacher_core.progress import Progress
+          p = Progress(); emma = p.add("emma", "g3")
+          p.set_level(emma, "math", "times_tables", "tables_3_4"); p.save(); print(p.path)
+          EOF
+          bash install/home.sh --ref "${{ github.event.pull_request.head.sha || github.sha }}"
+          sudo docker inspect -f '{{range .Mounts}}{{println .Destination}}{{end}}' ovos_core | grep -x /home/ovos/.local/share
+          sudo docker exec ovos_core sh -c 'ls -la ~/.local/share; cat ~/.local/share/ovos-teacher-core/learners.json; touch ~/.local/share/ovos-teacher-core/ours' | tee learners.txt
+          grep -q tables_3_4 learners.txt
+          ! sudo test -e /opt/emkay-home/before-update
+          for i in $(seq 1 90); do [ "$($DC ps --format '{{.Health}}' ovos_core)" = healthy ] && break; sleep 5; done
+          [ "$($DC ps --format '{{.Health}}' ovos_core)" = healthy ]
+
       # Emkay Terminal on the house's page (emkay-home#111): Emkay Dev on, a line
       # in ovos_core, off again
       - name: Emkay Terminal in the house
@@ -88,6 +112,8 @@ jobs:
           assert sorted(items.values()) == ["failed", "ok"] and items["too-old"] == "failed"
           assert metadata.version("ovos-core") != "0.0.7"
           EOF
+          # and the learners are there in this container too
+          in_core grep -q tables_3_4 /home/ovos/.local/share/ovos-teacher-core/learners.json
 
       # The house in Danish, as a person sets it up: the language on the page –
       # emkay_home then has ovos_core restarted (emkay_home_restarter) to load
