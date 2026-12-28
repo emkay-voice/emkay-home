@@ -153,6 +153,8 @@ def _gather(asks: dict, timeout: float = 2) -> dict:
 def _device(cid: str, numbers=None):
     """What the plugin calls an Emkay: by its number in hivemind-core, or – one that thinks for itself – as here."""
     cid = str(cid)
+    if not cid:
+        return None
     if cid.startswith(emkays.PEER):
         return cid if emkays.known(cid) else None
     return (hive.devices() if numbers is None else numbers).get(cid)
@@ -257,7 +259,17 @@ def remove(person: str) -> bool:
 def give(cid: str, person: str = "") -> bool:
     """Whose Emkay it is; nobody's in particular without a person."""
     device = _device(cid)
+    other = _device(emkays.twin(cid)) if device else None
+    if other:
+        _ok("ovos.people.device.set", device=other, id=person or None)
     return bool(device) and _ok("ovos.people.device.set", device=device, id=person or None)
+
+
+def follow(cid: str, new: str) -> None:
+    """The same Emkay, known by another id now: whose it is goes with it."""
+    whose = (_ask("ovos.people.get").get("devices") or {}).get(_device(cid))
+    if whose:
+        _ok("ovos.people.device.set", device=_device(new), id=whose)
 
 
 def at(cid: str, person: str = "") -> bool:

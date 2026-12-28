@@ -201,6 +201,10 @@ listens:
     does: 'stop pipeline and media controls in a session: stops the music on the Emkay of that session'
   ovos.common_play.skill.search_end:
     does: 'a skill is done searching: said once more, for when OCP missed it'
+  ovos.emkay_home.think.house:
+    does: 'an Emkay that is in the house, and thinks for itself, wants to think in it: gives it the pairing link. Only over ovos-PHAL-plugin-peers, and only to one that may control the home'
+    data: '{host}'
+    reply: '{ok, url}'
   ovos.people.here.changed:
     does: somebody else is at an Emkay now, or nobody. That Emkay is told, and no other
     data: '{device, id, name, level}'

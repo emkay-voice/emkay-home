@@ -16,6 +16,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from urllib.parse import unquote
 
 os.environ["EMKAY_HOME_DATA"] = tempfile.mkdtemp()
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -24,7 +25,7 @@ import tornado.web  # noqa: E402
 from ovos_bus_client.message import Message  # noqa: E402
 from ovos_utils.fakebus import FakeBus  # noqa: E402
 
-from emkay_home import app, peers, settings  # noqa: E402
+from emkay_home import app, emkays, hive, peers, settings  # noqa: E402
 from ovos_people_plugin import PeopleTransformer  # noqa: E402
 from ovos_phal_plugin_peers import PeersPlugin  # noqa: E402
 from ovos_phal_plugin_peers.webrtc import AiortcConnector  # noqa: E402
@@ -141,6 +142,38 @@ assert until(lambda: house_people.people.here(device)["name"] == "Andreas"), "th
 house_bus.emit(Message("ovos.people.vouch", {"device": device, "id": house_people.people.named("Andreas")[0]}))
 assert until(lambda: tab_people.people.here("local")["level"] == 5), "what is chosen in the house never came"
 print("det er Andreas:", heard["people_answer"], "- and the house knows, on", device)
+# where it thinks, with one tap: the house gives it its key, over the connection they have
+loop = asyncio.new_event_loop()
+threading.Thread(target=loop.run_forever, daemon=True).start()
+peers._peers["loop"] = loop
+house_bus.on("ovos.emkay_home.think.house", lambda m: peers.think_in_house(house_bus, m))
+clients = {}
+hive.add_client = lambda name: clients.update({f"key-{len(clients)}": name}) or (f"key-{len(clients) - 1}", "password")
+hive.delete_client = lambda cid: True
+hive.list_clients = lambda: [{"id": hive.client_id(k), "name": n, "last_seen": None} for k, n in clients.items()]
+hive.devices = lambda: {hive.client_id(k): f"hive:{n + 1}" for n, k in enumerate(clients)}
+hive.psk = lambda password: None
+links = []
+tab_bus.on("ovos.emkay_home.think.house.response", lambda m: links.append(m.data))
+tab_bus.emit(Message("ovos.emkay_home.think.house", {"host": "evil.example.com"}))
+assert until(lambda: links), "no answer"
+assert links[0].get("error", {}).get("code") == "not_allowed", links        # it may only ask (above)
+peers.permit(peers.emkays()[0]["id"], True)
+for host, want in (("evil.example.com", None), ("house.local", "house.local")):
+    links.clear()
+    tab_bus.emit(Message("ovos.emkay_home.think.house", {"host": host}))
+    assert until(lambda: links) and links[0]["ok"], links
+    link = json.loads(base64.b64decode(unquote(links[0]["url"].split("#hivemind=")[1])))
+    assert link["key"].startswith("key-") and link["host"] != "evil.example.com" and want in (None, link["host"]), link
+print("it may think in the house:", link["host"], link["path"], "– the same Emkay as", emkays.twin(hive.client_id(link["key"])))
+assert emkays.twin(hive.client_id(link["key"])) == device
+# but not one that only claims to be in the house
+links.clear()
+house_bus.on("ovos.emkay_home.think.house.response", lambda m: links.append(m.data))
+house_bus.emit(Message("ovos.emkay_home.think.house", {"host": "house.local"}))
+house_bus.emit(Message("ovos.emkay_home.think.house", {"host": "house.local"}, {"peers": {"from": "nobody"}}))
+time.sleep(1)
+assert not links, links
 # taken out of the house: none of its people
 peers.remove(peers.emkays()[0]["id"])
 house_bus.emit(Message("ovos.people.set", {"name": "Peter"}))

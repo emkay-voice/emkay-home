@@ -878,6 +878,12 @@ class Redeem(Open):
                     "name": inv["name"]})
 
 
+async def move_in(host: str, name: str) -> tuple:
+    """(the link, the Emkay's id): one that is in the house already, and wants to think in it (peers.py)."""
+    key, password = hive.add_client(name)
+    return await pairing_link(host, name, key, password), hive.client_id(key)
+
+
 async def pairing_link(host: str, name: str, key: str = None, password: str = None) -> str:
     """The link an Emkay that thinks in the house pairs with (#hivemind=…),
     for a HiveMind client of its own – a new one unless it is given: a phone
