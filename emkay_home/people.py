@@ -10,7 +10,8 @@ sure that is, over whatever the Emkay says about itself. Here is only what the h
   for somebody of the same name without asking: a class can have two Emmas
 - the lessons the teachers have kept aside, as nobody could say whose they were (ovos-teacher-core, docs/who.md)
 
-A person is not an Emkay: one can have none, or three. An Emkay that thinks for itself knows its own people.
+A person is not an Emkay: one can have none, or three. An Emkay that thinks for itself borrows the list (peers.py, as
+`ovos.people.house`), understands "it's Emma now" by itself, and tells the house who is there.
 
     DATA/people.json {"kind": "home", "from": {source: person id}, "not": [source]}
 """
@@ -144,6 +145,15 @@ def _gather(asks: dict, timeout: float = 2) -> dict:
 
 # --- the page --------------------------------------------------------------------
 
+def _device(cid: str, numbers=None):
+    """What the plugin calls an Emkay: by its number in hivemind-core, or – one that thinks for itself – as here."""
+    cid = str(cid)
+    if cid.startswith(emkays.PEER):
+        return cid if emkays.known(cid) else None
+    return (hive.devices() if numbers is None else numbers).get(cid)
+
+
+
 def _known(st: dict, people: list) -> list:
     """Those the home knows and this list doesn't. `same`: somebody here with that name, who isn't tied to anyone in
     the home – it may be them, and it may not."""
@@ -185,10 +195,10 @@ def everything(lang: str = "en-us") -> dict:
     got = _ask("ovos.people.get")
     people, whose = got.get("people") or [], got.get("devices") or {}
     numbers = hive.devices()
-    all_ = [e for e in emkays.everything()["emkays"] if e["how"] == "house"]
+    all_ = [e for e in emkays.everything()["emkays"] if e["how"] != "code"]
     now = []
     for e in all_:
-        device = numbers.get(e["id"])
+        device = _device(e["id"], numbers)
         if device:
             here = _ask("ovos.people.here.get", {"device": device}) if people and e["here"] else {}
             now.append({"id": e["id"], "name": e["name"], "whose": whose.get(device) or "",
@@ -241,13 +251,13 @@ def remove(person: str) -> bool:
 
 def give(cid: str, person: str = "") -> bool:
     """Whose Emkay it is; nobody's in particular without a person."""
-    device = hive.devices().get(str(cid))
+    device = _device(cid)
     return bool(device) and _ok("ovos.people.device.set", device=device, id=person or None)
 
 
 def at(cid: str, person: str = "") -> bool:
     """Who is at an Emkay now, said by someone signed in to the house: that is as sure as it gets."""
-    device = hive.devices().get(str(cid))
+    device = _device(cid)
     if not device:
         return False
     return _ok("ovos.people.vouch", device=device, id=person) if person else _ok("ovos.people.here.set", device=device)

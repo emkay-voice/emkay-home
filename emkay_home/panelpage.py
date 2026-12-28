@@ -245,6 +245,8 @@ def remove(cid: str) -> dict:
     if cid.startswith(PEER):
         from . import peers
         done = peers.remove(cid[len(PEER):])
+        if done:
+            people.forget(cid)
     else:
         device = hive.devices().get(cid)
         done = hive.delete_client(cid)

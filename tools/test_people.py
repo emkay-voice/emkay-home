@@ -78,6 +78,7 @@ def the_house(monkeypatch, tmp_path):
     monkeypatch.setattr(house, "restart_ovos", lambda: restarts.append(1))
     monkeypatch.setitem(people._bus, "bus", bus)
     monkeypatch.setattr(people, "_teachers", {"math": {"en-US": "maths", "da-DK": "matematik"}})
+    monkeypatch.setattr(emkays, "known", lambda cid: cid in (KITCHEN, TABLET, "peer:x"))
     monkeypatch.setattr(hive, "devices", lambda: {KITCHEN: "hive:1", TABLET: "hive:2"})
     monkeypatch.setattr(emkays, "everything", lambda: {"emkays": [{"id": KITCHEN, "name": "Kitchen", "how": "house", "here": True},
                                                                   {"id": TABLET, "name": "Tablet", "how": "house", "here": False},
@@ -132,9 +133,13 @@ def test_whose_an_emkay_is_and_who_is_at_it(the_house):
     assert people.put(name="  Emma ", manages=False, picture="cat") and not people.put(name="Emil", picture="skull")
     emma = people.everything()["people"][0]
     assert emma["name"] == "Emma" and emma["picture"] == "cat"
-    assert people.give(TABLET, emma["id"]) and people.at(KITCHEN, emma["id"]) and not people.at("peer:x", emma["id"])
+    assert people.give(TABLET, emma["id"]) and people.at(KITCHEN, emma["id"]) and not people.at("peer:y", emma["id"])
     assert people.everything()["emkays"] == [{"id": KITCHEN, "name": "Kitchen", "whose": "", "now": emma["id"], "level": 5},
-                                             {"id": TABLET, "name": "Tablet", "whose": emma["id"], "now": "", "level": 0}]
+                                             {"id": TABLET, "name": "Tablet", "whose": emma["id"], "now": "", "level": 0},
+                                             {"id": "peer:x", "name": "Phone", "whose": "", "now": "", "level": 0}]
+    # one that thinks for itself is an Emkay like the others
+    assert people.give("peer:x", emma["id"]) and people.at("peer:x", emma["id"]) and the_house.bus.devices["peer:x"] == emma["id"]
+    assert people.everything()["emkays"][2] == {"id": "peer:x", "name": "Phone", "whose": emma["id"], "now": emma["id"], "level": 5}
     assert people.at(KITCHEN) and people.everything()["emkays"][0]["now"] == ""
 
 

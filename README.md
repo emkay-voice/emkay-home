@@ -411,6 +411,9 @@ One Emkay in the kitchen, and two children who both do maths with it. The house 
   wears off after ten quiet minutes.
 - **Lessons kept aside**: somebody said they were Emma and answered her questions. It counts when you say it was her.
 
+It is the same whether an Emkay thinks in the house or for itself. One that thinks for itself borrows the list, knows you
+also when the house is out of reach, and has the lessons on the Emkay itself.
+
 What an Emkay writes itself about who it is, is never taken for it. The names stay in the house, and move with it.
 Someone taken off the list stays with the teachers they had. Voices and faces aren't used, and a house in the
 cloud won't take a plugin that does.
