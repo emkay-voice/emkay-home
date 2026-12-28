@@ -137,7 +137,8 @@ and `pip` – so:
   house's settings with its key, but not the terminal.
 - It uses the address the house already has: no new port, and OpenVoiceOS' bus
   stays on the machine itself.
-- A skill or plugin you `pip install` there comes along in updates, as below. Other
+- A skill or plugin you `pip install` there gets its page in the control panel, and comes
+  along in updates, as below. Other
   Python packages are gone when an update gives OpenVoiceOS a new container.
 
 A new Emkay doesn't need the terminal: open the house's address and tap
