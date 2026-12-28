@@ -4,7 +4,7 @@ Emkay over WebDAV with the code it got when it was added - and both see
 the same files. Then two devices really meet there and connect (WebRTC, no
 STUN), the house lending the home.
 
-    pip install "ovos-PHAL-plugin-peers[webrtc]" tornado
+    pip install "ovos-PHAL-plugin-peers[webrtc]" ovos-people-plugin tornado
     python tools/peers_store_check.py
 """
 import asyncio
@@ -24,7 +24,8 @@ import tornado.web  # noqa: E402
 from ovos_bus_client.message import Message  # noqa: E402
 from ovos_utils.fakebus import FakeBus  # noqa: E402
 
-from emkay_home import app, peers  # noqa: E402
+from emkay_home import app, peers, settings  # noqa: E402
+from ovos_people_plugin import PeopleTransformer  # noqa: E402
 from ovos_phal_plugin_peers import PeersPlugin  # noqa: E402
 from ovos_phal_plugin_peers.webrtc import AiortcConnector  # noqa: E402
 from ovos_phal_plugin_sync.backends import BackendError, make as make_backend  # noqa: E402
@@ -58,8 +59,14 @@ while not ready:
     time.sleep(0.05)
 base = f"http://127.0.0.1:{ready[0]}"
 
-# the house: peers on its bus, lending the home, its group made in the house
+# the house: peers on its bus, lending the home and its people, its group made in the house
 house_bus = FakeBus()
+settings.OVOS_CONFIG = DATA / "ovos"
+settings.OVOS_CONFIG.mkdir()
+(settings.OVOS_CONFIG / "skills.list").write_text("ovos-people-plugin\n")
+house_people = PeopleTransformer(config={"file": str(DATA / "house-people/people.json")})
+house_people.bind(house_bus)
+house_bus.emit(Message("ovos.people.set", {"name": "Andreas"}))
 house_bus.on("ovos.home.set", lambda m: house_bus.emit(m.response(
     {"ok": True, "site": (m.context.get("session") or {}).get("site_id")})))
 house = PeersPlugin(bus=house_bus, config=peers.config(), state=DATA / "peers",
@@ -81,6 +88,8 @@ except BackendError as e:
 
 # an Emkay joins with the code, as pair.js hands it over
 tab_bus = FakeBus()
+tab_people = PeopleTransformer(config={"file": str(DATA / "tab-people/people.json")})
+tab_people.bind(tab_bus)
 tab = PeersPlugin(bus=tab_bus, config={}, state=DATA / "tab", sync_file=DATA / "tab/none.json",
                   connector=AiortcConnector(), auto=False)
 tab._has_locally = lambda ns: False
@@ -114,6 +123,30 @@ while not answers and time.time() < end:
     time.sleep(0.05)
 assert answers[0]["error"]["code"] == "not_allowed", answers
 print("only ask: control refused -", answers[0]["error"]["code"])
+
+
+def until(what, seconds=5):
+    end = time.time() + seconds
+    while not what() and time.time() < end:
+        time.sleep(0.05)
+    return what()
+
+
+# "det er Andreas", understood on the Emkay, and known in the house (people.py)
+assert until(lambda: tab_people.people.named("Andreas")), "the house's people never came"
+heard = tab_people.transform(["Det er Andreas."], {"lang": "da-DK"})[1]
+assert heard["user_name"] == "Andreas" and heard["people_answer"] == "Hej Andreas.", heard
+device = "peer:" + peers.emkays()[0]["id"]
+assert until(lambda: house_people.people.here(device)["name"] == "Andreas"), "the house wasn't told"
+house_bus.emit(Message("ovos.people.vouch", {"device": device, "id": house_people.people.named("Andreas")[0]}))
+assert until(lambda: tab_people.people.here("local")["level"] == 5), "what is chosen in the house never came"
+print("det er Andreas:", heard["people_answer"], "- and the house knows, on", device)
+# taken out of the house: none of its people
+peers.remove(peers.emkays()[0]["id"])
+house_bus.emit(Message("ovos.people.set", {"name": "Peter"}))
+time.sleep(1)
+assert not tab_people.people.named("Peter")
+print("taken out of the house: it hears of nobody new")
 house.shutdown()
 tab.shutdown()
 print("ok")
