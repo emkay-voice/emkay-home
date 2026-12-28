@@ -21,7 +21,7 @@
      "value": "{name}"
     },
     {
-     "text": "{state@emkay-home.update.state}",
+     "text": {"key": "fields.state", "en": "{state@emkay-home.update.state}"},
      "when": "image"
     },
     {
