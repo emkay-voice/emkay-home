@@ -900,6 +900,73 @@ function wantsKey() {
   host.showPage(box, { id: "code", title: t("key.title") });
 }
 
+/** Move the house (#/move, move.py): everything it knows in a sealed file, and another house's file unpacked here. */
+async function openMove() {
+  const page = el("div", "cp-page house-hub");
+  const now = await api("/api/move/out").catch(() => ({ password_min: 10 }));
+  const card = (title, lead) => {
+    const c = el("form", "card");
+    const msg = el("p", "cp-msg");
+    msg.setAttribute("role", "status");
+    msg.hidden = true;
+    const label = el("label", "", t("move.password"));
+    const password = Object.assign(el("input"), { type: "password", autocomplete: "off", required: true });
+    label.append(password);
+    c.append(el("h2", "", title), el("p", "", lead));
+    page.append(c);
+    const say = (text, bad) => { msg.textContent = text; msg.className = bad ? "cp-msg bad" : "cp-msg"; msg.hidden = !text; };
+    return { c, msg, label, password, say };
+  };
+  const out = card(t("move.out"), t("move.out.lead"));
+  const pack = Object.assign(el("button", "house-yes", t("move.out.go")), { type: "submit" });
+  out.c.append(out.label, el("p", "hint", t("move.password.hint")), pack, out.msg);
+  out.c.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (out.password.value.length < now.password_min) return out.say(t("shell.short.move"), true);
+    pack.disabled = true;
+    out.say("…");
+    try {
+      const r = await fetch(at("/api/move/out"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: out.password.value }) });
+      if (!r.ok) throw new Error(String(r.status));
+      const a = Object.assign(el("a"), { href: URL.createObjectURL(await r.blob()), download: `${new Date().toISOString().slice(0, 10)}.emkayhome` });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      out.say(t("move.out.done"));
+    } catch { out.say(w("emkay-home.err.failed") || t("store.no_answer"), true); }
+    pack.disabled = false;
+  });
+  const into = card(t("move.in"), t("move.in.lead"));
+  const pick = el("label", "", t("move.file"));
+  const file = Object.assign(el("input"), { type: "file", accept: ".emkayhome", required: true });
+  pick.append(file);
+  const go = Object.assign(el("button", "", t("move.in.go")), { type: "submit" });
+  into.c.append(pick, into.label, go, into.msg);
+  let sure = false;
+  into.c.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!sure) { sure = true; go.textContent = t("move.in.sure"); return; }
+    go.disabled = true;
+    into.say("…");
+    const password = btoa(String.fromCharCode(...new TextEncoder().encode(into.password.value)));
+    const r = await fetch(at("/api/move/in"), { method: "POST", headers: { "X-Password": password, "Content-Type": "application/octet-stream" }, body: file.files[0] }).catch(() => null);
+    if (r?.ok) {
+      into.say(t("move.wait"));
+      // the house goes away for a moment and comes back; signed out, as it starts anew
+      const timer = setInterval(async () => {
+        const back = await api("/api/info").catch(() => null);
+        if (back && !back.logged_in) { clearInterval(timer); location.replace(at("/")); }
+      }, 4000);
+      return;
+    }
+    const why = r?.status === 409 ? (await r.json().catch(() => ({}))).why : r?.status === 429 ? "wait" : "";
+    into.say(why === "password" ? t("move.bad.password") : why === "wait" ? t("login.wait") : why === "file" || why === "big" ? t("move.bad.file") : w("emkay-home.err.failed") || t("store.no_answer"), true);
+    go.disabled = false;
+    sure = false;
+    go.textContent = t("move.in.go");
+  });
+  host.showPage(page, { id: "house-move", title: t("move.title"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: () => { history.replaceState(null, "", at("/")); void openFront(); } });
+}
+
 async function start() {
   busy = true;
   try {
@@ -918,6 +985,10 @@ async function start() {
     await setTimeZone();
     if (location.hash.startsWith("#/code")) {
       codeAccess();
+      return;
+    }
+    if (location.hash === "#/move") {
+      await openMove();
       return;
     }
     const q = new URLSearchParams(location.search);

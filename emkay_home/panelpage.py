@@ -61,6 +61,11 @@ page and an Emkay's ⚙ all show the same. Every message starts with BUS:
     update.status                    -> which version, whether there is a newer one, and on an image how the update goes
     update.check, update.apply       -> on an image (image.py): the machine looks for a newer one, or puts it in
 
+    Move the house (controlpanel-move.json)
+    move.status                      -> {}
+    move.open {"host"}               -> {"url"}: the house page's own page for it (shell.js, move.py), which asks for
+                                     the sign-in; the file and its password never cross the bus
+
     About Emkay Home (controlpanel-about.json)
     about.status                     -> the house's version, what it runs
     about.panel {"host"}             -> {"url"}: the stock control panel, on its own port, behind the house's sign-in
@@ -698,6 +703,8 @@ def handlers() -> dict:
         "update.check": lambda d: update_ask("check"),
         "update.apply": lambda d: update_ask("apply"),
         "about.status": lambda d: about_status(),
+        "move.status": lambda d: {},
+        "move.open": lambda d: {"url": f"{_base(g(d, 'host'))}/#/move"},
         "about.panel": lambda d: about_panel(g(d, "host")),
         "dev.status": lambda d: dev_status(),
         "dev.on": lambda d: dev_turn(True),

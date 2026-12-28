@@ -1,0 +1,28 @@
+{
+ "controlpanel": 1,
+ "id": "emkay-home-move",
+ "title": "emkay-home.move.title",
+ "group": "emkay-home",
+ "order": 109,
+ "icon": "controlpanel-house.svg",
+ "bus": "ovos.emkay_home.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "emkay-home.move.lead"
+  },
+  {
+   "type": "status",
+   "query": "ovos.emkay_home.move.status",
+   "rows": [],
+   "actions": [
+    {
+     "label": "emkay-home.move.open",
+     "send": "ovos.emkay_home.move.open",
+     "host": true,
+     "open": "url"
+    }
+   ]
+  }
+ ]
+}

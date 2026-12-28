@@ -135,6 +135,10 @@ services:
       - ovos_persona:/ovos-persona
       - emkay_site:/emkay-site
       - ovos_config:/ovos-config
+      # what the skills remember, to take along when the house moves (move.py)
+      - ovos_share:/ovos-share:ro
+      - ovos_data:/ovos-data:ro
+      - ovos_state:/ovos-state:ro
       # the same OVOS config for hivemind-core: the sessions it makes for the
       # Emkays then use the house's intent pipeline, not a library default
       - ovos_config:/home/emkay/.config/mycroft:ro

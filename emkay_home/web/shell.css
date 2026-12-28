@@ -39,7 +39,7 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 #house .house-ask button.house-yes { background: #1478c8; border-color: #1478c8; color: #fff; }
 /* a hub's own page (shell.js openHub) */
 .house-hub .card, .house-hub form { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.house-hub form, .house-hub label { width: 100%; }
+.house-hub form, .house-hub label { width: 100%; box-sizing: border-box; }
 .house-hub label { display: flex; flex-direction: column; gap: 6px; }
 .house-hub .hint { margin: -6px 0 4px; }
 #house .house-hub button.house-yes { background: #1478c8; border-color: #1478c8; color: #fff; }

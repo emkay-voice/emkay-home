@@ -74,6 +74,12 @@ For a family without a machine that is always on, a school or a company: the sam
 cloud, on a server you rent yourself. New, and with a few things to know first –
 [cloud/README.md](cloud/README.md).
 
+### Move the house
+
+From the old PC to a new one, or to the cloud and back: *Move the house* on the house page packs
+everything the house knows in one sealed file, and unpacks it in another house. The Emkays are
+added again.
+
 ### On the computer you already have
 
 [emkay-home-portable](https://github.com/emkay-voice/emkay-home-portable) has *Start Emkay Home*

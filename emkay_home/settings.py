@@ -16,6 +16,11 @@ DATA = Path(os.environ.get("EMKAY_HOME_DATA", "/data"))
 OVOS_CONFIG = Path(os.environ.get("EMKAY_HOME_OVOS_CONFIG", "/ovos-config"))
 #: The same folder, as the house's OVOS (ovos_core) sees it – for paths written into skills.list
 OVOS_CONFIG_IN_OVOS = os.environ.get("EMKAY_HOME_OVOS_CONFIG_IN_OVOS", "/home/ovos/.config/mycroft")
+#: What the skills remember, and OVOS' plans and reminders (~/.local/share/mycroft and ~/.local/state/mycroft
+#: of ovos_core): only read here, when the house moves (move.py)
+OVOS_SHARE = Path(os.environ.get("EMKAY_HOME_OVOS_SHARE", "/ovos-share"))
+OVOS_DATA = Path(os.environ.get("EMKAY_HOME_OVOS_DATA", "/ovos-data"))
+OVOS_STATE = Path(os.environ.get("EMKAY_HOME_OVOS_STATE", "/ovos-state"))
 #: Where emkay_home leaves requests for the restarter (compose: emkay_home_restarter),
 #: e.g. "restart-ovos_core" after the language changed.
 REQUESTS = Path(os.environ.get("EMKAY_HOME_REQUESTS", "/requests"))

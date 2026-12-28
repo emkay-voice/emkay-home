@@ -7,13 +7,18 @@ import argparse
 import asyncio
 import logging
 
-from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, music, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
+from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, move, music, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
 
 
 async def main(run_hivemind=True):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s emkay-home %(levelname)s %(message)s")
     # the house's own requests in the house's network log, first: everything after is in it
     guardian.log_this_process()
+    # another house moving in: its files take their place before anything reads them
+    try:
+        move.finish()
+    except OSError as e:
+        logging.getLogger("emkay-home").error("the rest of the house could not move in: %s", e)
     haapp.new_password()
     first = house.seed_ovos_profile()
     try:

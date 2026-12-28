@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "Ikke installeret: den passer ikke til denne version. Den prøves igen ved næste opdatering.",
  "emkay-home.kept.forget": "Glem den",
  "emkay-home.kept.confirm": "Den bliver ikke prøvet igen. Glem den?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Flyt huset",
+ "emkay-home.move.lead": "Alt, hvad huset ved, i én forseglet fil: skills, indstillinger, planer, kalendere og hubber. Pak den ud i et andet hus – på en ny maskine eller i skyen.",
+ "emkay-home.move.open": "Flyt huset"
 }
