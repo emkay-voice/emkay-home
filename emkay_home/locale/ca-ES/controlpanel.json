@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "No instal·lat: no encaixa amb aquesta versió. Es tornarà a provar en la propera actualització.",
  "emkay-home.kept.forget": "Oblida’l",
  "emkay-home.kept.confirm": "No es tornarà a provar. Vols oblidar-lo?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Mudar la casa",
+ "emkay-home.move.lead": "Tot el que sap la casa en un sol fitxer segellat: skills, configuració, plans, calendaris i hubs. Desempaqueta'l en una altra casa: en un ordinador nou o al núvol.",
+ "emkay-home.move.open": "Mudar la casa"
 }

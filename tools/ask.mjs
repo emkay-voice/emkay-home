@@ -19,13 +19,22 @@ const [file, question = "what time is it", seconds = "90"] = process.argv.slice(
 const { link } = JSON.parse(readFileSync(file, "utf8"));
 
 const EMKAY = "https://raw.githubusercontent.com/emkay-voice/emkay/main";
-const src = await (await fetch(`${EMKAY}/web/brains/hivemind.js`)).text();
+// GitHub is busy now and then (503): try again, and never take its error page for the file
+async function get(path) {
+  for (let i = 1; ; i++) {
+    const r = await fetch(`${EMKAY}/${path}`).catch((e) => ({ status: e.message }));
+    if (r.ok) return r.text();
+    if (i === 6) throw new Error(`${path}: ${r.status}`);
+    await new Promise((done) => setTimeout(done, 2000 * i));
+  }
+}
+const src = await get("web/brains/hivemind.js");
 const dir = mkdtempSync(join(tmpdir(), "emkay-"));
 const mod = join(dir, "hivemind.mjs");
 writeFileSync(mod, src);
 // In Node the client takes its Noise and HiveMind libraries from node_modules
 // (in the browser Emkay serves them): the versions Emkay itself pins.
-const pins = (await (await fetch(`${EMKAY}/package.json`)).json()).devDependencies;
+const pins = JSON.parse(await get("package.json")).devDependencies;
 const want = ["hivemind-js", "@noble/ciphers", "@noble/hashes"].filter((p) => pins[p]);
 writeFileSync(join(dir, "package.json"), JSON.stringify({ type: "module", dependencies: Object.fromEntries(want.map((p) => [p, pins[p]])) }));
 execSync("npm install --silent --no-audit --no-fund", { cwd: dir, stdio: "inherit" });

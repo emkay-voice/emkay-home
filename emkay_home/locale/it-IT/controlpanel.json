@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "Non installato: non è adatto a questa versione. Si riproverà al prossimo aggiornamento.",
  "emkay-home.kept.forget": "Dimentica",
  "emkay-home.kept.confirm": "Non si riproverà. Dimenticare?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Trasloca la casa",
+ "emkay-home.move.lead": "Tutto quello che la casa sa in un solo file sigillato: skill, impostazioni, piani, calendari e hub. Disimballalo in un'altra casa: su un computer nuovo o nel cloud.",
+ "emkay-home.move.open": "Trasloca la casa"
 }
