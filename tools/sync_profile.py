@@ -62,7 +62,7 @@ BROWSER_ONLY = {
 HOUSE_ONLY = ["ovos-network-log", "ovos-skill-intercom", "ovos-phal-plugin-midi", "ovos-skill-home-panel",
               "ovos-skill-speedtest", "ovos-skill-bricks", "ovos-skill-build-buddy[pages]>=0.1.0a2",
               "ovos-build-buddy-plugin-lego", "ovos-build-buddy-plugin-ikea>=0.1.0a2",
-              "ovos-skill-when>=0.1.0a10", "ovos-people-plugin>=0.1.0a4"]
+              "ovos-skill-when>=0.1.0a10", "ovos-people-plugin>=0.1.0a5"]
 
 #: the first version that does here what the house needs of it: ovos-skill-store asks the house, and installs nothing
 AT_LEAST = {"ovos-teacher-core": "0.1.0a59", "ovos-skill-store": "0.2.0", "ovos-media-provider-peer": "0.3.1"}
