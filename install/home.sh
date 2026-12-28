@@ -17,6 +17,11 @@
 #   --https-port N     the house's https port          [HTTPS_PORT, 443 – or 8443 if taken]
 #   --ref REF          which emkay-home to install     [EMKAY_HOME_REF, main]
 #   --lang LANG        the installer's language        [EMKAY_HOME_LANG, else $LANG]
+#   --cloud            a house on a rented server, open to the internet (cloud/README.md)
+#   --address A        there: its public IP address, or a name that points to it (else
+#                      this machine's own address; later: gives the house a name)
+#   --key-sha256 H     there: SHA-256 of the key for the first start (else one is made
+#                      here and shown in the link at the end)
 #   --uninstall        stop and remove Emkay Home (asks before deleting data)
 #   --status           the house's state, address and QR code (what
 #                      `emkay-home` shows; nothing is changed)
@@ -55,6 +60,10 @@ RAW="https://raw.githubusercontent.com/emkay-voice/emkay-home"
 HTTP_PORT="${HTTP_PORT:-}"
 HTTPS_PORT="${HTTPS_PORT:-}"
 UI_LANG="${EMKAY_HOME_LANG:-}"
+WHERE="${EMKAY_HOME_WHERE:-}"
+ADDRESS="${EMKAY_HOME_ADDRESS:-}"
+KEY_SHA256="${EMKAY_HOME_KEY_SHA256:-}"
+KEY=""
 UNINSTALL=0
 STATUS=0
 WELCOME=0
@@ -70,7 +79,10 @@ while [ $# -gt 0 ]; do
     --uninstall) UNINSTALL=1 ;;
     --status) STATUS=1 ;;
     --welcome) WELCOME=1 ;;
-    -h|--help) sed -n '2,22p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --cloud) WHERE=cloud ;;
+    --address) ADDRESS="$2"; shift ;;
+    --key-sha256) KEY_SHA256="$2"; shift ;;
+    -h|--help) sed -n '2,27p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -132,6 +144,10 @@ en|welcome_up|The house is running.
 en|welcome_unknown|Is the house running? emkay-home tells you.
 en|welcome_shell|emkay-home shell – a terminal inside the assistant: help, ls-skills, ovos-say-to, bus watch
 en|later|Run emkay-home to see this again.
+en|ports_cloud|Port 80 or 443 is taken – a house in the cloud needs both.
+en|addr_private|This machine’s own address (%s) isn’t one on the internet – say which it is: --address
+en|cert_wait|The house answers, but its certificate isn’t there yet – is port 80 open? It keeps trying.
+en|key|The link is the key to the house: it opens it the first time. Keep it to yourself.
 da|tagline|OpenVoiceOS til dit hus
 da|hello|Lad os sætte Emkay Home op på denne maskine.
 da|check|Kigger på maskinen
@@ -173,6 +189,10 @@ da|welcome_up|Huset kører.
 da|welcome_unknown|Kører huset? emkay-home fortæller det.
 da|welcome_shell|emkay-home shell – en terminal inde i assistenten: help, ls-skills, ovos-say-to, bus watch
 da|later|Kør emkay-home for at se dette igen.
+da|ports_cloud|Port 80 eller 443 er optaget – et hus i skyen skal bruge begge.
+da|addr_private|Maskinens egen adresse (%s) er ikke en adresse på internettet – fortæl, hvad den er: --address
+da|cert_wait|Huset svarer, men certifikatet er der ikke endnu – er port 80 åben? Det prøver igen.
+da|key|Linket er nøglen til huset: det åbner det første gang. Hold det for dig selv.
 de|tagline|Das OpenVoiceOS für dein Haus
 de|hello|Richten wir Emkay Home auf diesem Rechner ein.
 de|check|Schaue mir den Rechner an
@@ -214,6 +234,10 @@ de|welcome_up|Das Haus läuft.
 de|welcome_unknown|Läuft das Haus? emkay-home sagt es dir.
 de|welcome_shell|emkay-home shell – ein Terminal im Assistenten: help, ls-skills, ovos-say-to, bus watch
 de|later|Mit emkay-home siehst du das hier wieder.
+de|ports_cloud|Port 80 oder 443 ist belegt – ein Haus in der Cloud braucht beide.
+de|addr_private|Die eigene Adresse dieses Rechners (%s) ist keine im Internet – gib sie an: --address
+de|cert_wait|Das Haus antwortet, aber sein Zertifikat ist noch nicht da – ist Port 80 offen? Es versucht es weiter.
+de|key|Der Link ist der Schlüssel zum Haus: Er öffnet es beim ersten Mal. Behalte ihn für dich.
 es|tagline|El OpenVoiceOS para tu casa
 es|hello|Vamos a instalar Emkay Home en esta máquina.
 es|check|Mirando esta máquina
@@ -255,6 +279,10 @@ es|welcome_up|La casa está en marcha.
 es|welcome_unknown|¿Está en marcha la casa? emkay-home te lo dice.
 es|welcome_shell|emkay-home shell – un terminal dentro del asistente: help, ls-skills, ovos-say-to, bus watch
 es|later|Ejecuta emkay-home para ver esto de nuevo.
+es|ports_cloud|El puerto 80 o 443 está ocupado – una casa en la nube necesita los dos.
+es|addr_private|La dirección de esta máquina (%s) no es de internet – indica cuál es: --address
+es|cert_wait|La casa responde, pero su certificado aún no está – ¿está abierto el puerto 80? Sigue intentándolo.
+es|key|El enlace es la llave de la casa: la abre la primera vez. No lo compartas.
 ca|tagline|L’OpenVoiceOS per a casa teva
 ca|hello|Instal·lem Emkay Home en aquesta màquina.
 ca|check|Mirant aquesta màquina
@@ -296,6 +324,10 @@ ca|welcome_up|La casa funciona.
 ca|welcome_unknown|Funciona la casa? emkay-home t’ho diu.
 ca|welcome_shell|emkay-home shell – un terminal dins l’assistent: help, ls-skills, ovos-say-to, bus watch
 ca|later|Executa emkay-home per tornar a veure això.
+ca|ports_cloud|El port 80 o 443 està ocupat – una casa al núvol necessita tots dos.
+ca|addr_private|L’adreça d’aquesta màquina (%s) no és d’internet – indica quina és: --address
+ca|cert_wait|La casa respon, però el certificat encara no hi és – és obert el port 80? Ho continua provant.
+ca|key|L’enllaç és la clau de la casa: l’obre la primera vegada. No el comparteixis.
 gl|tagline|O OpenVoiceOS para a túa casa
 gl|hello|Imos instalar Emkay Home nesta máquina.
 gl|check|Mirando esta máquina
@@ -337,6 +369,10 @@ gl|welcome_up|A casa está en marcha.
 gl|welcome_unknown|Está en marcha a casa? emkay-home dicho.
 gl|welcome_shell|emkay-home shell – un terminal dentro do asistente: help, ls-skills, ovos-say-to, bus watch
 gl|later|Executa emkay-home para ver isto de novo.
+gl|ports_cloud|O porto 80 ou 443 está ocupado – unha casa na nube precisa os dous.
+gl|addr_private|O enderezo desta máquina (%s) non é de internet – indica cal é: --address
+gl|cert_wait|A casa responde, pero o seu certificado aínda non está – está aberto o porto 80? Segue intentándoo.
+gl|key|A ligazón é a chave da casa: ábrea a primeira vez. Non a compartas.
 eu|tagline|Zure etxerako OpenVoiceOS-a
 eu|hello|Instala dezagun Emkay Home makina honetan.
 eu|check|Makina honi begiratzen
@@ -378,6 +414,10 @@ eu|welcome_up|Etxea martxan dago.
 eu|welcome_unknown|Etxea martxan dago? emkay-home-k esaten dizu.
 eu|welcome_shell|emkay-home shell – terminal bat laguntzailearen barruan: help, ls-skills, ovos-say-to, bus watch
 eu|later|Exekutatu emkay-home hau berriro ikusteko.
+eu|ports_cloud|80 edo 443 ataka hartuta dago – hodeiko etxe batek biak behar ditu.
+eu|addr_private|Makina honen helbidea (%s) ez da Internetekoa – esan zein den: --address
+eu|cert_wait|Etxeak erantzuten du, baina ziurtagiria ez dago oraindik – irekita dago 80 ataka? Saiatzen jarraitzen du.
+eu|key|Esteka etxearen giltza da: lehen aldian irekitzen du. Gorde zuretzat.
 fr|tagline|L’OpenVoiceOS pour votre maison
 fr|hello|Installons Emkay Home sur cette machine.
 fr|check|J’examine cette machine
@@ -419,6 +459,10 @@ fr|welcome_up|La maison tourne.
 fr|welcome_unknown|La maison tourne-t-elle ? emkay-home vous le dit.
 fr|welcome_shell|emkay-home shell – un terminal dans l’assistant : help, ls-skills, ovos-say-to, bus watch
 fr|later|Lancez emkay-home pour revoir ceci.
+fr|ports_cloud|Le port 80 ou 443 est pris – une maison dans le cloud a besoin des deux.
+fr|addr_private|L’adresse de cette machine (%s) n’est pas sur internet – indiquez-la : --address
+fr|cert_wait|La maison répond, mais son certificat n’est pas encore là – le port 80 est-il ouvert ? Elle réessaie.
+fr|key|Le lien est la clé de la maison : il l’ouvre la première fois. Gardez-le pour vous.
 it|tagline|L’OpenVoiceOS per la tua casa
 it|hello|Installiamo Emkay Home su questa macchina.
 it|check|Do un’occhiata a questa macchina
@@ -460,6 +504,10 @@ it|welcome_up|La casa è in funzione.
 it|welcome_unknown|La casa è in funzione? Te lo dice emkay-home.
 it|welcome_shell|emkay-home shell – un terminale dentro l’assistente: help, ls-skills, ovos-say-to, bus watch
 it|later|Esegui emkay-home per rivedere questo.
+it|ports_cloud|La porta 80 o 443 è occupata – una casa nel cloud ha bisogno di entrambe.
+it|addr_private|L’indirizzo di questa macchina (%s) non è su internet – indica qual è: --address
+it|cert_wait|La casa risponde, ma il certificato non c’è ancora – la porta 80 è aperta? Continua a provare.
+it|key|Il link è la chiave della casa: la apre la prima volta. Tienilo per te.
 nl|tagline|Het OpenVoiceOS voor je huis
 nl|hello|Laten we Emkay Home op deze machine zetten.
 nl|check|Ik bekijk deze machine
@@ -501,6 +549,10 @@ nl|welcome_up|Het huis draait.
 nl|welcome_unknown|Draait het huis? emkay-home vertelt het je.
 nl|welcome_shell|emkay-home shell – een terminal in de assistent: help, ls-skills, ovos-say-to, bus watch
 nl|later|Voer emkay-home uit om dit opnieuw te zien.
+nl|ports_cloud|Poort 80 of 443 is bezet – een huis in de cloud heeft ze allebei nodig.
+nl|addr_private|Het eigen adres van deze machine (%s) is geen adres op internet – geef het op: --address
+nl|cert_wait|Het huis antwoordt, maar het certificaat is er nog niet – staat poort 80 open? Het blijft proberen.
+nl|key|De link is de sleutel van het huis: hij opent het de eerste keer. Houd hem voor jezelf.
 pt|tagline|O OpenVoiceOS para a sua casa
 pt|hello|Vamos instalar o Emkay Home nesta máquina.
 pt|check|A ver esta máquina
@@ -542,6 +594,10 @@ pt|welcome_up|A casa está a funcionar.
 pt|welcome_unknown|A casa está a funcionar? O emkay-home diz-lhe.
 pt|welcome_shell|emkay-home shell – um terminal dentro do assistente: help, ls-skills, ovos-say-to, bus watch
 pt|later|Execute emkay-home para ver isto de novo.
+pt|ports_cloud|A porta 80 ou 443 está ocupada – uma casa na nuvem precisa das duas.
+pt|addr_private|O endereço desta máquina (%s) não é da internet – indique qual é: --address
+pt|cert_wait|A casa responde, mas o certificado ainda não está lá – a porta 80 está aberta? Continua a tentar.
+pt|key|A ligação é a chave da casa: abre-a da primeira vez. Guarde-a para si.
 pt-br|check|Olhando esta máquina
 pt-br|ram_low|Só %s de RAM – o Emkay Home quer 2 GB ou mais (4 GB é melhor). Continuando.
 pt-br|disk_low|Só %s livres – o Emkay Home quer cerca de 5 GB. Continuando.
@@ -679,10 +735,20 @@ fi
 
 # --- the address ------------------------------------------------------------------
 
+# A value of the house's own .env
+env_of() { sed -n "s/^$1=//p" "$DIR/compose/.env" 2>/dev/null | tail -1; }
+
 # Where the house is, for a person: its address (and name, with Avahi), and a
 # QR code to open it on a phone – at the end of an install and in --status.
 show_address() {
   local port_http ip port url
+  if [ "$(env_of EMKAY_HOME_WHERE)" = cloud ]; then
+    port="$(env_of HTTPS_PORT)"; [ "${port:-443}" = 443 ] && port="" || port=":$port"
+    url="https://$(env_of EMKAY_HOME_ADDRESS)$port/"
+    printf '  %s\n\n      %s%s%s\n' "$(say open)" "$C_ACCENT$C_BOLD" "$url${KEY:+#k=$KEY}" "$C_OFF"
+    [ -n "$KEY" ] && printf '\n  %s\n' "$(say key)"
+    return
+  fi
   port_http="$(sed -n 's/^HTTP_PORT=//p' "$DIR/compose/.env" 2>/dev/null)"; port_http="${port_http:-80}"
   ip="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "src") print $(i+1) }')"
   [ -z "$ip" ] && ip="$(hostname -I 2>/dev/null | awk '{ print $1 }')"
@@ -855,6 +921,8 @@ elif [ -z "$HTTP_PORT$HTTPS_PORT" ]; then
   if port_free 80 && port_free 443; then
     HTTP_PORT=80; HTTPS_PORT=443
     ok "$(say ports 80 443)"
+  elif [ "$WHERE" = cloud ]; then
+    die "$(say ports_cloud)" nolog
   else
     HTTP_PORT=8080; HTTPS_PORT=8443
     warn "$(say ports_moved 8080 8443)"
@@ -864,7 +932,47 @@ else
   ok "$(say ports "$HTTP_PORT" "$HTTPS_PORT")"
 fi
 
+# --- in the cloud -----------------------------------------------------------------
+
+# Not an address anyone on the internet can reach: a private one, a provider's
+# own network behind NAT (100.64/10), link-local
+private_ip() {
+  case "$1" in
+    ""|10.*|127.*|169.254.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) return 0 ;;
+    100.6[4-9].*|100.[7-9][0-9].*|100.1[01][0-9].*|100.12[0-7].*) return 0 ;;
+  esac
+  return 1
+}
+
+# An update keeps to where the house stands already
+[ -z "$WHERE" ] && WHERE="$(env_of EMKAY_HOME_WHERE)"
+CERTS=home
+if [ "$WHERE" = cloud ]; then
+  [ -z "$ADDRESS" ] && ADDRESS="$(env_of EMKAY_HOME_ADDRESS)"
+  if [ -z "$ADDRESS" ]; then
+    ADDRESS="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{ for (i = 1; i < NF; i++) if ($i == "src") print $(i+1) }')"
+    private_ip "$ADDRESS" && die "$(say addr_private "${ADDRESS:-?}")" nolog
+  fi
+  # it ends up in .env and in Caddy's configuration: an address or a name, nothing else
+  case "$ADDRESS" in *[!A-Za-z0-9.-]*) die "--address: $ADDRESS" nolog ;; esac
+  case "$KEY_SHA256" in *[!0-9a-f]*) die "--key-sha256: $KEY_SHA256" nolog ;; esac
+  case "$ADDRESS" in *[!0-9.]*) CERTS=name ;; *) CERTS=address ;; esac
+  [ -z "$KEY_SHA256" ] && KEY_SHA256="$(env_of EMKAY_HOME_KEY_SHA256)"
+  if [ -z "$KEY_SHA256" ]; then
+    KEY="$(head -c 24 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n')"
+    KEY_SHA256="$(printf %s "$KEY" | sha256sum | cut -d' ' -f1)"
+  fi
+fi
+
 # --- the setup ------------------------------------------------------------------
+
+# Put a value in .env: over the old one, or at the end of an .env from before
+# there was such a value
+set_env() {
+  local f="$DIR/compose/.env"
+  if $SUDO grep -q "^$1=" "$f"; then $SUDO sed -i "s|^$1=.*|$1=$2|" "$f"
+  else printf '%s=%s\n' "$1" "$2" | $SUDO tee -a "$f" > /dev/null; fi
+}
 
 host_tz() {
   timedatectl show -p Timezone --value 2>/dev/null \
@@ -878,13 +986,13 @@ fetch_setup() {
   local f
   # assistant*.yml: Ollama for the house's assistant, added only when wanted (compose/assistant.yml)
   for f in compose/docker-compose.yml compose/assistant.yml compose/assistant-gpu.yml compose/.env.example caddy/Caddyfile; do
-    curl -fsSL "$RAW/$REF/$f" | $SUDO tee "$DIR/$f.new" > /dev/null || return 1
+    curl -fsSL --retry 5 "$RAW/$REF/$f" | $SUDO tee "$DIR/$f.new" > /dev/null || return 1
     $SUDO mv "$DIR/$f.new" "$DIR/$f"
   done
   # the `emkay-home` command, and the installer it runs for its texts
   $SUDO mkdir -p "$DIR/bin" || return 1
   for f in home.sh emkay-home; do
-    curl -fsSL "$RAW/$REF/install/$f" | $SUDO tee "$DIR/bin/$f.new" > /dev/null || return 1
+    curl -fsSL --retry 5 "$RAW/$REF/install/$f" | $SUDO tee "$DIR/bin/$f.new" > /dev/null || return 1
     $SUDO mv "$DIR/bin/$f.new" "$DIR/bin/$f"
   done
   # a new file put in place, not the old one written over: "emkay-home
@@ -901,6 +1009,10 @@ fetch_setup() {
     sed -e "s|^TZ=.*|TZ=$(host_tz)|" -e "s|^HTTP_PORT=.*|HTTP_PORT=$HTTP_PORT|" \
         -e "s|^HTTPS_PORT=.*|HTTPS_PORT=$HTTPS_PORT|" "$DIR/compose/.env.example" \
       | $SUDO tee "$DIR/compose/.env" > /dev/null
+  fi
+  if [ "$WHERE" = cloud ]; then
+    set_env EMKAY_HOME_WHERE cloud && set_env EMKAY_HOME_ADDRESS "$ADDRESS" \
+      && set_env EMKAY_HOME_CERTS "$CERTS" && set_env EMKAY_HOME_KEY_SHA256 "$KEY_SHA256"
   fi
 }
 
@@ -952,6 +1064,13 @@ step start $DC up -d --no-build --remove-orphans || die "$(say start)"
 # The house is up when Caddy serves its certificate and the page answers.
 wait_house() {
   local i
+  if [ "$WHERE" = cloud ]; then      # its page by itself; the certificate is seen to below
+    for i in $(seq 1 150); do
+      curl -fsS "http://127.0.0.1:8099/api/info" > /dev/null 2>&1 && return 0
+      sleep 2
+    done
+    return 1
+  fi
   for i in $(seq 1 150); do
     curl -fsS "http://127.0.0.1:$HTTP_PORT/ca.crt" > /dev/null 2>&1 \
       && curl -fsS "http://127.0.0.1:$HTTP_PORT/api/info" > /dev/null 2>&1 && return 0
@@ -960,6 +1079,16 @@ wait_house() {
   return 1
 }
 step wait wait_house || die "$(say wait_fail)"
+
+# In the cloud: over its real address, with a certificate this machine trusts
+if [ "$WHERE" = cloud ]; then
+  CERT_OK=0
+  for _ in $(seq 1 45); do
+    curl -fsS "https://$ADDRESS:$HTTPS_PORT/ping" >> "$LOG" 2>&1 && { CERT_OK=1; break; }
+    sleep 2
+  done
+  [ "$CERT_OK" = 1 ] || warn "$(say cert_wait)"
+fi
 
 # Each update pulls new images and leaves the old ones behind, untagged. Once
 # the house is up on the new ones, drop them – or the disk slowly fills up.

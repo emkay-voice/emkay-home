@@ -32,6 +32,11 @@ async function api(path, body) {
 let info = await api("/api/info");
 setLang(info.lang);
 
+// a house in the cloud: the first start wants the key it was made with, from the link its owner has (#k=…). The
+// browser never sends it, and it doesn't stay in the address
+const key = (location.hash.match(/[#&]k=([\w-]+)/) || [])[1] || "";
+if (key) history.replaceState(null, "", location.pathname + location.search);
+
 /** The first start: the browser's language, among the house's. */
 function guessLang() {
   const codes = Object.keys(info.langs || {});
@@ -77,14 +82,19 @@ const lock = {
     return true;
   },
   setCode: async (password) => {
-    if (password.length < 6) return t("shell.short");
-    await api("/api/setup", { password, lang: lang() });
+    if (password.length < (info.password_min || 6)) return t(info.password_min > 6 ? "shell.short.cloud" : "shell.short");
+    try {
+      await api("/api/setup", { password, lang: lang(), ...(info.needs_key ? { key } : {}) });
+    } catch (e) {
+      if (info.needs_key) return t("key.wrong");
+      throw e;
+    }
     info = await api("/api/info");
     setLang(info.lang);
     return true;
   },
   codeWords: () => ({
-    title: t("login.go"), hint: t("login.lead"), unlock: t("login.go"), wrong: t("login.wrong"), keep: "",
+    title: t("login.go"), hint: t("login.lead"), unlock: t("login.go"), wrong: `${t("login.wrong")} ${t("login.wait")}`, keep: "",
     newTitle: t("login.password"), newHint: t("shell.new_hint"), repeat: t("shell.repeat"),
     differ: t("shell.differ"), set: t("setup.start"),
   }),
@@ -878,6 +888,18 @@ function codeAccess() {
   host.showPage(box, { id: "emkay-code", title: t("code.title") });
 }
 
+/** A house in the cloud that nobody has moved into, opened without its key. */
+function wantsKey() {
+  const box = document.createElement("div");
+  box.className = "house-page";
+  for (const text of [t("key.lead"), t("key.where")]) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    box.append(p);
+  }
+  host.showPage(box, { id: "code", title: t("key.title") });
+}
+
 async function start() {
   busy = true;
   try {
@@ -886,6 +908,7 @@ async function start() {
     if (!info.setup_done) {
       // the first start: a password, in the browser's language; the panel's guide does the rest
       setLang(guessLang());
+      if (info.needs_key && !key) return wantsKey();
       if (!(await settings.newCode())) return;
       await setTimeZone();
       if (!(await settings.guide(t("shell.setup")))) await openFront();

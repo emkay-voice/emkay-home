@@ -122,6 +122,9 @@ services:
       PANEL_PORT: ${PANEL_PORT:-8500}
       EMKAY_URL: ${EMKAY_URL:-house}
       EMKAY_HOME_NAMES: ${EMKAY_HOME_NAMES:-}
+      EMKAY_HOME_WHERE: ${EMKAY_HOME_WHERE:-home}
+      EMKAY_HOME_ADDRESS: ${EMKAY_HOME_ADDRESS:-}
+      EMKAY_HOME_KEY_SHA256: ${EMKAY_HOME_KEY_SHA256:-}
     volumes:
       - emkay_home_data:/data
       - emkay_home_requests:/requests
@@ -228,6 +231,11 @@ services:
     logging: *logging
     cap_add: [NET_BIND_SERVICE]
     environment:
+      EMKAY_HOME_WHERE: ${EMKAY_HOME_WHERE:-home}
+      EMKAY_HOME_ADDRESS: ${EMKAY_HOME_ADDRESS:-}
+      EMKAY_HOME_CERTS: ${EMKAY_HOME_CERTS:-home}
+      EMKAY_HOME_SNI: ${EMKAY_HOME_ADDRESS:+default_sni ${EMKAY_HOME_ADDRESS}}
+      EMKAY_HOME_ACME: ${EMKAY_HOME_ACME:-https://acme-v02.api.letsencrypt.org/directory}
       HTTP_PORT: ${HTTP_PORT:-80}
       HTTPS_PORT: ${HTTPS_PORT:-443}
       PANEL_PORT: ${PANEL_PORT:-8500}

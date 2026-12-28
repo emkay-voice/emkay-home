@@ -31,14 +31,14 @@ _media = {"plugin": None, "bus": None}
 def public_url() -> str:
     """Where the Emkays reach the streams: the house's own address and certificate."""
     port = settings.HTTPS_PORT
-    return f"https://{house.lan_ip()}{'' if port == 443 else f':{port}'}/media"
+    return f"https://{house.address()}{'' if port == 443 else f':{port}'}/media"
 
 
 def config() -> dict:
     return {
         "public_url": public_url(),
         # Caddy for the Emkays, and the house's speakers on the LAN (speakers.py)
-        "host": "0.0.0.0",
+        "host": "127.0.0.1" if settings.CLOUD else "0.0.0.0",
         "port": PORT,
         "media_providers": {
             "local": {"paths": [str(MUSIC)]},

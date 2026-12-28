@@ -68,6 +68,12 @@ These are early: the first start fetches the house from the internet, a PC needs
 the router, and the PC image can't be updated yet other than by writing a new one. Images with
 everything in them, that work without the internet and update with a way back, are being made.
 
+### On a rented server
+
+For a family without a machine that is always on, a school or a company: the same house in the
+cloud, on a server you rent yourself. New, and with a few things to know first –
+[cloud/README.md](cloud/README.md).
+
 ### On the computer you already have
 
 [emkay-home-portable](https://github.com/emkay-voice/emkay-home-portable) has *Start Emkay Home*

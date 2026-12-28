@@ -31,6 +31,12 @@ house's own names (`/tls-ask`): private IP addresses, `*.local`, `*.lan`,
 - **Keep the `caddy_data` volume.** A new CA means every device has to trust
   the new one.
 
+## In the cloud
+
+A house on a rented server ([cloud/README.md](../cloud/README.md)) has a public address, so Caddy
+gets it a certificate everybody trusts from Let's Encrypt – also for a bare IP address. Nothing to
+install on the devices.
+
 ## A certificate the house already has
 
 If the house already has a name with a trusted certificate, Emkay Home can

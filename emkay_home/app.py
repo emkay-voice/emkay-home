@@ -15,6 +15,7 @@ new hivemind-core client and opens Emkay with the pairing link
 """
 import asyncio
 import base64
+import ipaddress
 import json
 import re
 import logging
@@ -39,13 +40,37 @@ INVITES = {}    # code -> {"name", "expires", "paired"}
 JOINS = {}      # a device's secret id -> {"ref", "name", "model", "ip", "host", "expires", "state", "url"}
 JOIN_SECONDS = 600
 SESSION_SECONDS = 7 * 24 * 3600
+WRONG = {}      # who guessed wrong (their address) -> {"n", "until"}
 
 
 def _prune():
     now = time.time()
-    for d, key in ((SESSIONS, None), (INVITES, "expires"), (JOINS, "expires")):
+    for d, key in ((SESSIONS, None), (INVITES, "expires"), (JOINS, "expires"), (WRONG, "forget")):
         for k in [k for k, v in d.items() if (v if key is None else v[key]) < now]:
             del d[k]
+
+
+def _who(handler):
+    """Who asks, as Caddy saw them (it leaves out what they say themselves).
+    An IPv6 home has a whole /64 to guess from, so that is one."""
+    ip = handler.request.headers.get("X-Forwarded-For", handler.request.remote_ip or "").split(",")[-1].strip()
+    try:
+        ip = ipaddress.ip_address(ip)
+        return str(ipaddress.ip_network((ip, 64), strict=False)) if ip.version == 6 else str(ip)
+    except ValueError:
+        return ip
+
+
+def _wait_for_guess(who):
+    """Seconds this one must wait before the next guess at the password or the key."""
+    _prune()
+    return max(0, round(WRONG.get(who, {}).get("until", 0) - time.time()))
+
+
+def _guessed_wrong(who):
+    """Five are free; then half a minute, a minute, two … up to an hour. Forgotten after a day."""
+    now, n = time.time(), WRONG.get(who, {}).get("n", 0) + 1
+    WRONG[who] = {"n": n, "until": now + (min(3600, 30 * 2 ** min(n - 5, 7)) if n >= 5 else 0), "forget": now + 86400}
 
 
 class Base(tornado.web.RequestHandler):
@@ -331,6 +356,9 @@ class Info(Base):
         pem = house.ca_pem()
         self.write({
             "setup_done": bool(st.get("password")),
+            # in the cloud: the first start wants the house's key, and a longer password
+            **({"needs_key": True} if settings.CLOUD and not st.get("password") else {}),
+            "password_min": settings.PASSWORD_MIN,
             "logged_in": bool(self.current_user),
             "lang": st.get("lang"),
             "langs": settings.LANGS,
@@ -356,16 +384,35 @@ class Location(Base):
         self.write({"timezone": house.location_tz()})
 
 
-class Setup(Base):
-    """First start: the language and a password for the house page."""
+class Guess(Base):
+    """Where someone can guess: at the password, or at the key of a house in the cloud."""
+    def may_guess(self):
+        wait = _wait_for_guess(_who(self))
+        if wait:
+            self.set_header("Retry-After", str(wait))
+            raise tornado.web.HTTPError(429)
+
+    def wrong(self):
+        _guessed_wrong(_who(self))
+        raise tornado.web.HTTPError(403)
+
+
+class Setup(Guess):
+    """First start: the language and a password for the house page. In the
+    cloud also the key the house was made with: there, the first to open the
+    page may be anyone."""
     def post(self):
         self.need_https()
         st = house.load_state()
         if st.get("password"):
             raise tornado.web.HTTPError(409)
         b = self.body()
+        if settings.CLOUD:
+            self.may_guess()
+            if not house.key_fits(b.get("key") or ""):
+                self.wrong()
         pw, lang = str(b.get("password", "")), b.get("lang")
-        if len(pw) < 6 or lang not in settings.LANGS:
+        if len(pw) < settings.PASSWORD_MIN or lang not in settings.LANGS:
             raise tornado.web.HTTPError(400)
         house.set_password(st, pw)
         st["lang"] = lang
@@ -376,12 +423,15 @@ class Setup(Base):
         self.write({"ok": True})
 
 
-class Login(Base):
+class Login(Guess):
     async def post(self):
         self.need_https()
+        self.may_guess()
         await asyncio.sleep(0.5)   # a little friction for guessing
+        self.may_guess()           # and not many at once
         if not house.check_password(house.load_state(), str(self.body().get("password", ""))):
-            raise tornado.web.HTTPError(403)
+            self.wrong()
+        WRONG.pop(_who(self), None)
         self.login()
         self.write({"ok": True})
 
@@ -729,6 +779,9 @@ def new_invite(name: str, host: str, kind: str = "emkay") -> dict:
     code = secrets.token_urlsafe(18)
     INVITES[code] = {"name": name, "expires": time.time() + settings.INVITE_SECONDS, "paired": False,
                      "kind": "code" if kind == "code" else "emkay"}
+    if settings.CLOUD:      # every device trusts its certificate already: straight to the pairing
+        port = "" if settings.HTTPS_PORT == 443 else f":{settings.HTTPS_PORT}"
+        return {"code": code, "url": f"https://{host}{port}/pair#t={code}", "seconds": settings.INVITE_SECONDS}
     port = "" if settings.HTTP_PORT == 80 else f":{settings.HTTP_PORT}"
     return {"code": code, "url": f"http://{host}{port}/#t={code}", "seconds": settings.INVITE_SECONDS}
 
@@ -826,9 +879,12 @@ class Join(Open):
     the device asks for the answer with the secret id it was given, and gets
     its pairing link once. The device itself made sure someone in the room
     asked (it says a code aloud first), the house page that it is the
-    house's people who let it in."""
+    house's people who let it in. A house in the cloud has no such network:
+    there anyone could ask, so it is a QR code only."""
     def post(self):
         self.need_https()
+        if settings.CLOUD:
+            raise tornado.web.HTTPError(403)
         _prune()
         if sum(1 for j in JOINS.values() if j["state"] == "waiting") >= 5:
             raise tornado.web.HTTPError(429)

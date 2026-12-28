@@ -53,7 +53,7 @@ def running() -> bool:
 
 async def start() -> None:
     """The house's speakers, lent to its Emkays."""
-    if _speakers["plugin"] is not None:
+    if _speakers["plugin"] is not None or settings.CLOUD:      # no living room there
         return
     try:
         await asyncio.get_running_loop().run_in_executor(None, _start_now)
