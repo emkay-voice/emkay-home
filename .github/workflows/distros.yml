@@ -114,7 +114,7 @@ jobs:
       - name: Run the installer (as a person would, in Danish)
         run: |
           docker exec -e LANG=da_DK.UTF-8 machine bash -c \
-            "curl -fsSL https://raw.githubusercontent.com/emkay-voice/emkay-home/${{ github.event.pull_request.head.sha || github.sha }}/install/home.sh | bash -s -- --ref ${{ github.event.pull_request.head.sha || github.sha }}"
+            "curl -fsSL --retry 5 https://raw.githubusercontent.com/emkay-voice/emkay-home/${{ github.event.pull_request.head.sha || github.sha }}/install/home.sh | bash -s -- --ref ${{ github.event.pull_request.head.sha || github.sha }}"
 
       # by the machine's own address, as a phone on the LAN would (through a
       # published port the house would see another address than was asked for)
