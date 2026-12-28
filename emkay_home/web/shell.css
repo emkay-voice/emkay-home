@@ -63,3 +63,9 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 .house-emkay input[hidden], .house-emkay button[hidden] { display: none; }
 .house-hub label.house-tick { flex-direction: row; align-items: center; gap: 12px; }
 .house-tick input { width: 22px; height: 22px; accent-color: #1478c8; }
+/* the people of the house (shell.js openPeople) */
+#house .cp-menu .cp-row .house-face { flex: none; width: 32px; height: 32px; margin: 0 -4px; display: grid; place-items: center; border-radius: 50%; background: #26313f; color: #fff; font-size: 18px; line-height: 1; }
+.house-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; width: 100%; }
+#house .house-faces button { min-width: 0; height: 52px; padding: 0; font-size: 26px; line-height: 1; border-radius: 14px; }
+#house .house-faces button[aria-pressed="true"] { border-color: #22a7f0; background: #0f3a5c; }
+.house-hub .card[hidden], .house-hub p[hidden] { display: none; }

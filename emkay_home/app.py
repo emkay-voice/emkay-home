@@ -29,7 +29,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import asks, assistant, defaults, deliver, emkays, guardian, ha, hive, home, house, kept, move, panel, panelpage, peers, settings, shelf, site, skills, speech, terminal
+from . import asks, assistant, defaults, deliver, emkays, guardian, ha, hive, home, house, kept, move, panel, panelpage, peers, people, settings, shelf, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -745,8 +745,10 @@ class Remove(Base):
     def post(self):
         self.need_login()
         cid = str(self.body().get("id", ""))
+        device = hive.devices().get(cid)
         if not hive.delete_client(cid):
             raise tornado.web.HTTPError(404)
+        people.forget(device)
         ha.forget(cid)          # its device in Home Assistant goes too
         self.write({"ok": True})
 
@@ -982,6 +984,32 @@ class Emkays(Base):
               "say": lambda: emkays.say(cid, b.get("text")),
               "reminders": lambda: deliver.hush(cid, bool(b.get("on"))),
               "remove": lambda: panelpage.remove(cid).get("ok")}.get(b.get("do"))
+        if do is None:
+            raise tornado.web.HTTPError(404)
+        self.write({"ok": bool(await loop.run_in_executor(None, do))})
+
+
+class People(Base):
+    """The house page's *People* (people.py): who uses the Emkays, whose each is, and who is at it now. The house's
+    password only."""
+    async def get(self):
+        self.need_login()
+        lang = house.load_state().get("lang") or "en-us"
+        self.write(await asyncio.get_running_loop().run_in_executor(None, people.everything, lang))
+
+    async def post(self):
+        self.need_login()
+        b, loop = self.body(), asyncio.get_running_loop()
+        person, cid = str(b.get("person") or ""), str(b.get("emkay") or "")
+        do = {"put": lambda: people.put(person, b.get("name"), b.get("manages"), b.get("picture")),
+              "remove": lambda: people.remove(person),
+              "place": lambda: people.place(b.get("kind"), b.get("show")),
+              "add": lambda: people.known(b.get("sources"), "add"),
+              "same": lambda: people.known(b.get("sources"), "same", person),
+              "no": lambda: people.known(b.get("sources"), "no"),
+              "give": lambda: people.give(cid, person),
+              "now": lambda: people.at(cid, person),
+              "settle": lambda: people.settle(str(b.get("teacher") or ""), str(b.get("lesson") or ""), bool(b.get("counts")))}.get(b.get("do"))
         if do is None:
             raise tornado.web.HTTPError(404)
         self.write({"ok": bool(await loop.run_in_executor(None, do))})
@@ -1248,6 +1276,7 @@ def make_app():
         (r"/api/join", Join),
         (r"/api/joins", Joins),
         (r"/api/emkays", Emkays),
+        (r"/api/people", People),
         (r"/api/emkay", Emkay),
         (r"/api/panel-auth", PanelAuth),
         (r"/api/speech", Speech),

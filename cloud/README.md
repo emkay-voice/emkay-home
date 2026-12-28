@@ -54,6 +54,7 @@ key itself and shows the link. The firewall is then yours to see to (below).
 | The network | The house doesn't look for devices or speakers: the network there is other people's. |
 | Firewall | `start.sh` closes everything but 80, 443, 8500 (the control panel's pages, behind the sign-in), ssh, and the UDP ports Linux hands out, where Emkays that think for themselves connect (WebRTC, encrypted). |
 | Updates | Every night, the house and the server's own security updates. |
+| People | Whoever you put on the list is on a server you rent, with what they learn from the teachers. For a school that is personal data about children: use first names or nicknames, and ask those it takes. Voices and faces are never used here. |
 
 ## A name instead of a number
 

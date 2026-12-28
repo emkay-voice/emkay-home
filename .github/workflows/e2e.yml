@@ -148,6 +148,10 @@ jobs:
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing-da.json'))['ca'])")"
           node tools/ask.mjs pairing-da.json "hvad er klokken" 120
 
+      # Who is at an Emkay (emkay_home/people.py), through HiveMind and the real OpenVoiceOS
+      - name: The house knows its people
+        run: python3 tools/people_check.py "$(hostname -I | awk '{print $1}')" pairing-da.json emkay-smoke
+
       # Speech in the house (emkay-home#13), as an Emkay uses it: turned on on
       # the house page, then the house says something and hears it back – in
       # Danish (the house's language by now: NVIDIA's Danish Parakeet) and in
