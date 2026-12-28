@@ -37,7 +37,7 @@ ARG OVOS_RELEASES_REF=main
 # and a button whose answer is an address to open ("open")
 # 0.0.1a120: the pages of the skills in ovos_core, copied as they are installed
 # (webui.pages.mirror, system.conf), into the panel_pages volume
-RUN pip install --pre "ovos-control-panel>=0.0.1a120" "opentelemetry-api<1.46" \
+RUN pip install --pre "ovos-control-panel>=0.0.1a124" "opentelemetry-api<1.46" \
       -c "https://raw.githubusercontent.com/OpenVoiceOS/ovos-releases/${OVOS_RELEASES_REF}/constraints-alpha.txt"
 
 # Emkay Home as a distribution of the panel: its system layer of
