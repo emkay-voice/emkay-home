@@ -16,6 +16,7 @@ import urllib.request
 host, pairing, password = sys.argv[1:4]
 FILE = "a password for the file"
 NOTE = "/home/ovos/.local/share/mycroft/filesystem/skills/moved.test/note.txt"
+LEARNED = "/home/ovos/.local/share/ovos-teacher-core/learners.json"
 web = urllib.request.build_opener(
     urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=json.load(open(pairing))["ca"])),
     urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -34,10 +35,14 @@ def core(*args):
 
 ask("/api/login", {"password": password})
 core("sh", "-c", f"mkdir -p $(dirname {NOTE}) && echo remembered > {NOTE}")
+learned = core("cat", LEARNED).stdout
+if "learners" not in learned:
+    learned = '{"current": "emma", "learners": {"emma": {"name": "Emma", "grade": "g3", "teachers": {}}}}'
+    core("sh", "-c", f"mkdir -p $(dirname {LEARNED}) && echo '{learned}' > {LEARNED}")
 sealed = ask("/api/move/out", {"password": FILE})
 print(f"• packed: {len(sealed) / 1e6:.1f} MB")
 assert sealed.startswith(b"EMKAYHOME1") and b"remembered" not in sealed
-core("rm", NOTE)
+core("rm", NOTE, LEARNED)
 
 
 def unpack(word):
@@ -64,6 +69,7 @@ else:
     raise SystemExit("the house never started again")
 print(f"• the house is back after {time.time() - t:.0f} s")
 assert core("cat", NOTE).stdout.strip() == "remembered", "what a skill remembered didn't come along"
+assert core("cat", LEARNED).stdout.strip() == learned.strip(), "what the children have learned didn't come along"
 ask("/api/login", {"password": password})
 assert not json.loads(ask("/api/move/out"))["busy"]
 print("• the same password, and what was forgotten is there again")

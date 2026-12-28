@@ -48,6 +48,8 @@ OVOS = {
     "ovos-config": (settings.OVOS_CONFIG, {kept.HERE, kept.FITS, kept.SCRIPT, kept.HOLD, kept.MOVED, kept.MOVE_IN,
                                            "emkay-terminal.until", "skills.list.before"}),
     "ovos-share": (settings.OVOS_SHARE, {"intent_cache", "emkay-before"}),
+    # what a skill keeps in a folder of its own beside mycroft's: what the children have learned (#161)
+    "ovos-data": (settings.OVOS_DATA, {"mycroft"}),
     "ovos-state": (settings.OVOS_STATE, {"skills.state", "skills.state.old"}),
 }
 #: and emkay_home's own

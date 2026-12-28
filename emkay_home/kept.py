@@ -312,6 +312,7 @@ class Core:
         shutil.rmtree(before, ignore_errors=True)
         try:
             for name, folder in (("ovos-config", self.conf), ("ovos-share", home / ".local/share/mycroft"),
+                                 ("ovos-data", home / ".local/share"),
                                  ("ovos-state", home / ".local/state/mycroft")):
                 if (new / name).is_dir():
                     put_in_place(new / name, folder, before / name)

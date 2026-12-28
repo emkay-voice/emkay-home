@@ -20,16 +20,17 @@ class House:
     def __init__(self, root, monkeypatch):
         self.root, self.mp = root, monkeypatch
         self.at = {"DATA": root / "data", "OVOS_CONFIG": root / "ovos/.config/mycroft", "OVOS_SHARE": root / "ovos/.local/share/mycroft",
+                   "OVOS_DATA": root / "ovos/.local/share",
                    "OVOS_STATE": root / "ovos/.local/state/mycroft", "SPEECH_CONFIG": root / "speech", "PERSONA_DIR": root / "personas"}
         self.hive = root / "hive"
         for p in [*self.at.values(), self.hive]:
-            p.mkdir(parents=True)
+            p.mkdir(parents=True, exist_ok=True)
 
     def here(self):
         for k, v in self.at.items():
             self.mp.setattr(settings, k, v)
         a = self.at
-        ovos = {n: (a[k], move.OVOS[n][1]) for n, k in (("ovos-config", "OVOS_CONFIG"), ("ovos-share", "OVOS_SHARE"), ("ovos-state", "OVOS_STATE"))}
+        ovos = {n: (a[k], move.OVOS[n][1]) for n, k in (("ovos-config", "OVOS_CONFIG"), ("ovos-share", "OVOS_SHARE"), ("ovos-data", "OVOS_DATA"), ("ovos-state", "OVOS_STATE"))}
         own = {"house": (a["DATA"], move.OWN["house"][1]), "speech": (a["SPEECH_CONFIG"], set()),
                "personas": (a["PERSONA_DIR"], set()), "hivemind": (self.hive, set())}
         self.mp.setattr(move, "OVOS", ovos)
@@ -60,6 +61,7 @@ def houses(tmp_path, monkeypatch):
     old.put("OVOS_CONFIG", "skills/a.b/settings.json", "mine")
     old.put("OVOS_SHARE", "filesystem/skills/a.b/notes.json", "what it remembers")
     old.put("OVOS_SHARE", "intent_cache/x.net", "made again")
+    old.put("OVOS_DATA", "ovos-teacher-core/learners.json", "what Emma has learned")
     old.put("OVOS_STATE", "schedule.json", "the plans")
     old.put("OVOS_STATE", "bus.log", "a log")
     old.put("hive", "clients.json", "the Emkays")
@@ -91,6 +93,7 @@ def test_it_comes_along_and_the_new_house_keeps_its_door(houses):
     assert conf == {"lang": "da-dk", "webui": {"access_token": "new", "theme": "dark", "hostnames": ["203.0.113.7"]}}
     assert new.get("DATA", "home/home.json") == "the hubs" and new.get("hive", "clients.json") == "the Emkays"
     assert new.get("OVOS_SHARE", "filesystem/skills/a.b/notes.json") == "what it remembers"
+    assert new.get("OVOS_DATA", "ovos-teacher-core/learners.json") == "what Emma has learned"
     assert new.get("OVOS_STATE", "schedule.json") == "the plans"
     assert "ovos-skill-mine" in new.get("OVOS_CONFIG", kept.FILE)
     for where, name in (("DATA", "network.jsonl"), ("OVOS_CONFIG", kept.HERE), ("OVOS_SHARE", "intent_cache/x.net"), ("OVOS_STATE", "bus.log")):
