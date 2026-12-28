@@ -223,6 +223,8 @@ only configures it ([`emkay_home/web/shell.js`](emkay_home/web/shell.js)):
   is here now and whether it thinks in the house or for itself. Each has a page: its name, its room – "turn off the light" said there is
   the light in that room –, *Say something here* to find out which it is, and *Remove*. Every Emkay has
   a place of its own that it and the house both work out from its key, so there is nothing to set up.
+- **People**, under *Emkays*, is who uses them (`/api/people`, [`emkay_home/people.py`](emkay_home/people.py)).
+  Nothing needs it, and with nobody on the list everything works as always. See [People](#people).
 - **The home** and **Speech and answers** are short lists of the pages that
   belong together, each with its own line. Under *The home* are the hubs it uses, all alike: Home Assistant, openHAB, Homey,
   Hue and the rest that are connected, each with how it is, and *Add a hub* with the others.
@@ -393,7 +395,27 @@ speaks HiveMind 4 to an older hub. What Emkay Home does about it:
 hivemind-core 5 is still an alpha on PyPI, so `image/requirements.txt` pins
 one release that is tested with Emkay.
 
-### The control panel
+### People
+
+One Emkay in the kitchen, and two children who both do maths with it. The house keeps them apart with
+[ovos-people-plugin](https://github.com/emkay-voice/ovos-people-plugin), in its own OpenVoiceOS; the page
+*People* (under *Emkays*) is where you say who there is:
+
+- **The list**: a name, a picture, and whether they look after the place – a parent, a teacher, the office.
+  Those Home Assistant, Homey or Hubitat know are offered. You say yes, and whether it is the Emma who
+  is there already, as there can be two.
+- **What kind of place it is**: a home, a school, a company, or open to everybody. It chooses the words, and
+  whether the Emkays may know who is on the list, so a visitor in the meeting room doesn't see everybody's names.
+- **Whose an Emkay is**, on its own page: everybody's, or somebody's own. And **who is at it now**: they say
+  *"It's Emma now"*, which is taken as said, or you choose it there, which is taken as confirmed. It
+  wears off after ten quiet minutes.
+- **Lessons kept aside**: somebody said they were Emma and answered her questions. It counts when you say it was her.
+
+What an Emkay writes itself about who it is, is never taken for it. The names stay in the house, and move with it.
+Someone taken off the list stays with the teachers they had. Voices and faces aren't used, and a house in the
+cloud won't take a plugin that does.
+
+## The control panel
 
 The OVOS in the house is looked after with OpenVoiceOS' own control panel, in
 Emkay's look as in Emkay itself, set the way any distribution of the panel sets

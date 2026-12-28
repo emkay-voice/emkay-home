@@ -45,6 +45,7 @@ jobs:
         run: python3 tools/smoke.py "$(hostname -I | awk '{print $1}')" --panel 8500 > pairing.json
 
       - name: Ask the house
+        shell: bash     # with pipefail: the second answer counts too
         run: |
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
           node tools/ask.mjs pairing.json "what time is it" 120
@@ -147,6 +148,10 @@ jobs:
           python3 tools/smoke.py "$(hostname -I | awk '{print $1}')" > pairing-da.json
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing-da.json'))['ca'])")"
           node tools/ask.mjs pairing-da.json "hvad er klokken" 120
+
+      # Who is at an Emkay (emkay_home/people.py), through HiveMind and the real OpenVoiceOS
+      - name: The house knows its people
+        run: python3 tools/people_check.py "$(hostname -I | awk '{print $1}')" pairing-da.json emkay-smoke
 
       # Speech in the house (emkay-home#13), as an Emkay uses it: turned on on
       # the house page, then the house says something and hears it back – in

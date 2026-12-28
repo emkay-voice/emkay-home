@@ -7,7 +7,7 @@ import argparse
 import asyncio
 import logging
 
-from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, move, music, netscan, panel, panelpage, peers, settings, site, speakers, speech, taps
+from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, move, music, netscan, panel, panelpage, peers, people, settings, site, speakers, speech, taps
 
 
 async def main(run_hivemind=True):
@@ -31,6 +31,11 @@ async def main(run_hivemind=True):
         defaults.follow(first)
     except (OSError, ValueError, KeyError) as e:
         logging.getLogger("emkay-home").warning("the house's skills are left as they were: %s", e)
+    try:
+        # who is talking to the house (people.py); nothing happens before somebody is on the list
+        people.ensure()
+    except (OSError, ValueError) as e:
+        logging.getLogger("emkay-home").warning("the house can't tell its people apart: %s", e)
     hive.write_server_config()
     hive.allow_emkays()
     panel.prepare()
@@ -64,6 +69,8 @@ async def main(run_hivemind=True):
     tasks.append(asyncio.create_task(taps.start()))
     # what the house says by itself – a reminder, a timer, a plan – where someone hears it (deliver.py)
     tasks.append(asyncio.create_task(deliver.start()))
+    # who uses the Emkays, and who is at each now (people.py)
+    people.start()
     # a skill asked for by voice, for someone signed in to say yes to (asks.py)
     tasks.append(asyncio.create_task(asks.listen()))
     # what the house sends out and fetches (guardian.py)

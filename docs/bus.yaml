@@ -36,6 +36,16 @@ emits:
   ovos.common_play.skill.search_end:
     when: said once more, a moment after a skill said it, for when OCP missed it
     data: '{skill_id, again: true}'
+  ovos.people.{name}:
+    when: 'the house page''s People, asking ovos-people-plugin: get, set, remove, device.set, vouch, here.get and here.set'
+    data: 'see ovos-people-plugin''s docs/bus.yaml'
+  ovos.teacher.pipeline.ping:
+    when: at start, so the teachers that are there already say so
+  ovos.teacher.{id}.aside.list:
+    when: "the house page's People: the lessons a teacher has kept aside, as nobody could say whose they were"
+  ovos.teacher.{id}.aside.settle:
+    when: 'somebody signed in to the house page says whose lesson it was'
+    data: '{id, counts}'
 listens:
   gui.interaction:
     does: 'a tap on an Emkay''s screen, on to the skill in the house that showed it'
@@ -191,5 +201,17 @@ listens:
     does: 'stop pipeline and media controls in a session: stops the music on the Emkay of that session'
   ovos.common_play.skill.search_end:
     does: 'a skill is done searching: said once more, for when OCP missed it'
+  ovos.people.here.changed:
+    does: somebody else is at an Emkay now, or nobody. That Emkay is told, and no other
+    data: '{device, id, name, level}'
+  ovos.people.which:
+    does: 'two with the same name are on the list: the Emkay where it was said is told, so its screen can ask which'
+    data: '{device, people}'
+  ovos.teacher.announce:
+    does: a teacher is in the house; its subject's name is for the page People
+    data: '{teacher_id, langs}'
+  ovos.teacher.gone:
+    does: a teacher was switched off
+    data: '{teacher_id}'
   speak:
     does: 'what the house says by itself (a reminder, a timer) and reaches no Emkay: said where it was set, else in the room, else on all'

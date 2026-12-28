@@ -84,7 +84,7 @@ import logging
 import threading
 import time
 
-from . import defaults, assistant, guardian, ha, hive, home, house, kept, settings, site, skills, speech, terminal
+from . import defaults, assistant, guardian, ha, hive, home, house, kept, people, settings, site, skills, speech, terminal
 
 LOG = logging.getLogger("emkay-home")
 
@@ -246,8 +246,10 @@ def remove(cid: str) -> dict:
         from . import peers
         done = peers.remove(cid[len(PEER):])
     else:
+        device = hive.devices().get(cid)
         done = hive.delete_client(cid)
         if done:
+            people.forget(device)
             ha.forget(cid)          # its device in Home Assistant goes too, as on the house page
     if done:
         from . import emkays

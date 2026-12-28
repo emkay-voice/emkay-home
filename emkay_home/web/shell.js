@@ -193,6 +193,7 @@ async function menu(rows, again) {
   // the groups in the order their first rows come; "everyday" has no heading
   const groups = [...new Set(pages.map((p) => p.group))].map((g) => ({ id: g, label: g }));
   const drawn = lib.menuOf(panel, { groups, pages, pinned: [] }, words, { lang: lang(), favourites: false, onOpen: (p) => opens[p.id]() });
+  for (const r of rows) if (r.face) drawn.querySelector(`.cp-row[data-page="${CSS.escape(r.id)}"] .cp-icon`)?.replaceWith(el("span", "house-face", r.face));
   for (const r of rows) if (r.image) drawn.querySelector(`.cp-row[data-page="${CSS.escape(r.id)}"] .cp-icon`)?.replaceWith(picture(r.image));
   return drawn;
 }
@@ -315,6 +316,7 @@ async function openEmkays() {
     const placed = now?.rooms.filter((r) => mine.some((e) => e.room === r.id)) ?? [];
     return [
       { id: "add", page: "emkay-home-add", label: t("add.title"), icon: "/static/nav/more.svg", line: t("emkays.add.hint"), open: (back) => settings.page({ id: "emkay-home-add", path: "/emkay-home-add", label: t("add.title") }, back) },
+      { id: "people", label: t("people.title"), icon: PEOPLE, line: t("people.hint"), open: () => void openPeople() },
       ...placed.flatMap((r) => mine.filter((e) => e.room === r.id).map((e) => row(e, r.name))),
       ...mine.filter((e) => !placed.some((r) => r.id === e.room)).map((e) => row(e, placed.length ? t("emkays.room.none") : "Emkays")),
       ...all.filter((e) => e.how === "code").map((e) => row(e, "Emkay Code")),
@@ -444,14 +446,230 @@ function openEmkay(e, house, back) {
     }
   };
   draw();
-  page.append(card, ...(about.children.length ? [about] : []), away);
+  const who = e.how === "house" ? whoCard(e.id) : null;
+  page.append(card, ...(about.children.length ? [about] : []), ...(who ? [who.card] : []), away);
   const timer = setInterval(async () => {
     if (document.hidden) return;
     const next = await api("/api/emkays").catch(() => null);
     const it = next?.emkays.find((x) => x.id === e.id);
-    if (it && page.isConnected) { house = next; e = it; draw(); }
+    if (it && page.isConnected) { house = next; e = it; draw(); void who?.look(); }
   }, 5000);
   host.showPage(page, { id: `emkay:${e.id}`, title: e.name, closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back, onClose: () => clearInterval(timer) });
+}
+
+// the people of the house (people.py): who uses the Emkays, whose each is, and who is at it now. What needs an answer is
+// first: somebody the home knows, and a lesson nobody could say whose was
+const FACES = { cat: "🐱", dog: "🐶", fox: "🦊", bear: "🐻", rabbit: "🐰", owl: "🦉", fish: "🐟", frog: "🐸",
+  flower: "🌼", tree: "🌳", sun: "☀️", moon: "🌙", star: "⭐", boat: "⛵", ball: "⚽", book: "📖" };
+const PEOPLE = `data:image/svg+xml;base64,${btoa("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='4'/><path d='M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1'/><path d='M16 4.3a4 4 0 0 1 0 7.4M18 14.4a6 6 0 0 1 4 5.6v1'/></svg>")}`;      // the panel has none
+const peopleNow = () => api("/api/people").catch(() => null);
+const doPeople = (body) => api("/api/people", body).then((r) => !!r.ok).catch(() => false);
+/** The line under a person: looks after the place, and the Emkays that are theirs. */
+const personLine = (p, house) => [p.manages ? t("people.manages") : "", ...house.emkays.filter((e) => e.whose === p.id).map((e) => e.name)].filter(Boolean).join(" · ");
+
+async function openPeople() {
+  const back = () => void openEmkays();
+  const again = () => void openPeople();
+  let now = await peopleNow();
+  let drawn = JSON.stringify(now);
+  const page = el("div", "house-skills");
+  const asked = el("div", "house-asks");
+  const lead = el("p", "house-wait");
+  let rows = el("div");
+  const act = (body) => async () => {
+    if (await doPeople(body)) return look(true);
+    lead.textContent = w("emkay-home.err.failed") || t("store.no_answer");
+  };
+  const asks = () => [
+    ...(now?.known ?? []).map((p) => askCard({
+      title: t("people.known", { hub: p.hub, name: p.name }),
+      buttons: p.same
+        ? [[t("people.known.same", { name: p.name }), act({ do: "same", sources: p.sources, person: p.same })],
+          [t("people.known.other", { name: p.name }), act({ do: "add", sources: p.sources })], [t("people.known.no"), act({ do: "no", sources: p.sources })]]
+        : [[t("people.add.go"), act({ do: "add", sources: p.sources })], [t("people.known.no"), act({ do: "no", sources: p.sources })]],
+    })),
+    ...(now?.aside ?? []).map((a) => askCard({
+      title: t("people.aside", { name: a.name }),
+      text: [first(a.subject), a.total ? t("people.aside.right", { right: a.right, total: a.total }) : ""].filter(Boolean).join(" · "),
+      small: [a.where, when(a.at)].filter(Boolean).join(" · "),
+      buttons: [[t("people.aside.yes"), act({ do: "settle", teacher: a.teacher, lesson: a.id, counts: true })],
+        [t("people.aside.no"), act({ do: "settle", teacher: a.teacher, lesson: a.id, counts: false })]],
+    })),
+  ];
+  const fill = async () => {
+    lead.textContent = !now ? t("store.no_answer") : !now.running ? t("people.starting") : [t("people.lead"), now.cloud ? t("people.cloud") : ""].filter(Boolean).join(" ");
+    const all = !now?.running ? [] : [
+      { id: "person-new", label: t("people.add"), icon: "/static/nav/more.svg", open: (b) => openPerson(null, now, b) },
+      ...now.people.map((p) => ({ id: `person-${p.id}`, label: p.name, face: FACES[p.picture] || p.name.charAt(0).toUpperCase(), line: personLine(p, now), group: t(`people.group.${now.kind}`), open: (b) => openPerson(p, now, b) })),
+      { id: "people-place", label: t("people.kind"), icon: "/static/nav/home.svg", line: t(`people.kind.${now.kind}`), group: t("people.place"), open: (b) => openPlace(now, b) },
+    ];
+    asked.replaceChildren(...asks());
+    const next = await menu(all, again);
+    rows.replaceWith(next);
+    rows = next;
+  };
+  const look = async (must) => {
+    const next = await peopleNow();
+    if (!next || (!must && JSON.stringify(next) === drawn)) return;
+    now = next;
+    drawn = JSON.stringify(now);
+    await fill();
+  };
+  page.append(lead, asked, rows);
+  await fill();
+  const timer = setInterval(() => { if (!document.hidden && page.isConnected) void look(); }, 6000);
+  host.showPage(page, { id: "house-people", title: t("people.title"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back, onClose: () => clearInterval(timer) });
+}
+
+/** Somebody's own page, or somebody new: a name, a picture, and whether they look after the place. */
+function openPerson(p, house, back) {
+  const page = el("div", "cp-page house-hub house-emkay");
+  const msg = el("p", "cp-msg");
+  msg.setAttribute("role", "status");
+  msg.hidden = true;
+  const run = async (body) => {
+    msg.hidden = true;
+    const ok = await doPeople({ person: p?.id, ...body });
+    if (!ok) { msg.hidden = false; msg.className = "cp-msg bad"; msg.textContent = w("emkay-home.err.failed") || t("store.no_answer"); }
+    return ok;
+  };
+  const mine = { name: p?.name ?? "", picture: p?.picture ?? "", manages: !!p?.manages };
+  /** Somebody there already is changed at once; somebody new when they are added. */
+  const set = (what) => { Object.assign(mine, what); return p ? run({ do: "put", ...what }) : true; };
+  const form = el("form", "card");
+  const label = el("label", "", t("emkays.name"));
+  const name = Object.assign(el("input"), { type: "text", maxLength: 40, autocomplete: "off", value: mine.name, required: true });
+  name.addEventListener("change", async () => {
+    const wanted = name.value.trim();
+    if (p && !wanted) { name.value = mine.name; return; }
+    if (wanted !== mine.name && await set({ name: wanted }) && p) {
+      const title = page.closest(".page, section, dialog")?.querySelector("h1, h2");
+      if (title) title.textContent = wanted;
+    }
+  });
+  label.append(name);
+  const pictures = el("div", "house-faces");
+  pictures.setAttribute("role", "group");
+  pictures.setAttribute("aria-label", t("people.picture"));
+  const draw = () => { for (const b of pictures.children) b.setAttribute("aria-pressed", String(b.dataset.face === mine.picture)); };
+  for (const id of house.pictures) {
+    const b = Object.assign(el("button", "", FACES[id] || id), { type: "button" });
+    b.dataset.face = id;
+    b.addEventListener("click", async () => { await set({ picture: mine.picture === id ? "" : id }); draw(); });
+    pictures.append(b);
+  }
+  draw();
+  const tick = el("label", "house-tick");
+  const manages = Object.assign(el("input"), { type: "checkbox", checked: mine.manages });
+  manages.addEventListener("change", () => void set({ manages: manages.checked }));
+  tick.append(manages, el("span", "", t("people.manages")));
+  form.append(label, el("span", "", t("people.picture")), pictures, tick, el("p", "hint", t("people.manages.hint")));
+  if (!p) form.append(Object.assign(el("button", "house-yes", t("people.add.go")), { type: "submit" }));
+  form.append(msg);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (p) return name.blur();
+    mine.name = name.value.trim();
+    if (mine.name && await run({ do: "put", ...mine })) back();
+  });
+  page.append(form);
+  if (p) {
+    let sure = false;
+    const away = Object.assign(el("button", "", t("people.remove")), { type: "button" });
+    away.addEventListener("click", async () => {
+      if (!sure) { sure = true; away.textContent = t("people.remove.sure", { name: mine.name }); return; }
+      if (await run({ do: "remove" })) back();
+    });
+    page.append(away, el("p", "hint", t("people.remove.hint")));
+  }
+  host.showPage(page, { id: `person:${p?.id ?? "new"}`, title: p?.name ?? t("people.add"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back });
+}
+
+/** What kind of place it is, and whether its Emkays may know who is on the list. */
+function openPlace(house, back) {
+  const page = el("div", "cp-page house-hub house-emkay");
+  const card = el("div", "card");
+  const msg = el("p", "cp-msg");
+  msg.setAttribute("role", "status");
+  msg.hidden = true;
+  const label = el("label", "", t("people.kind"));
+  const kind = el("select");
+  kind.append(...house.kinds.map((k) => new Option(t(`people.kind.${k}`), k)));
+  const tick = el("label", "house-tick");
+  const show = Object.assign(el("input"), { type: "checkbox" });
+  const draw = () => { kind.value = house.kind; show.checked = house.show; };
+  const run = async (body) => {
+    const was = house.show;
+    kind.disabled = show.disabled = true;
+    const ok = await doPeople({ do: "place", ...body });
+    house = (await peopleNow()) ?? house;
+    kind.disabled = show.disabled = false;
+    msg.className = ok ? "cp-msg" : "cp-msg bad";
+    msg.textContent = !ok ? w("emkay-home.err.failed") || t("store.no_answer") : house.show !== was ? t("people.wait") : "";
+    msg.hidden = !msg.textContent;
+    draw();
+  };
+  kind.addEventListener("change", () => void run({ kind: kind.value }));
+  show.addEventListener("change", () => void run({ show: show.checked }));
+  label.append(kind);
+  tick.append(show, el("span", "", t("people.show")));
+  draw();
+  card.append(label, tick, el("p", "hint", t("people.show.hint")), msg);
+  page.append(card);
+  host.showPage(page, { id: "house-place", title: t("people.place"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back });
+}
+
+/** On an Emkay's page: whose it is, and who is at it now. Nothing before there is somebody on the list. */
+function whoCard(cid) {
+  const card = el("div", "card");
+  card.hidden = true;
+  const field = (text) => {
+    const label = el("label", "", text);
+    const pick = el("select");
+    label.append(pick);
+    return [label, pick];
+  };
+  const [whoseLabel, whose] = field(t("people.whose"));
+  const [atLabel, who] = field(t("people.now"));
+  const state = el("p", "");
+  const yes = Object.assign(el("button", "house-yes"), { type: "button" });
+  const msg = el("p", "cp-msg bad");
+  msg.setAttribute("role", "status");
+  msg.hidden = true;
+  let it = null;
+  const run = async (body) => {
+    const ok = await doPeople({ emkay: cid, ...body });
+    msg.textContent = ok ? "" : w("emkay-home.err.failed") || t("store.no_answer");
+    msg.hidden = ok;
+    await look();
+  };
+  whose.addEventListener("change", () => void run({ do: "give", person: whose.value }));
+  who.addEventListener("change", () => void run({ do: "now", person: who.value }));
+  yes.addEventListener("click", () => void run({ do: "now", person: it.now }));
+  const look = async () => {
+    const house = await peopleNow();
+    if (!house) return;
+    it = house.emkays.find((e) => e.id === cid);
+    card.hidden = !it || !house.people.length;
+    if (card.hidden) return;
+    const names = house.people.map((p) => new Option(p.name, p.id));
+    if (document.activeElement !== whose) {
+      whose.replaceChildren(new Option(t("people.everybody"), ""), ...names);
+      whose.value = it.whose;
+    }
+    if (document.activeElement !== who) {
+      who.replaceChildren(new Option(t("people.nobody"), ""), ...names.map((o) => o.cloneNode(true)));
+      who.value = it.now;
+    }
+    const name = house.people.find((p) => p.id === it.now)?.name;
+    const only = !!name && it.level < 3;      // they said so, and nobody has confirmed it
+    state.hidden = yes.hidden = !only;
+    state.textContent = only ? t("people.now.said", { name }) : "";
+    yes.textContent = only ? t("people.now.yes", { name }) : "";
+  };
+  card.append(whoseLabel, el("p", "hint", t("people.whose.hint")), atLabel, state, yes, el("p", "hint", t("people.now.hint")), msg);
+  void look();
+  return { card, look };
 }
 
 // the skills in the house (shelf.py): first how to get more, then what was fetched or made here, then what came with
@@ -689,36 +907,38 @@ async function storeEntry(pkg) {
   return { entry, texts: all[matchLang(lang(), Object.keys(all)) || "en-us"] || all["en-us"] || {} };
 }
 
+/** A card with a question: a picture, what it is about, and its buttons. `done` is called after an answer. */
+function askCard({ icon, title, text, small, note, bad, buttons = [] }, done = () => {}) {
+  const c = el("div", "house-ask");
+  if (icon) c.append(Object.assign(document.createElement("img"), { alt: "", src: icon }));
+  const said = el("div", "house-ask-text");
+  said.append(el("strong", "", title));
+  if (text) said.append(el("p", "", text));
+  if (small) said.append(el("small", "", small));
+  if (note) said.append(el("p", bad ? "house-bad" : "house-wait", note));
+  c.append(said);
+  const row = el("div", "house-row");
+  buttons.forEach(([label, go], n) => {
+    const b = Object.assign(el("button", n ? "" : "house-yes", label), { type: "button" });
+    b.addEventListener("click", async () => {
+      for (const x of row.children) x.disabled = true;
+      await go();
+      for (const x of row.children) x.disabled = false;
+      done();
+    });
+    row.append(b);
+  });
+  if (buttons.length) c.append(row);
+  return c;
+}
+
 /** What the house needs an answer to, on the front while it is shown: an Emkay that wants to be one of the house's
  * (app.py Joins), and a skill an Emkay asks for (asks.py). With no Emkay in the house yet: adding one. On the page
  * *Emkays* only the first (`withSkills`). */
 function showAsks(box, noEmkays, withSkills = true) {
   let stopped = false;
   let drawn = "";
-  /** A card: a picture, what it is about, and its buttons. */
-  const card = ({ icon, title, text, small, note, bad, buttons = [] }) => {
-    const c = el("div", "house-ask");
-    if (icon) c.append(Object.assign(document.createElement("img"), { alt: "", src: icon }));
-    const said = el("div", "house-ask-text");
-    said.append(el("strong", "", title));
-    if (text) said.append(el("p", "", text));
-    if (small) said.append(el("small", "", small));
-    if (note) said.append(el("p", bad ? "house-bad" : "house-wait", note));
-    c.append(said);
-    const row = el("div", "house-row");
-    buttons.forEach(([label, go], n) => {
-      const b = Object.assign(el("button", n ? "" : "house-yes", label), { type: "button" });
-      b.addEventListener("click", async () => {
-        for (const x of row.children) x.disabled = true;
-        await go();
-        drawn = "";
-        if (!stopped) void look();
-      });
-      row.append(b);
-    });
-    if (buttons.length) c.append(row);
-    return c;
-  };
+  const card = (what) => askCard(what, () => { drawn = ""; if (!stopped) void look(); });
   const joinCard = (j) => card({
     title: `${w("emkay-home.join.title")}: ${j.name}`, small: [j.model, j.ip].filter(Boolean).join(" · "),
     buttons: [[w("emkay-home.join.allow"), () => api("/api/joins", { ref: j.ref, allow: true }).catch(() => {})],

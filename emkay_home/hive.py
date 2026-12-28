@@ -63,7 +63,10 @@ ALLOWED = [name for msg_type in ("recognizer_loop:utterance",
                                  # there, emkay-bootable hybrid): the house's smart home, asked and
                                  # switched as by voice – what "turn on the light" may do already
                                  "ovos.home.get", "ovos.home.site.get", "ovos.home.set",
-                                 "ovos.home.scene.activate")
+                                 "ovos.home.scene.activate",
+                                 # who is at this Emkay: asked, said, and three pictures tapped
+                                 # (ovos-people-plugin, which lets it speak for itself only)
+                                 "ovos.people.here.get", "ovos.people.here.set", "ovos.people.confirm")
            for name in both(msg_type)]
 
 
@@ -91,6 +94,13 @@ def list_clients():
         return [{"id": client_id(c.api_key), "name": c.name,
                  "last_seen": c.last_seen if c.last_seen and c.last_seen > 0 else None}
                 for c in db if _live(c)]
+
+
+def devices() -> dict:
+    """{an Emkay's id: what ovos-people-plugin calls it}, by its number in hivemind-core – which is what is written
+    on everything it sends."""
+    with _db() as db:
+        return {client_id(c.api_key): f"hive:{c.client_id}" for c in db if _live(c)}
 
 
 def add_client(name: str):
