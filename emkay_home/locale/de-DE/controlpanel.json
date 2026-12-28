@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "Nicht installiert: Es passt nicht zu dieser Version. Beim nächsten Update wird es wieder versucht.",
  "emkay-home.kept.forget": "Vergessen",
  "emkay-home.kept.confirm": "Es wird nicht wieder versucht. Vergessen?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Das Haus umziehen",
+ "emkay-home.move.lead": "Alles, was das Haus weiß, in einer versiegelten Datei: Skills, Einstellungen, Pläne, Kalender und Hubs. Packe sie in einem anderen Haus aus – auf einem neuen Rechner oder in der Cloud.",
+ "emkay-home.move.open": "Das Haus umziehen"
 }

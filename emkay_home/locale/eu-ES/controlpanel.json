@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "Instalatu gabe: ez dator bat bertsio honekin. Hurrengo eguneratzean berriro saiatuko da.",
  "emkay-home.kept.forget": "Ahaztu",
  "emkay-home.kept.confirm": "Ez da berriro saiatuko. Ahaztu?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Etxea lekuz aldatu",
+ "emkay-home.move.lead": "Etxeak dakien guztia zigilatutako fitxategi bakar batean: skillak, ezarpenak, planak, egutegiak eta hubak. Atera paketetik beste etxe batean: ordenagailu berri batean edo hodeian.",
+ "emkay-home.move.open": "Etxea lekuz aldatu"
 }

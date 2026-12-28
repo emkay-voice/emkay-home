@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "Não instalado: não serve nesta versão. Será tentado de novo na próxima atualização.",
  "emkay-home.kept.forget": "Esquecer",
  "emkay-home.kept.confirm": "Não será tentado de novo. Esquecer?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Mudar a casa",
+ "emkay-home.move.lead": "Tudo o que a casa sabe em um só arquivo lacrado: skills, configurações, planos, calendários e hubs. Desempacote em outra casa: em um computador novo ou na nuvem.",
+ "emkay-home.move.open": "Mudar a casa"
 }

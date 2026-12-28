@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "Niet geïnstalleerd: past niet bij deze versie. Bij de volgende update wordt het opnieuw geprobeerd.",
  "emkay-home.kept.forget": "Vergeten",
  "emkay-home.kept.confirm": "Het wordt niet opnieuw geprobeerd. Vergeten?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Het huis verhuizen",
+ "emkay-home.move.lead": "Alles wat het huis weet in één verzegeld bestand: skills, instellingen, plannen, agenda's en hubs. Pak het uit in een ander huis – op een nieuwe computer of in de cloud.",
+ "emkay-home.move.open": "Het huis verhuizen"
 }

@@ -201,5 +201,8 @@
  "emkay-home.kept.failed": "Inte installerat: det passar inte den här versionen. Det prövas igen vid nästa uppdatering.",
  "emkay-home.kept.forget": "Glöm det",
  "emkay-home.kept.confirm": "Det prövas inte igen. Glömma det?",
- "emkay-home.kept.version": "{version}"
+ "emkay-home.kept.version": "{version}",
+ "emkay-home.move.title": "Flytta huset",
+ "emkay-home.move.lead": "Allt som huset vet i en förseglad fil: skills, inställningar, planer, kalendrar och hubbar. Packa upp den i ett annat hus – på en ny dator eller i molnet.",
+ "emkay-home.move.open": "Flytta huset"
 }
