@@ -60,8 +60,8 @@ jobs:
           EMKAY_HOME_BUILD: "1"
         run: |
           DC="sudo docker compose --project-directory /opt/emkay-home/compose"
-          sudo sed -i '/ovos_data:\/home\/ovos\/.local\/share$/d' /opt/emkay-home/compose/docker-compose.yml
-          $DC up -d --no-build ovos_core
+          sudo sed -i '/- ovos_data:/d' /opt/emkay-home/compose/docker-compose.yml
+          $DC up -d --no-build
           sudo docker volume rm compose_ovos_data
           sudo docker exec -i ovos_core python - <<'EOF'
           from ovos_teacher_core.progress import Progress

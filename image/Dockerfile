@@ -16,8 +16,8 @@ ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_RO
 
 # the same uid as ovos-docker's ovos user, so the shared OVOS config is writable
 RUN groupadd --gid 1000 emkay && useradd --uid 1000 --gid 1000 -m emkay \
- && mkdir -p /data /requests /speech /home/emkay/.config/mycroft /ovos-config /emkay-site /home/emkay/.local/share/hivemind-core /home/emkay/.config/hivemind-core /home/emkay/.config/hivemind \
- && chown -R emkay:emkay /data /requests /speech /ovos-config /emkay-site /home/emkay
+ && mkdir -p /data /requests /speech /home/emkay/.config/mycroft /ovos-config /ovos-share /ovos-data /ovos-state /emkay-site /home/emkay/.local/share/hivemind-core /home/emkay/.config/hivemind-core /home/emkay/.config/hivemind \
+ && chown -R emkay:emkay /data /requests /speech /ovos-config /ovos-share /ovos-data /ovos-state /emkay-site /home/emkay
 
 # ffmpeg: the house's music to a Snapcast server's groups (emkay_home/speakers.py)
 # iproute2: the neighbour table with its states, for who is home (emkay_home/netscan.py)
