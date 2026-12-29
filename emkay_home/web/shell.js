@@ -608,7 +608,6 @@ function threePictures(p, house, run) {
   };
   for (const id of house.pictures) {
     const b = Object.assign(el("button", "", FACES[id] || id), { type: "button" });
-    b.setAttribute("aria-label", id);
     b.addEventListener("click", () => { if (picked?.length < 3) { picked.push(id); draw(); } });
     faces.append(b);
   }
