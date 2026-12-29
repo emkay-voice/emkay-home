@@ -49,10 +49,11 @@ def _conf() -> dict:
         return {}
 
 
-def _ask(bus, msg_type: str, data: dict, answer: str, timeout: float) -> dict:
+def _ask(bus, msg_type: str, data: dict, answer: str, timeout: float):
+    """What the answer says, None when there is none."""
     from ovos_bus_client.message import Message
     reply = bus.wait_for_response(Message(msg_type, data), answer, timeout=timeout)
-    return (reply.data or {}) if reply else {}
+    return (reply.data or {}) if reply else None
 
 
 def wake(bus) -> None:
@@ -64,8 +65,9 @@ def wake(bus) -> None:
 
     def match(*stages):
         others = [p for p in pipeline if not any(s in p for s in stages)]
-        return _ask(bus, "intent.service.intent.get", {"utterance": question, "lang": lang, "exclude_pipeline": others},
-                    "intent.service.intent.reply", 30).get("intent")
+        got = _ask(bus, "intent.service.intent.get", {"utterance": question, "lang": lang, "exclude_pipeline": others},
+                   "intent.service.intent.reply", 30)
+        return (got or {}).get("intent")
 
     until = time.monotonic() + PATIENCE
     while any(M2V in p for p in pipeline) and not match(M2V):
@@ -75,7 +77,7 @@ def wake(bus) -> None:
             LOG.warning("Model2Vec doesn't know %r after %s seconds", question, PATIENCE)
             break
         time.sleep(1)
-    if not _ask(bus, "mycroft.skills.train", {}, "mycroft.skills.trained", TRAINING) and not _started.is_set():
+    if _ask(bus, "mycroft.skills.train", {}, "mycroft.skills.trained", TRAINING) is None and not _started.is_set():
         LOG.warning("Padatious isn't done after %s seconds", TRAINING)
     for stage in LOOKS:
         if any(stage in p for p in pipeline):
@@ -96,7 +98,7 @@ def _run() -> None:
     bus.on("mycroft.skills.initialized", initialized)
     bus.run_in_thread()
     bus.connected_event.wait()
-    if _ask(bus, "mycroft.skills.is_ready", {}, "mycroft.skills.is_ready.response", 5).get("status"):
+    if (_ask(bus, "mycroft.skills.is_ready", {}, "mycroft.skills.is_ready.response", 5) or {}).get("status"):
         _started.set()              # it was there before us
     while True:
         _started.wait()
