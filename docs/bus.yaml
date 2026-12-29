@@ -39,6 +39,22 @@ emits:
   ovos.people.{name}:
     when: 'the house page''s People, asking ovos-people-plugin: get, set, remove, device.set, vouch, here.get and here.set'
     data: 'see ovos-people-plugin''s docs/bus.yaml'
+  ovos.people.here.get:
+    when: 'the house page''s People, and its list of Emkays: who is at this one now'
+    data: '{device}'
+  ovos.people.here.set:
+    when: 'the house page says that nobody is at an Emkay, and when one was removed'
+    data: '{device}'
+  ovos.people.device.set:
+    when: 'the house page says whose an Emkay is, and when one was removed: it is nobody''s'
+    data: '{device, id}'
+  intent.service.intent.get:
+    when: 'the skills are loaded: asks what time it is, Model2Vec until it knows, so they are awake before somebody asks. No skill answers it'
+    data: '{utterance, lang, exclude_pipeline}'
+  mycroft.skills.train:
+    when: 'the same: Padatious says when it is done'
+  mycroft.skills.is_ready:
+    when: 'at start: whether the skills were there before us'
   ovos.teacher.pipeline.ping:
     when: at start, so the teachers that are there already say so
   ovos.teacher.{id}.aside.list:
@@ -51,6 +67,16 @@ listens:
     does: 'a tap on an Emkay''s screen, on to the skill in the house that showed it'
   mycroft.skills.list:
     does: 'answers skillmanager.list: which skills are running, for the house page'
+  ovos.people.here.get.response:
+    does: 'the answer to ovos.people.here.get, for the house page and for the Emkay that asked'
+  intent.service.intent.reply:
+    does: 'the answer to intent.service.intent.get'
+  mycroft.skills.trained:
+    does: 'Padatious is done, and the rest is asked'
+  mycroft.skills.initialized:
+    does: 'OpenVoiceOS has started: wakes what matches the sentences'
+  mycroft.skills.is_ready.response:
+    does: 'the answer to mycroft.skills.is_ready'
   ovos.emkay_home.{name}:
     does: 'the messages below: what the control panel''s pages of the house ask for, by name'
   ovos.emkay_home.about.status:

@@ -7,7 +7,7 @@ import argparse
 import asyncio
 import logging
 
-from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, move, music, netscan, panel, panelpage, peers, people, settings, site, speakers, speech, taps
+from . import app, asks, calendars, defaults, deliver, emkays, guardian, ha, haapp, hive, home, house, kept, media, move, music, netscan, panel, panelpage, peers, people, settings, site, speakers, speech, taps, waking
 
 
 async def main(run_hivemind=True):
@@ -71,6 +71,8 @@ async def main(run_hivemind=True):
     tasks.append(asyncio.create_task(deliver.start()))
     # who uses the Emkays, and who is at each now (people.py)
     people.start()
+    # the first question is understood too: the house has asked before anybody else does (waking.py)
+    waking.start()
     # a skill asked for by voice, for someone signed in to say yes to (asks.py)
     tasks.append(asyncio.create_task(asks.listen()))
     # what the house sends out and fetches (guardian.py)

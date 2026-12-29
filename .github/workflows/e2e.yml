@@ -48,9 +48,9 @@ jobs:
         shell: bash     # with pipefail: the second answer counts too
         run: |
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
-          node tools/ask.mjs pairing.json "what time is it" 120
+          node tools/ask.mjs pairing.json "what time is it" 120 "morning|afternoon|evening|night|noon"
           # once more, warm: how long a turn takes the house
-          node tools/ask.mjs pairing.json "what time is it" 60 | tee ask-warm.txt
+          node tools/ask.mjs pairing.json "what time is it" 60 "morning|afternoon|evening|night|noon" | tee ask-warm.txt
           echo "**The house answers** (warm): $(grep -o 'answered in [0-9.]* s' ask-warm.txt)" >> "$GITHUB_STEP_SUMMARY"
 
       # What the children have learned with the teachers (emkay-home#161). First a house
@@ -147,7 +147,7 @@ jobs:
           done
           python3 tools/smoke.py "$(hostname -I | awk '{print $1}')" > pairing-da.json
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing-da.json'))['ca'])")"
-          node tools/ask.mjs pairing-da.json "hvad er klokken" 120
+          node tools/ask.mjs pairing-da.json "hvad er klokken" 120 klokken
 
       # Who is at an Emkay (emkay_home/people.py), through HiveMind and the real OpenVoiceOS
       - name: The house knows its people

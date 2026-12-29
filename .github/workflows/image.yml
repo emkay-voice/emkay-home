@@ -139,7 +139,7 @@ jobs:
       - name: The walk-through of the published image
         if: matrix.image == 'pull' && !startsWith(github.ref, 'refs/tags/')
         env:
-          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}   # at night there is no before
         run: curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$BEFORE/tools/smoke.py" -o tools/smoke.py
       - name: Walk through it
         run: |

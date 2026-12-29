@@ -29,7 +29,7 @@ import tornado.ioloop
 import tornado.web
 import tornado.websocket
 
-from . import asks, assistant, defaults, deliver, emkays, guardian, ha, hive, home, house, kept, move, panel, panelpage, peers, people, settings, shelf, site, skills, speech, terminal
+from . import asks, assistant, defaults, deliver, emkays, guardian, ha, hive, home, house, kept, move, panel, panelpage, peers, people, settings, shelf, site, skills, speech, terminal, waking
 
 LOG = logging.getLogger("emkay-home")
 WEB = Path(__file__).parent / "web"
@@ -361,6 +361,8 @@ class Info(Base):
             "password_min": settings.PASSWORD_MIN,
             "logged_in": bool(self.current_user),
             "lang": st.get("lang"),
+            # OpenVoiceOS has started, and knows what is asked (waking.py)
+            "understands": waking.awake(),
             "langs": settings.LANGS,
             "http_port": settings.HTTP_PORT,
             "https_port": settings.HTTPS_PORT,
