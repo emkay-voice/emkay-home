@@ -24,7 +24,8 @@ class Bus:
         if message.msg_type == "mycroft.skills.train":
             self.asked.append("train")
             return types.SimpleNamespace(data={})
-        [stage] = [p for p in PIPELINE if p not in message.data["exclude_pipeline"]]
+        pipeline = json.loads((settings.OVOS_CONFIG / "mycroft.conf").read_text())["intents"]["pipeline"]
+        [stage] = [p for p in pipeline if p not in message.data["exclude_pipeline"]]
         self.asked.append((stage, message.data["utterance"], message.data["lang"]))
         if stage == M2V:
             self.sleepy -= 1
@@ -68,3 +69,19 @@ def test_started_again_meanwhile(house):
 
 def test_every_language_of_the_house_has_its_question():
     assert {lang[:2] for lang in settings.LANGS} <= set(waking.QUESTION)
+
+
+def test_awake_before_padatious_has_trained(house, monkeypatch):
+    house(lang="en-us", intents={"pipeline": PIPELINE})
+    seen = []
+
+    class Slow(Bus):
+        def wait_for_response(self, message, answer, timeout):
+            if message.msg_type == "mycroft.skills.train":
+                seen.append(waking.awake())
+            return super().wait_for_response(message, answer, timeout)
+    waking.wake(Slow(1))
+    house(lang="en-us", intents={"pipeline": [p for p in PIPELINE if p != M2V]})
+    waking.asleep()
+    waking.wake(Slow(0))
+    assert seen == [True, False] and waking.awake()

@@ -1,14 +1,14 @@
 """The first question after a start is understood (#137).
 
-OpenVoiceOS says it is ready before it can match a sentence. Model2Vec loads its model the first time somebody asks, and
-Padatious goes on training for a minute or more. Until then a question is answered late, or by whoever takes what nobody
-understood.
+OpenVoiceOS says it is ready before it can match a sentence: Model2Vec loads its model the first time somebody asks, and
+until then the question is answered by whoever takes what nobody understood.
 
-So the house asks first, when the skills are loaded: Model2Vec what time it is, until it knows. OpenVoiceOS' common skills
-are understood then, after some seconds. Then it waits for Padatious, which knows the rest and says itself when it is done
-(`mycroft.skills.trained`). Nobody answers: `intent.service.intent.get` only matches. `awake()` says that it is all done,
-for the page *About Emkay Home* and for `/api/info`. It happens again each time OpenVoiceOS has started: after an update,
-or a new language.
+So the house asks first, when the skills are loaded: Model2Vec what time it is, until it knows, after some seconds. Nobody
+answers: `intent.service.intent.get` only matches. `awake()` says so, for the page *About Emkay Home* and for `/api/info`.
+It happens again each time OpenVoiceOS has started: after an update, or a new language.
+
+Padatious goes on training in the background, for minutes when the skills are new to it. OpenVoiceOS' common skills are
+understood meanwhile, but answers are slower, and Emkay's own skills may have to wait for it. The log says when it is done.
 """
 import json
 import logging
@@ -70,22 +70,31 @@ def wake(bus) -> None:
         return (got or {}).get("intent")
 
     until = time.monotonic() + PATIENCE
-    while any(M2V in p for p in pipeline) and not match(M2V):
+    has_m2v = any(M2V in p for p in pipeline)
+    while has_m2v and not match(M2V):
         if _started.is_set():
             return                  # started once more meanwhile
         if time.monotonic() > until:
             LOG.warning("Model2Vec doesn't know %r after %s seconds", question, PATIENCE)
             break
         time.sleep(1)
-    if _ask(bus, "mycroft.skills.train", {}, "mycroft.skills.trained", TRAINING) is None and not _started.is_set():
-        LOG.warning("Padatious isn't done after %s seconds", TRAINING)
+    if has_m2v:
+        _awake.set()
+        LOG.info("the house understands common questions, %.0f seconds after the skills were there", time.monotonic() - begun)
+    until = time.monotonic() + TRAINING
+    while _ask(bus, "mycroft.skills.train", {}, "mycroft.skills.trained", 15) is None:
+        if _started.is_set():
+            return
+        if time.monotonic() > until:
+            LOG.warning("Padatious isn't done after %s seconds", TRAINING)
+            break
     for stage in LOOKS:
         if any(stage in p for p in pipeline):
             match(stage)
     if _started.is_set():
         return
     _awake.set()
-    LOG.info("the house understands what is asked, %.0f seconds after the skills were there", time.monotonic() - begun)
+    LOG.info("the house understands all its skills, %.0f seconds after the skills were there", time.monotonic() - begun)
 
 
 def _run() -> None:
