@@ -601,6 +601,7 @@ function threePictures(p, house, run) {
   const draw = (done) => {
     faces.hidden = !picked || picked.length === 3;
     chosen.hidden = !picked && !done;
+    chosen.className = done ? "" : "house-three";
     chosen.textContent = done || [0, 1, 2].map((i) => FACES[picked?.[i]] || "○").join(" ");
     go.textContent = !picked ? t(p.pictures ? "people.three.change" : "people.three.choose") : t(picked.length === 3 ? "people.three.save" : "people.three.again");
     go.className = picked?.length === 3 ? "house-yes" : "";
