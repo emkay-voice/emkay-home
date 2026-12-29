@@ -66,7 +66,10 @@ ALLOWED = [name for msg_type in ("recognizer_loop:utterance",
                                  "ovos.home.scene.activate",
                                  # who is at this Emkay: asked, said, and three pictures tapped
                                  # (ovos-people-plugin, which lets it speak for itself only)
-                                 "ovos.people.here.get", "ovos.people.here.set", "ovos.people.confirm")
+                                 "ovos.people.here.get", "ovos.people.here.set", "ovos.people.confirm",
+                                 # a badge in a corner of its screen, kept by a plugin in the house: who is
+                                 # here (ovos-people-plugin). Asked for, and tapped
+                                 "ovos.gui-web.badge.get", "ovos.gui-web.badge.tap")
            for name in both(msg_type)]
 
 

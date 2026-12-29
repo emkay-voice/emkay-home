@@ -40,6 +40,9 @@ class Bus:
         if name == "ovos.people.device.set":
             self.devices[d["device"]] = d.get("id")
             return {"ok": True}
+        if name == "ovos.people.pictures.set":
+            self.people[d["id"]]["pictures"] = bool(d["pictures"])
+            return {"ok": True}
         if name == "ovos.people.vouch":
             self.now[d["device"]] = (d["id"], 5)
             return {"ok": True}
@@ -180,6 +183,14 @@ def test_only_the_emkay_it_is_about_is_told(the_house, monkeypatch):
     for device in ("hive:2", "hive:9", "local"):
         people.tell(types.SimpleNamespace(msg_type="ovos.people.here.changed", data={"device": device, "name": "Emma"}))
     assert told == [(TABLET, "Emma", "ovos.people.here.changed")]
+
+
+def test_three_pictures_of_those_there_are(the_house):
+    people.put(name="Emma")
+    assert people.three("p1", ["cat", "boat", "cat"]) and people.everything()["people"][0]["pictures"] is True
+    for wrong in (["cat", "boat"], ["cat", "boat", "gun"], "cat", None, [1, 2, 3]):
+        assert not people.three("p1", wrong)
+    assert people.three("p1", []) and people.everything()["people"][0]["pictures"] is False
 
 
 def test_it_runs_without_the_plugin_and_the_home(the_house, monkeypatch):

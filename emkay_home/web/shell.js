@@ -574,6 +574,7 @@ function openPerson(p, house, back) {
   });
   page.append(form);
   if (p) {
+    page.append(threePictures(p, house, run));
     let sure = false;
     const away = Object.assign(el("button", "", t("people.remove")), { type: "button" });
     away.addEventListener("click", async () => {
@@ -583,6 +584,43 @@ function openPerson(p, house, back) {
     page.append(away, el("p", "hint", t("people.remove.hint")));
   }
   host.showPage(page, { id: `person:${p?.id ?? "new"}`, title: p?.name ?? t("people.add"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back });
+}
+
+/** The three pictures somebody shows that it is them with, on a screen they share. Chosen here, in order; never shown again. */
+function threePictures(p, house, run) {
+  const card = el("div", "card");
+  const lead = el("p", "hint", t("people.three.hint"));
+  const chosen = el("p", "house-three");
+  chosen.setAttribute("role", "status");
+  const faces = el("div", "house-faces");
+  faces.setAttribute("role", "group");
+  faces.setAttribute("aria-label", t("people.three"));
+  const go = Object.assign(el("button", ""), { type: "button" });
+  const none = Object.assign(el("button", "", t("people.three.none")), { type: "button" });
+  let picked = null;        // while they are being chosen
+  const draw = (done) => {
+    faces.hidden = !picked || picked.length === 3;
+    chosen.hidden = !picked && !done;
+    chosen.textContent = done || [0, 1, 2].map((i) => FACES[picked?.[i]] || "○").join(" ");
+    go.textContent = !picked ? t(p.pictures ? "people.three.change" : "people.three.choose") : t(picked.length === 3 ? "people.three.save" : "people.three.again");
+    go.className = picked?.length === 3 ? "house-yes" : "";
+    none.hidden = !p.pictures || !!picked;
+  };
+  for (const id of house.pictures) {
+    const b = Object.assign(el("button", "", FACES[id] || id), { type: "button" });
+    b.setAttribute("aria-label", id);
+    b.addEventListener("click", () => { if (picked?.length < 3) { picked.push(id); draw(); } });
+    faces.append(b);
+  }
+  go.addEventListener("click", async () => {
+    if (picked?.length !== 3) { picked = []; return draw(); }
+    if (!await run({ do: "pictures", pictures: picked })) return;
+    p.pictures = true; picked = null; draw(t("people.three.done"));
+  });
+  none.addEventListener("click", async () => { if (await run({ do: "pictures", pictures: [] })) { p.pictures = false; draw(); } });
+  draw();
+  card.append(el("h2", "", t("people.three")), lead, chosen, faces, go, none);
+  return card;
 }
 
 /** What kind of place it is, and whether its Emkays may know who is on the list. */

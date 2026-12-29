@@ -224,6 +224,13 @@ def put(person: str = "", name=None, manages=None, picture=None) -> bool:
     return _ok("ovos.people.set", **{k: v for k, v in data.items() if v is not None})
 
 
+def three(person: str, pictures) -> bool:
+    """The three pictures somebody shows that it is them with; none, and they have none."""
+    if not isinstance(pictures, list) or len(pictures) not in (0, 3) or any(p not in PICTURES for p in pictures):
+        return False
+    return _ok("ovos.people.pictures.set", id=person, pictures=pictures or None)
+
+
 def known(sources, do: str, person: str = "") -> bool:
     """Somebody the home knows: on the list (`add`), the one who is there already (`same`), or not to be asked about
     again (`no`)."""

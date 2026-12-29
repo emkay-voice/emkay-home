@@ -1011,6 +1011,7 @@ class People(Base):
         person, cid = str(b.get("person") or ""), str(b.get("emkay") or "")
         do = {"put": lambda: people.put(person, b.get("name"), b.get("manages"), b.get("picture")),
               "remove": lambda: people.remove(person),
+              "pictures": lambda: people.three(person, b.get("pictures")),
               "place": lambda: people.place(b.get("kind"), b.get("show")),
               "add": lambda: people.known(b.get("sources"), "add"),
               "same": lambda: people.known(b.get("sources"), "same", person),

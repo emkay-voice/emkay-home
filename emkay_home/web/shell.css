@@ -68,4 +68,5 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 .house-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; width: 100%; }
 #house .house-faces button { min-width: 0; height: 52px; padding: 0; font-size: 26px; line-height: 1; border-radius: 14px; }
 #house .house-faces button[aria-pressed="true"] { border-color: #22a7f0; background: #0f3a5c; }
-.house-hub .card[hidden], .house-hub p[hidden] { display: none; }
+.house-three { font-size: 28px; letter-spacing: 6px; }
+.house-hub .card[hidden], .house-hub p[hidden], .house-faces[hidden] { display: none; }
