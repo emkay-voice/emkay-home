@@ -37,7 +37,7 @@ emits:
     when: said once more, a moment after a skill said it, for when OCP missed it
     data: '{skill_id, again: true}'
   ovos.people.{name}:
-    when: 'the house page''s People, asking ovos-people-plugin: get, set, remove, device.set, vouch, here.get and here.set'
+    when: 'the house page''s People, asking ovos-people-plugin: get, set, remove, pictures.set, device.set, vouch, here.get and here.set'
     data: 'see ovos-people-plugin''s docs/bus.yaml'
   ovos.people.here.get:
     when: 'the house page''s People, and its list of Emkays: who is at this one now'

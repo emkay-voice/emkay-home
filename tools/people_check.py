@@ -48,6 +48,8 @@ do(do="put", name="Emma", picture="cat")
 emma = next(p["id"] for p in api("/api/people")["people"] if p["name"] == "Emma")
 assert "Emma" in ask("det er Emma nu").split("speak:")[-1], "nobody said hello to Emma"
 assert "speak:" in ask("hvad er klokken"), "the house answers no more, with somebody on the list"
+do(do="pictures", person=emma, pictures=["cat", "boat", "moon"])
+assert api("/api/people")["people"][0]["pictures"] is True, "Emma's three pictures aren't kept"
 now = api("/api/people")
 do(do="give", emkay=now["emkays"][0]["id"], person=emma)
 assert api("/api/people")["emkays"][0]["whose"] == emma
