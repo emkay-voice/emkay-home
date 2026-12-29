@@ -30,7 +30,7 @@ ovos-skill-documents
 ovos-skill-molbo
 ovos-skill-karaoke>=0.2.9
 ovos-skill-jamband>=0.3.6
-ovos-teacher-core>=0.1.0a59
+ovos-teacher-core>=0.1.0a61
 ovos-skill-exercise-coach
 ovos-skill-home>=0.1.0
 ovos-skill-network-scanner>=0.1.0

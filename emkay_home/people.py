@@ -253,8 +253,22 @@ def known(sources, do: str, person: str = "") -> bool:
     return True
 
 
-def remove(person: str) -> bool:
-    """Off the list. Somebody the home knows isn't offered again: they were just taken off."""
+def _called(name) -> str:
+    """A name as the teachers know a learner by it."""
+    return " ".join(str(name or "").lower().split())
+
+
+def remove(person: str, learned: bool = False) -> bool:
+    """Off the list. Somebody the home knows isn't offered again: they were just taken off. With `learned`, what the
+    teachers keep about them goes too – first, so that somebody still on the list can be asked about again when no
+    teacher answers. The teachers know a learner by name: with two of the same name it would be the other's too."""
+    if learned:
+        everybody = _ask("ovos.people.get").get("people") or []
+        name = next((_called(p["name"]) for p in everybody if p["id"] == person), "")
+        if not name or sum(_called(p["name"]) == name for p in everybody) > 1:
+            return False
+        if not _ask("ovos.teacher.learner.forget", {"name": name}, timeout=10).get("done"):
+            return False
     if not _ok("ovos.people.remove", id=person):
         return False
     st = _saved()

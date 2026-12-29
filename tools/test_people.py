@@ -193,6 +193,19 @@ def test_three_pictures_of_those_there_are(the_house):
     assert people.three("p1", []) and people.everything()["people"][0]["pictures"] is False
 
 
+def test_what_they_learned_goes_only_when_asked(the_house, monkeypatch):
+    asked, ask, answers = [], people._ask, {"done": True}
+    monkeypatch.setattr(people, "_ask", lambda name, data=None, timeout=4: (asked.append(data) or answers) if name == "ovos.teacher.learner.forget" else ask(name, data, timeout))
+    for name in ("Emma", "Emil", "emma", "Ida"):
+        people.put(name=name)
+    ids = {p["name"]: p["id"] for p in people.everything()["people"]}
+    assert people.remove(ids["Emil"]) and not asked
+    assert not people.remove(ids["Emma"], True) and not asked          # another Emma: hers would go too
+    assert people.remove(ids["emma"]) and people.remove(ids["Emma"], True) and asked == [{"name": "emma"}]
+    answers.clear()                                                    # no teacher answers: still on the list
+    assert not people.remove(ids["Ida"], True) and [p["name"] for p in people.everything()["people"]] == ["Ida"]
+
+
 def test_it_runs_without_the_plugin_and_the_home(the_house, monkeypatch):
     the_house.bus.connected_event.clear()          # ovos_core isn't up yet
     assert not people.everything()["running"]

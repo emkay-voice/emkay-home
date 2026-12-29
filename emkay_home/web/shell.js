@@ -575,13 +575,21 @@ function openPerson(p, house, back) {
   page.append(form);
   if (p) {
     page.append(threePictures(p, house, run));
+    // what the teachers keep is known by the name: with two of the same name it is the other's too
+    const plain = (s) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+    const shared = house.people.some((q) => q.id !== p.id && plain(q.name) === plain(p.name));
+    const learned = Object.assign(el("input"), { type: "checkbox" });
+    const too = el("label", "house-tick");
+    too.append(learned, el("span", "", t("people.remove.learned")));
     let sure = false;
     const away = Object.assign(el("button", "", t("people.remove")), { type: "button" });
     away.addEventListener("click", async () => {
       if (!sure) { sure = true; away.textContent = t("people.remove.sure", { name: mine.name }); return; }
-      if (await run({ do: "remove" })) back();
+      if (await run({ do: "remove", learned: learned.checked })) back();
     });
-    page.append(away, el("p", "hint", t("people.remove.hint")));
+    const hint = el("p", "hint", t(shared ? "people.remove.shared" : "people.remove.hint"));
+    learned.addEventListener("change", () => { hint.textContent = t(learned.checked ? "people.remove.gone" : "people.remove.hint"); sure = false; away.textContent = t("people.remove"); });
+    page.append(...(shared ? [] : [too]), hint, away);
   }
   host.showPage(page, { id: `person:${p?.id ?? "new"}`, title: p?.name ?? t("people.add"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back });
 }

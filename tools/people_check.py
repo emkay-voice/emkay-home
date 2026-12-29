@@ -53,7 +53,7 @@ assert api("/api/people")["people"][0]["pictures"] is True, "Emma's three pictur
 now = api("/api/people")
 do(do="give", emkay=now["emkays"][0]["id"], person=emma)
 assert api("/api/people")["emkays"][0]["whose"] == emma
-do(do="remove", person=emma)
+do(do="remove", person=emma, learned=True)       # the teachers answer, though they know no Emma
 now = api("/api/people")
 assert not now["people"] and not now["emkays"][0]["whose"], now
 print("the house knows its people")
