@@ -52,7 +52,7 @@ emits:
     when: 'the skills are loaded: asks what time it is, Model2Vec until it knows, so they are awake before somebody asks. No skill answers it'
     data: '{utterance, lang, exclude_pipeline}'
   mycroft.skills.train:
-    when: 'the same, first: Padatious says when it is done'
+    when: 'the same: Padatious says when it is done'
   mycroft.skills.is_ready:
     when: 'at start: whether the skills were there before us'
   ovos.teacher.pipeline.ping:

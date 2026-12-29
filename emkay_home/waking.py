@@ -1,12 +1,14 @@
 """The first question after a start is understood (#137).
 
-OpenVoiceOS says it is ready before it can match a sentence: Padatious compiles, and Model2Vec loads its model, the first
-time somebody asks. Until then the first question is answered by whoever takes what nobody understood.
+OpenVoiceOS says it is ready before it can match a sentence. Model2Vec loads its model the first time somebody asks, and
+Padatious goes on training for a minute or more. Until then a question is answered late, or by whoever takes what nobody
+understood.
 
-So the house asks first, when the skills are loaded. Padatious says itself when it is done (`mycroft.skills.trained`).
-Then everybody who only looks at the sentence is asked what time it is, and Model2Vec until it knows. Nobody answers:
-`intent.service.intent.get` only matches. `awake()` says that it is done, for the page *About Emkay Home* and for
-`/api/info`. It happens again each time OpenVoiceOS has started: after an update, or a new language.
+So the house asks first, when the skills are loaded: Model2Vec what time it is, until it knows. OpenVoiceOS' common skills
+are understood then, after some seconds. Then it waits for Padatious, which knows the rest and says itself when it is done
+(`mycroft.skills.trained`). Nobody answers: `intent.service.intent.get` only matches. `awake()` says that it is all done,
+for the page *About Emkay Home* and for `/api/info`. It happens again each time OpenVoiceOS has started: after an update,
+or a new language.
 """
 import json
 import logging
@@ -27,6 +29,7 @@ QUESTION = {
 LOOKS = ("ocp", "padatious", "adapt")
 M2V = "m2v"
 PATIENCE = 60       # seconds: without a skill that tells the time, Model2Vec would never know
+TRAINING = 600      # and for Padatious, which has much to do on a small machine
 _awake, _started = threading.Event(), threading.Event()
 
 
@@ -64,10 +67,6 @@ def wake(bus) -> None:
         return _ask(bus, "intent.service.intent.get", {"utterance": question, "lang": lang, "exclude_pipeline": others},
                     "intent.service.intent.reply", 30).get("intent")
 
-    _ask(bus, "mycroft.skills.train", {}, "mycroft.skills.trained", PATIENCE)
-    for stage in LOOKS:
-        if any(stage in p for p in pipeline):
-            match(stage)
     until = time.monotonic() + PATIENCE
     while any(M2V in p for p in pipeline) and not match(M2V):
         if _started.is_set():
@@ -76,6 +75,13 @@ def wake(bus) -> None:
             LOG.warning("Model2Vec doesn't know %r after %s seconds", question, PATIENCE)
             break
         time.sleep(1)
+    if not _ask(bus, "mycroft.skills.train", {}, "mycroft.skills.trained", TRAINING) and not _started.is_set():
+        LOG.warning("Padatious isn't done after %s seconds", TRAINING)
+    for stage in LOOKS:
+        if any(stage in p for p in pipeline):
+            match(stage)
+    if _started.is_set():
+        return
     _awake.set()
     LOG.info("the house understands what is asked, %.0f seconds after the skills were there", time.monotonic() - begun)
 

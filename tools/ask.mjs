@@ -53,7 +53,7 @@ const t = performance.now();
 for (;;) {
   const info = await fetch(`https://${link.host}:${link.port}/api/info`).then((r) => r.json()).catch(() => ({}));
   if (info.understands !== false) break;
-  if (performance.now() - t > 180e3) { console.log("the house doesn't say that it understands after 180 s"); process.exit(1); }
+  if (performance.now() - t > 420e3) { console.log("the house doesn't say that it understands after 420 s"); process.exit(1); }
   await new Promise((done) => setTimeout(done, 1000));
 }
 if (performance.now() - t > 1000) console.log(`the house understands after ${((performance.now() - t) / 1000).toFixed(0)} s`);

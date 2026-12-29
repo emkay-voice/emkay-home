@@ -48,7 +48,8 @@ def test_everybody_slow_is_asked_and_model2vec_until_it_knows(house):
     bus = Bus(2)
     waking.wake(bus)
     assert waking.awake()
-    assert bus.asked == ["train"] + [(p, "hvad er klokken", "da-dk") for p in (PIPELINE[1], PIPELINE[2], M2V, M2V, M2V)]
+    asked = [(p, "hvad er klokken", "da-dk") for p in (M2V, M2V, M2V, PIPELINE[1], PIPELINE[2])]
+    assert bus.asked == asked[:3] + ["train"] + asked[3:]
 
 
 def test_a_house_where_nobody_tells_the_time_is_awake_after_a_while(house, monkeypatch):
