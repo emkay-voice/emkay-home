@@ -1,5 +1,13 @@
 # What is new in Emkay Home
 
+## 2026.12.29
+
+- The control panel 0.0.1a124: a page can offer packages that go well with its own ([#171](https://github.com/emkay-voice/emkay-home/pull/171))
+- An Emkay's key doesn't install a package a page offers either (act-install) ([#170](https://github.com/emkay-voice/emkay-home/pull/170))
+- Where an Emkay thinks is one tap, when it is in the house ([#167](https://github.com/emkay-voice/emkay-home/pull/167))
+- People, wherever an Emkay thinks ([#166](https://github.com/emkay-voice/emkay-home/pull/166))
+- What is installed with pip in Emkay Terminal gets its page in the control panel, and the update page is shown ([#169](https://github.com/emkay-voice/emkay-home/pull/169))
+
 ## 2026.12.28
 
 - People: who uses the Emkays, whose each is, and who is at it now ([#165](https://github.com/emkay-voice/emkay-home/pull/165))
