@@ -412,6 +412,7 @@ One Emkay in the kitchen, and two children who both do maths with it. The house 
 - **Whose an Emkay is**, on its own page: everybody's, or somebody's own. And **who is at it now**: they say
   *"It's Emma now"*, which is taken as said, or you choose it there, which is taken as confirmed. It
   wears off after ten quiet minutes.
+- **Taken off the list**: what they learned stays with the teachers, unless you tick that it is to be deleted too.
 - **Three pictures** of their own, chosen on their page. Tapped in the right order on an Emkay everybody shares, they show that
   it really is them.
 - **Lessons kept aside**: somebody said they were Emma and answered her questions. It counts when you say it was her.

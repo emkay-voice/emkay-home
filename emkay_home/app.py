@@ -1010,7 +1010,7 @@ class People(Base):
         b, loop = self.body(), asyncio.get_running_loop()
         person, cid = str(b.get("person") or ""), str(b.get("emkay") or "")
         do = {"put": lambda: people.put(person, b.get("name"), b.get("manages"), b.get("picture")),
-              "remove": lambda: people.remove(person),
+              "remove": lambda: people.remove(person, b.get("learned") is True),
               "pictures": lambda: people.three(person, b.get("pictures")),
               "place": lambda: people.place(b.get("kind"), b.get("show")),
               "add": lambda: people.known(b.get("sources"), "add"),

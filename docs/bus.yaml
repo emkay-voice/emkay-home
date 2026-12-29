@@ -62,6 +62,9 @@ emits:
   ovos.teacher.{id}.aside.settle:
     when: 'somebody signed in to the house page says whose lesson it was'
     data: '{id, counts}'
+  ovos.teacher.learner.forget:
+    when: "somebody is taken off the list under People, and what the teachers keep about them is to go too"
+    data: '{name}'
 listens:
   gui.interaction:
     does: 'a tap on an Emkay''s screen, on to the skill in the house that showed it'
