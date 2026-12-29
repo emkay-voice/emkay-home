@@ -9,21 +9,26 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from emkay_home import settings, waking  # noqa: E402
 
-PIPELINE = ["ovos-converse-pipeline-plugin", "ovos-padatious-pipeline-plugin-high", "ovos-m2v-pipeline-high",
+PIPELINE = ["ovos-converse-pipeline-plugin", "ovos-ocp-pipeline-plugin-high", "ovos-padatious-pipeline-plugin-high", "ovos-m2v-pipeline-high",
             "ovos-fallback-pipeline-plugin-low"]
+M2V = "ovos-m2v-pipeline-high"
 
 
 class Bus:
-    """An intent service whose matchers understand nothing the first times."""
+    """An intent service where Model2Vec understands nothing the first times."""
 
     def __init__(self, sleepy):
-        self.sleepy, self.asked = dict(sleepy), []
+        self.sleepy, self.asked = sleepy, []
 
     def wait_for_response(self, message, answer, timeout):
-        stage = [p for p in PIPELINE if p not in message.data["exclude_pipeline"]]
+        if message.msg_type == "mycroft.skills.train":
+            self.asked.append("train")
+            return types.SimpleNamespace(data={})
+        [stage] = [p for p in PIPELINE if p not in message.data["exclude_pipeline"]]
         self.asked.append((stage, message.data["utterance"], message.data["lang"]))
-        self.sleepy[stage[0]] = left = self.sleepy.get(stage[0], 0) - 1
-        return types.SimpleNamespace(data={"intent": None if left >= 0 else {"intent_name": "what_time_is_it"}})
+        if stage == M2V:
+            self.sleepy -= 1
+        return types.SimpleNamespace(data={"intent": {"intent_name": "time"} if stage == M2V and self.sleepy < 0 else None})
 
 
 @pytest.fixture
@@ -38,25 +43,25 @@ def house(tmp_path, monkeypatch):
     return write
 
 
-def test_each_is_asked_by_itself_until_it_knows(house):
+def test_everybody_slow_is_asked_and_model2vec_until_it_knows(house):
     house(lang="da-dk", intents={"pipeline": PIPELINE})
-    bus = Bus({PIPELINE[1]: 1, PIPELINE[2]: 2})
+    bus = Bus(2)
     waking.wake(bus)
     assert waking.awake()
-    assert bus.asked == [([PIPELINE[1]], "hvad er klokken", "da-dk")] * 2 + [([PIPELINE[2]], "hvad er klokken", "da-dk")] * 3
+    assert bus.asked == ["train"] + [(p, "hvad er klokken", "da-dk") for p in (PIPELINE[1], PIPELINE[2], M2V, M2V, M2V)]
 
 
 def test_a_house_where_nobody_tells_the_time_is_awake_after_a_while(house, monkeypatch):
     house(lang="en-us", intents={"pipeline": PIPELINE})
     monkeypatch.setattr(waking, "PATIENCE", -1)
-    waking.wake(Bus({PIPELINE[1]: 99, PIPELINE[2]: 99}))
+    waking.wake(Bus(99))
     assert waking.awake()
 
 
 def test_started_again_meanwhile(house):
     house(lang="en-us", intents={"pipeline": PIPELINE})
     waking._started.set()
-    waking.wake(Bus({PIPELINE[1]: 1}))
+    waking.wake(Bus(1))
     assert not waking.awake()
 
 

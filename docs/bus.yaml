@@ -49,8 +49,10 @@ emits:
     when: 'the house page says whose an Emkay is, and when one was removed: it is nobody''s'
     data: '{device, id}'
   intent.service.intent.get:
-    when: 'the skills are loaded: asks Padatious and Model2Vec what time it is until they know, so they are awake before somebody asks. Nobody answers it'
+    when: 'the skills are loaded: asks what time it is, Model2Vec until it knows, so they are awake before somebody asks. No skill answers it'
     data: '{utterance, lang, exclude_pipeline}'
+  mycroft.skills.train:
+    when: 'the same, first: Padatious says when it is done'
   mycroft.skills.is_ready:
     when: 'at start: whether the skills were there before us'
   ovos.teacher.pipeline.ping:
@@ -69,6 +71,8 @@ listens:
     does: 'the answer to ovos.people.here.get, for the house page and for the Emkay that asked'
   intent.service.intent.reply:
     does: 'the answer to intent.service.intent.get'
+  mycroft.skills.trained:
+    does: 'Padatious is done, and the rest is asked'
   mycroft.skills.initialized:
     does: 'OpenVoiceOS has started: wakes what matches the sentences'
   mycroft.skills.is_ready.response:

@@ -3,9 +3,10 @@
 OpenVoiceOS says it is ready before it can match a sentence: Padatious compiles, and Model2Vec loads its model, the first
 time somebody asks. Until then the first question is answered by whoever takes what nobody understood.
 
-So the house asks first. When the skills are loaded, each of the two is asked what time it is, without anybody answering
-(`intent.service.intent.get` only matches), until it knows. `awake()` says that they do, for the page *About Emkay Home*
-and for `/api/info`. It happens again each time OpenVoiceOS has started: after an update, or a new language.
+So the house asks first, when the skills are loaded. Padatious says itself when it is done (`mycroft.skills.trained`).
+Then everybody who only looks at the sentence is asked what time it is, and Model2Vec until it knows. Nobody answers:
+`intent.service.intent.get` only matches. `awake()` says that it is done, for the page *About Emkay Home* and for
+`/api/info`. It happens again each time OpenVoiceOS has started: after an update, or a new language.
 """
 import json
 import logging
@@ -22,8 +23,10 @@ QUESTION = {
     "ca": "quina hora és", "gl": "que hora é", "eu": "zer ordu da", "fr": "quelle heure est-il", "it": "che ore sono",
     "nl": "hoe laat is het", "pt": "que horas são", "sv": "vad är klockan", "nb": "hva er klokka",
 }
-SLOW = ("padatious", "m2v")     # the stages of the pipeline that begin their work with the first question
-PATIENCE = 60                   # seconds for each: without a skill that tells the time it would never know
+#: the stages of the pipeline that begin their work with the first question. The others ask skills or a model, or talk
+LOOKS = ("ocp", "padatious", "adapt")
+M2V = "m2v"
+PATIENCE = 60       # seconds: without a skill that tells the time, Model2Vec would never know
 _awake, _started = threading.Event(), threading.Event()
 
 
@@ -50,23 +53,29 @@ def _ask(bus, msg_type: str, data: dict, answer: str, timeout: float) -> dict:
 
 
 def wake(bus) -> None:
-    """Ask each of them until it knows, or for as long as we have the patience."""
+    """Everything that is slow the first time, once before anybody asks."""
     conf = _conf()
     lang = conf.get("lang") or "en-us"
     pipeline = [str(p) for p in (conf.get("intents") or {}).get("pipeline") or []]
     question, begun = QUESTION.get(lang[:2].lower(), QUESTION["en"]), time.monotonic()
-    for slow in SLOW:
-        if not any(slow in p for p in pipeline):
-            continue
-        data = {"utterance": question, "lang": lang, "exclude_pipeline": [p for p in pipeline if slow not in p]}
-        until = time.monotonic() + PATIENCE
-        while not _ask(bus, "intent.service.intent.get", data, "intent.service.intent.reply", 20).get("intent"):
-            if _started.is_set():
-                return              # started once more meanwhile
-            if time.monotonic() > until:
-                LOG.warning("%s doesn't know %r after %s seconds", slow, question, PATIENCE)
-                break
-            time.sleep(1)
+
+    def match(*stages):
+        others = [p for p in pipeline if not any(s in p for s in stages)]
+        return _ask(bus, "intent.service.intent.get", {"utterance": question, "lang": lang, "exclude_pipeline": others},
+                    "intent.service.intent.reply", 30).get("intent")
+
+    _ask(bus, "mycroft.skills.train", {}, "mycroft.skills.trained", PATIENCE)
+    for stage in LOOKS:
+        if any(stage in p for p in pipeline):
+            match(stage)
+    until = time.monotonic() + PATIENCE
+    while any(M2V in p for p in pipeline) and not match(M2V):
+        if _started.is_set():
+            return                  # started once more meanwhile
+        if time.monotonic() > until:
+            LOG.warning("Model2Vec doesn't know %r after %s seconds", question, PATIENCE)
+            break
+        time.sleep(1)
     _awake.set()
     LOG.info("the house understands what is asked, %.0f seconds after the skills were there", time.monotonic() - begun)
 
