@@ -118,6 +118,8 @@ def request_restart(container):
 
 def restart_ovos():
     """ovos_core loads a new language's skills only when it starts."""
+    from . import waking
+    waking.asleep()
     request_restart("ovos_core")
 
 

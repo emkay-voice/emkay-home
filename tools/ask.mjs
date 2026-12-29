@@ -1,12 +1,13 @@
 // Ask the house a question the way a paired Emkay does, and print the answer.
 //
-//   node tools/ask.mjs pairing.json "what time is it"
+//   node tools/ask.mjs pairing.json "what time is it" [seconds] [what the answer should say, a pattern]
 //
 // pairing.json is what tools/smoke.py prints ({"link": {...}, "ca": ...}).
 // Uses Emkay's own HiveMind client (web/brains/hivemind.js, fetched from
 // emkay-voice/emkay) over wss://<house>/hivemind. Run it with
 // NODE_EXTRA_CA_CERTS=<the house's certificate> so Node trusts the house.
-// Exits 0 when the house answers (a "speak"), 1 when it doesn't in time.
+// Waits until the house says that it understands (/api/info). Exits 0 when it
+// answers (a "speak") what it should, 1 when it doesn't in time.
 // Says how long the house took – from the question to its answer, which is
 // the house's part of a turn (Emkay adds hearing and speaking, or the house
 // does with speech in it: tools/speak.py).
@@ -16,7 +17,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const [file, question = "what time is it", seconds = "90"] = process.argv.slice(2);
+const [file, question = "what time is it", seconds = "90", should = ""] = process.argv.slice(2);
 const pairing = JSON.parse(readFileSync(file, "utf8"));
 const { link } = pairing;
 // the house knows an Emkay by its key from the first time on: kept with the pairing, as an Emkay does
@@ -47,6 +48,16 @@ writeFileSync(join(dir, "package.json"), JSON.stringify({ type: "module", depend
 execSync("npm install --silent --no-audit --no-fund", { cwd: dir, stdio: "inherit" });
 const { HiveMindClient } = await import(mod);
 
+// just started, it may not understand yet; a house from before it could tell is asked at once
+const t = performance.now();
+for (;;) {
+  const info = await fetch(`https://${link.host}:${link.port}/api/info`).then((r) => r.json()).catch(() => ({}));
+  if (info.understands !== false) break;
+  if (performance.now() - t > 180e3) { console.log("the house doesn't say that it understands after 180 s"); process.exit(1); }
+  await new Promise((done) => setTimeout(done, 1000));
+}
+if (performance.now() - t > 1000) console.log(`the house understands after ${((performance.now() - t) / 1000).toFixed(0)} s`);
+
 const hm = new HiveMindClient({ ...link, lang: link.lang || "en-us" });
 const t0 = performance.now();
 await hm.connect();
@@ -63,4 +74,6 @@ await hm.emit("recognizer_loop:utterance", { utterances: [question], lang: link.
 console.log(`asked: ${question}`);
 const answer = await Promise.race([said, new Promise((r) => setTimeout(() => r(null), +seconds * 1000))]);
 console.log(answer ? `speak: ${answer}  (answered in ${secs(t1)} s)` : `no answer in ${seconds} s`);
-process.exit(answer ? 0 : 1);
+const right = answer && new RegExp(should, "i").test(answer);
+if (answer && !right) console.log(`that is no answer to it: it should say ${should}`);
+process.exit(right ? 0 : 1);

@@ -49,7 +49,7 @@ jobs:
       - name: Ask the house
         run: |
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
-          node tools/ask.mjs pairing.json "what time is it" 120
+          node tools/ask.mjs pairing.json "what time is it" 120 "morning|afternoon|evening|night|noon"
       - name: Emkay Terminal in the house
         run: |
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
@@ -134,7 +134,7 @@ jobs:
           ip="$(hostname -I | awk '{print $1}')"
           python3 tools/app_update_check.py "$ip" pairing.json ${{ matrix.from == 'latest' && '--by-hand ovos-skill-moviemaster' || '' }}
           export NODE_EXTRA_CA_CERTS="$(python3 -c "import json;print(json.load(open('pairing.json'))['ca'])")"
-          node tools/ask.mjs pairing.json "what time is it" 120
+          node tools/ask.mjs pairing.json "what time is it" 120 "morning|afternoon|evening|night|noon"
           node tools/terminal.mjs "$ip" --https 8443
       - if: always()
         run: docker logs addon > addon.log 2>&1; tail -150 addon.log

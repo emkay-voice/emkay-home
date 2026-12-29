@@ -594,7 +594,7 @@ def emkay_update() -> dict:
 def about_status() -> dict:
     from importlib import metadata
 
-    from . import about, image
+    from . import about, image, waking
     there = image.status()
     try:
         the_home = metadata.version("ovos-PHAL-plugin-home")
@@ -603,7 +603,7 @@ def about_status() -> dict:
     skills_there = terminal.ask("skillmanager.list", answer="mycroft.skills.list")
     return {"version": about.version(), "newer": not there["image"] and about.newer(), "newer_app": about.app()["newer"],
             "newer_image": bool(there.get("can_update")), "home": the_home,
-            "ovos": "ready" if skills_there else "waiting", "skills": len(skills_there or {}),
+            "ovos": "ready" if skills_there and waking.awake() else "waiting", "skills": len(skills_there or {}),
             "speech": "speech_house" if speech.current()["where"] == "house" else "speech_devices"}
 
 
