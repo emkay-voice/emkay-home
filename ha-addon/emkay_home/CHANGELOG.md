@@ -1,5 +1,11 @@
 # What is new in Emkay Home
 
+## 2026.12.30
+
+- People: what the teachers keep about somebody can go with them ([#174](https://github.com/emkay-voice/emkay-home/pull/174))
+- People: three pictures of their own ([#173](https://github.com/emkay-voice/emkay-home/pull/173))
+- The first question after a start is understood ([#172](https://github.com/emkay-voice/emkay-home/pull/172))
+
 ## 2026.12.29
 
 - The control panel 0.0.1a124: a page can offer packages that go well with its own ([#171](https://github.com/emkay-voice/emkay-home/pull/171))
