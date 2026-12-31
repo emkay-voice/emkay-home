@@ -35,6 +35,8 @@ class Bus:
             i = d.get("id") or f"p{len(self.people) + 1}"
             self.people.setdefault(i, {}).update({k: v for k, v in d.items() if k != "id"})
             return {"ok": True, "id": i}
+        if name == "ovos.people.approve":
+            return {"ok": self.people.get(d["id"], {}).pop("waiting", None) is True}
         if name == "ovos.people.remove":
             return {"ok": self.people.pop(d["id"], None) is not None}
         if name == "ovos.people.device.set":
@@ -128,14 +130,43 @@ def test_no_voices_and_faces_in_a_cloud_house(the_house, monkeypatch):
     assert people._conf()["utterance_transformers"]["ovos-people-plugin"] == {"verifiers": {"cards": "proved"}, "minutes": 5}
 
 
-def test_the_kind_of_place_moves_the_switch_and_only_then_restarts(the_house):
+def test_the_kind_of_place_moves_the_switches_and_only_then_restarts(the_house):
     the_house.conf.write_text((house.PROFILE / "mycroft.conf").read_text())
-    assert people.everything()["kind"] == "home" and people.shown()
-    assert people.place("school") and not the_house.restarts
-    assert people.place("company") and not people.shown() and the_house.restarts == [1]
+    now = people.everything()
+    assert (now["kind"], now["show"], now["new"], now["age"]) == ("home", True, "ask", True)
+    assert people.place("school") and people.newcomers() == ("approve", True) and the_house.restarts == [1]
+    own = people._conf()["utterance_transformers"]["ovos-people-plugin"]
+    assert own == {"new_people": "approve", "ask_age": True} or own == {"new_people": "approve"}
+    assert people.place("company") and not people.shown() and people.newcomers() == ("off", False) and the_house.restarts == [1, 1]
     assert people.place(show=True) and people.shown() and people.everything()["kind"] == "company"
-    assert people.place("company") and people.shown()       # the same again leaves the switch alone
-    assert not people.place("castle")
+    assert people.place("company") and people.shown()       # the same again leaves the switches alone
+    assert not people.place("castle") and not people.place(new="maybe")
+    assert len(the_house.restarts) == 3
+
+
+def test_somebody_new_is_set_on_its_own(the_house):
+    the_house.conf.write_text((house.PROFILE / "mycroft.conf").read_text())
+    assert people.place(new="approve") and people.newcomers() == ("approve", True) and the_house.restarts == [1]
+    assert people.place(age=False) and people.newcomers() == ("approve", False) and the_house.restarts == [1, 1]
+    assert people.place(new="approve", age=False) and the_house.restarts == [1, 1]     # nothing changed
+    assert people.everything()["kind"] == "home"
+
+
+def test_somebody_who_said_hello_waits_for_a_yes(the_house):
+    the_house.bus.people["p9"] = {"name": "Peter", "age": 9, "added": "self", "waiting": True}
+    peter = people.everything()["people"][0]
+    assert peter["waiting"] and peter["added"] == "self" and peter["age"] == 9
+    assert people.approve("p9") and "waiting" not in the_house.bus.people["p9"] and not people.approve("p9")
+    assert not people.approve("")
+
+
+def test_a_year_of_birth(the_house):
+    year = people.time.localtime().tm_year
+    assert people.put(name="Emma", born=year - 9) and the_house.bus.people["p1"]["born"] == year - 9
+    assert people.put("p1", born="") and the_house.bus.people["p1"]["born"] == year - 9      # can't be taken away
+    for wrong in (year + 1, year - 121, "2017", True, 2017.0):
+        assert not people.put("p1", born=wrong)
+    assert people.put("p1", born=year - 120)
 
 
 def test_whose_an_emkay_is_and_who_is_at_it(the_house):

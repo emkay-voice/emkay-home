@@ -404,11 +404,15 @@ One Emkay in the kitchen, and two children who both do maths with it. The house 
 [ovos-people-plugin](https://github.com/emkay-voice/ovos-people-plugin), in its own OpenVoiceOS; the page
 *People* (under *Emkays*) is where you say who there is:
 
-- **The list**: a name, a picture, and whether they look after the place – a parent, a teacher, the office.
+- **The list**: a name, a year of birth, a picture, and whether they look after the place – a parent, a teacher, the office.
   Those Home Assistant, Homey or Hubitat know are offered. You say yes, and whether it is the Emma who
   is there already, as there can be two.
-- **What kind of place it is**: a home, a school, a company, or open to everybody. It chooses the words, and
-  whether the Emkays may know who is on the list, so a visitor in the meeting room doesn't see everybody's names.
+- **Somebody new** says *"Hi, I'm Peter"* to an Emkay. The list shows his age and that he added himself. In a school
+  he waits at the top of the page until you say *Yes* or *Delete*.
+- **What kind of place it is**: a home, a school, a company, or open to everybody. It chooses the words,
+  whether the Emkays may know who is on the list, so a visitor in the meeting room doesn't see everybody's names,
+  and whether somebody new is remembered, waits for a yes, or isn't met at all – and if they are asked how old they
+  are. Each can be changed on its own; they are ovos-people-plugin's `show_people`, `new_people` and `ask_age`.
 - **Whose an Emkay is**, on its own page: everybody's, or somebody's own. And **who is at it now**: they say
   *"It's Emma now"*, which is taken as said, or you choose it there, which is taken as confirmed. It
   wears off after ten quiet minutes.
