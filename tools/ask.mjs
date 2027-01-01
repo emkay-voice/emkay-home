@@ -7,7 +7,9 @@
 // emkay-voice/emkay) over wss://<house>/hivemind. Run it with
 // NODE_EXTRA_CA_CERTS=<the house's certificate> so Node trusts the house.
 // Waits until the house says that it understands (/api/info). Exits 0 when it
-// answers (a "speak") what it should, 1 when it doesn't in time.
+// answers (a "speak") what it should, 1 when it doesn't in time. A wrong answer
+// is asked again while there is time: just after a start, padatious may still
+// be compiling, and another skill takes the question.
 // Says how long the house took – from the question to its answer, which is
 // the house's part of a turn (Emkay adds hearing and speaking, or the house
 // does with speech in it: tools/speak.py).
@@ -63,17 +65,31 @@ const t0 = performance.now();
 await hm.connect();
 const secs = (t) => ((performance.now() - t) / 1000).toFixed(2);
 console.log(`connected to ${link.host}:${link.port}${link.path} as node ${hm.nodeId} in ${secs(t0)} s`);
-const said = new Promise((resolve) => hm.addEventListener("message", (e) => {
+// one answer at a time: each question waits for the next "speak"
+let heard = null;
+hm.addEventListener("message", (e) => {
   const m = e.message;
   // hivemind-core 5 / ovos-core say it as ovos.utterance.speak, 4 as speak
-  if ((m.type === "speak" || m.type === "ovos.utterance.speak") && m.data?.utterance) resolve(m.data.utterance);
+  if ((m.type === "speak" || m.type === "ovos.utterance.speak") && m.data?.utterance) heard?.(m.data.utterance);
   else console.log(`  ← ${m.type}`);
-}));
-const t1 = performance.now();
-await hm.emit("recognizer_loop:utterance", { utterances: [question], lang: link.lang || "en-us" });
-console.log(`asked: ${question}`);
-const answer = await Promise.race([said, new Promise((r) => setTimeout(() => r(null), +seconds * 1000))]);
-console.log(answer ? `speak: ${answer}  (answered in ${secs(t1)} s)` : `no answer in ${seconds} s`);
-const right = answer && new RegExp(should, "i").test(answer);
-if (answer && !right) console.log(`that is no answer to it: it should say ${should}`);
-process.exit(right ? 0 : 1);
+});
+async function ask(left) {
+  const said = new Promise((resolve) => { heard = resolve; });
+  const t1 = performance.now();
+  await hm.emit("recognizer_loop:utterance", { utterances: [question], lang: link.lang || "en-us" });
+  console.log(`asked: ${question}`);
+  const answer = await Promise.race([said, new Promise((r) => setTimeout(() => r(null), left))]);
+  console.log(answer ? `speak: ${answer}  (answered in ${secs(t1)} s)` : `no answer in ${(left / 1000).toFixed(0)} s`);
+  return answer;
+}
+// Just after a start, padatious answers from what it had compiled before while it compiles the rest
+// ("serving last compiled state"): another skill may take the question. Asked again, as long as there is time
+const end = performance.now() + +seconds * 1000;
+for (;;) {
+  const answer = await ask(end - performance.now());
+  if (answer && new RegExp(should, "i").test(answer)) process.exit(0);
+  if (answer) console.log(`that is no answer to it: it should say ${should}`);
+  if (!answer || !should || end - performance.now() < 15e3) process.exit(1);
+  await new Promise((done) => setTimeout(done, 5000));
+  console.log("asked again");
+}

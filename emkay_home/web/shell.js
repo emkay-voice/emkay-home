@@ -464,8 +464,10 @@ const FACES = { cat: "🐱", dog: "🐶", fox: "🦊", bear: "🐻", rabbit: "�
 const PEOPLE = `data:image/svg+xml;base64,${btoa("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='4'/><path d='M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1'/><path d='M16 4.3a4 4 0 0 1 0 7.4M18 14.4a6 6 0 0 1 4 5.6v1'/></svg>")}`;      // the panel has none
 const peopleNow = () => api("/api/people").catch(() => null);
 const doPeople = (body) => api("/api/people", body).then((r) => !!r.ok).catch(() => false);
-/** The line under a person: looks after the place, and the Emkays that are theirs. */
-const personLine = (p, house) => [p.manages ? t("people.manages") : "", ...house.emkays.filter((e) => e.whose === p.id).map((e) => e.name)].filter(Boolean).join(" · ");
+/** How old somebody is, and whether they added themselves ("Hi, I'm Peter"). */
+const personAbout = (p) => [p.age != null ? t("people.age", { age: p.age }) : "", p.added === "self" ? t("people.self") : ""];
+/** The line under a person: looks after the place, how old, and the Emkays that are theirs. */
+const personLine = (p, house) => [p.manages ? t("people.manages") : "", ...personAbout(p), ...house.emkays.filter((e) => e.whose === p.id).map((e) => e.name)].filter(Boolean).join(" · ");
 
 async function openPeople() {
   const back = () => void openEmkays();
@@ -481,6 +483,11 @@ async function openPeople() {
     lead.textContent = w("emkay-home.err.failed") || t("store.no_answer");
   };
   const asks = () => [
+    ...(now?.people ?? []).filter((p) => p.waiting).map((p) => askCard({
+      title: t("people.waiting", { name: p.name }),
+      text: personAbout(p).filter(Boolean).join(" · "),
+      buttons: [[t("people.waiting.yes"), act({ do: "approve", person: p.id })], [t("people.waiting.no"), act({ do: "remove", person: p.id })]],
+    })),
     ...(now?.known ?? []).map((p) => askCard({
       title: t("people.known", { hub: p.hub, name: p.name }),
       buttons: p.same
@@ -500,7 +507,7 @@ async function openPeople() {
     lead.textContent = !now ? t("store.no_answer") : !now.running ? t("people.starting") : [t("people.lead"), now.cloud ? t("people.cloud") : ""].filter(Boolean).join(" ");
     const all = !now?.running ? [] : [
       { id: "person-new", label: t("people.add"), icon: "/static/nav/more.svg", open: (b) => openPerson(null, now, b) },
-      ...now.people.map((p) => ({ id: `person-${p.id}`, label: p.name, face: FACES[p.picture] || p.name.charAt(0).toUpperCase(), line: personLine(p, now), group: t(`people.group.${now.kind}`), open: (b) => openPerson(p, now, b) })),
+      ...now.people.filter((p) => !p.waiting).map((p) => ({ id: `person-${p.id}`, label: p.name, face: FACES[p.picture] || p.name.charAt(0).toUpperCase(), line: personLine(p, now), group: t(`people.group.${now.kind}`), open: (b) => openPerson(p, now, b) })),
       { id: "people-place", label: t("people.kind"), icon: "/static/nav/home.svg", line: t(`people.kind.${now.kind}`), group: t("people.place"), open: (b) => openPlace(now, b) },
     ];
     asked.replaceChildren(...asks());
@@ -548,6 +555,21 @@ function openPerson(p, house, back) {
     }
   });
   label.append(name);
+  // the year of birth, so the age is still right next year; empty is not known
+  mine.born = p?.age != null ? house.year - p.age : "";
+  const bornLabel = el("label", "", t("people.born"));
+  const born = Object.assign(el("input"), { type: "number", min: house.year - house.oldest, max: house.year, step: 1, inputMode: "numeric", placeholder: t("people.born.none"), value: mine.born });
+  const old = el("p", "hint");
+  const age = () => { old.textContent = mine.born === "" ? t("people.born.hint") : t("people.age", { age: house.year - mine.born }); };
+  born.addEventListener("change", async () => {
+    const year = born.value.trim() === "" ? "" : Number(born.value);
+    // a year once given can be changed, not taken away
+    if ((year === "" && p && mine.born !== "") || (year !== "" && !(Number.isInteger(year) && year >= house.year - house.oldest && year <= house.year))) { born.value = mine.born; return; }
+    if (year !== mine.born && await set({ born: year })) age();
+    else born.value = mine.born;
+  });
+  bornLabel.append(born);
+  age();
   const pictures = el("div", "house-faces");
   pictures.setAttribute("role", "group");
   pictures.setAttribute("aria-label", t("people.picture"));
@@ -563,7 +585,8 @@ function openPerson(p, house, back) {
   const manages = Object.assign(el("input"), { type: "checkbox", checked: mine.manages });
   manages.addEventListener("change", () => void set({ manages: manages.checked }));
   tick.append(manages, el("span", "", t("people.manages")));
-  form.append(label, el("span", "", t("people.picture")), pictures, tick, el("p", "hint", t("people.manages.hint")));
+  if (p?.added === "self") form.append(el("p", "hint", t(p.waiting ? "people.self.waiting" : "people.self.hint")));
+  form.append(label, bornLabel, old, el("span", "", t("people.picture")), pictures, tick, el("p", "hint", t("people.manages.hint")));
   if (!p) form.append(Object.assign(el("button", "house-yes", t("people.add.go")), { type: "submit" }));
   form.append(msg);
   form.addEventListener("submit", async (e) => {
@@ -643,24 +666,40 @@ function openPlace(house, back) {
   kind.append(...house.kinds.map((k) => new Option(t(`people.kind.${k}`), k)));
   const tick = el("label", "house-tick");
   const show = Object.assign(el("input"), { type: "checkbox" });
-  const draw = () => { kind.value = house.kind; show.checked = house.show; };
+  // somebody new, who says "Hi, I'm Peter"
+  const newLabel = el("label", "", t("people.new"));
+  const fresh = el("select");
+  fresh.append(...house.news.map((n) => new Option(t(`people.new.${n}`), n)));
+  const freshHint = el("p", "hint");
+  const ageTick = el("label", "house-tick");
+  const age = Object.assign(el("input"), { type: "checkbox" });
+  const all = [kind, show, fresh, age];
+  const draw = () => {
+    kind.value = house.kind; show.checked = house.show; fresh.value = house.new; age.checked = house.age;
+    freshHint.textContent = t(`people.new.${house.new}.hint`);
+    ageTick.hidden = house.new === "off";
+  };
   const run = async (body) => {
-    const was = house.show;
-    kind.disabled = show.disabled = true;
+    const was = [house.show, house.new, house.age].join();
+    for (const x of all) x.disabled = true;
     const ok = await doPeople({ do: "place", ...body });
     house = (await peopleNow()) ?? house;
-    kind.disabled = show.disabled = false;
+    for (const x of all) x.disabled = false;
     msg.className = ok ? "cp-msg" : "cp-msg bad";
-    msg.textContent = !ok ? w("emkay-home.err.failed") || t("store.no_answer") : house.show !== was ? t("people.wait") : "";
+    msg.textContent = !ok ? w("emkay-home.err.failed") || t("store.no_answer") : [house.show, house.new, house.age].join() !== was ? t("people.wait") : "";
     msg.hidden = !msg.textContent;
     draw();
   };
   kind.addEventListener("change", () => void run({ kind: kind.value }));
   show.addEventListener("change", () => void run({ show: show.checked }));
+  fresh.addEventListener("change", () => void run({ new: fresh.value }));
+  age.addEventListener("change", () => void run({ age: age.checked }));
   label.append(kind);
   tick.append(show, el("span", "", t("people.show")));
+  newLabel.append(fresh);
+  ageTick.append(age, el("span", "", t("people.new.age")));
   draw();
-  card.append(label, tick, el("p", "hint", t("people.show.hint")), msg);
+  card.append(label, tick, el("p", "hint", t("people.show.hint")), newLabel, freshHint, ageTick, msg);
   page.append(card);
   host.showPage(page, { id: "house-place", title: t("people.place"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back });
 }

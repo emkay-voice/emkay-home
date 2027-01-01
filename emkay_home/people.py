@@ -13,19 +13,26 @@ sure that is, over whatever the Emkay says about itself. Here is only what the h
 A person is not an Emkay: one can have none, or three. An Emkay that thinks for itself borrows the list (peers.py, as
 `ovos.people.house`), understands "it's Emma now" by itself, and tells the house who is there.
 
+Somebody who said "Hi, I'm Peter" in a school waits on the page for a yes; whether that is asked at all, and how old
+they are, is the plugin's setting in mycroft.conf, set by the kind of place and changed on its own page.
+
     DATA/people.json {"kind": "home", "from": {source: person id}, "not": [source]}
 """
 import json
 import logging
 import threading
+import time
 
 from . import emkays, hive, home, house, kept, settings
 
 LOG = logging.getLogger("emkay-home")
 FILE = settings.DATA / "people.json"
 PLUGIN, PIPELINE = "ovos-people-plugin", "ovos-people-pipeline-plugin"
-#: a kind of place, and whether an Emkay there may be told who is on the list
-KINDS = {"home": True, "school": True, "company": False, "open": False}
+#: a kind of place: whether an Emkay there may be told who is on the list, whether somebody new is met ("Hi, I'm
+#: Peter") and has to wait for a yes, and whether they are asked how old they are
+KINDS = {"home": (True, "ask", True), "school": (True, "approve", True), "company": (False, "off", False), "open": (False, "off", False)}
+NEW = ("ask", "approve", "off")
+OLDEST = 120        # years: the plugin takes no year of birth before that
 #: a person's picture, by name: each screen draws it its own way
 PICTURES = ("cat", "dog", "fox", "bear", "rabbit", "owl", "fish", "frog", "flower", "tree", "sun", "moon", "star", "boat", "ball", "book")
 #: what the plugin says about one Emkay, that its screen wants to know
@@ -50,7 +57,7 @@ def there() -> bool:
     return PLUGIN in {kept.name_of(ln) for ln in (lst.read_text().splitlines() if lst.exists() else [])}
 
 
-def ensure(show=None) -> bool:
+def ensure(show=None, new=None, age=None) -> bool:
     """The plugin turned on, first in the pipeline. In a cloud house nobody is known by voice or face: those would
     leave the house. True if anything changed; ovos_core reads it when it starts, so it is started again."""
     if not there():
@@ -60,6 +67,10 @@ def ensure(show=None) -> bool:
     own = conf.setdefault("utterance_transformers", {}).setdefault(PLUGIN, {})
     if show is not None:
         own["show_people"] = bool(show)
+    if new is not None:
+        own["new_people"] = new
+    if age is not None:
+        own["ask_age"] = bool(age)
     if settings.CLOUD and own.get("verifiers"):
         own["verifiers"] = {k: v for k, v in own["verifiers"].items() if v != "seen"}
     pipeline = (conf.get("intents") or {}).get("pipeline")
@@ -72,12 +83,23 @@ def ensure(show=None) -> bool:
     return True
 
 
+def _own() -> dict:
+    """The plugin's settings, as the house's OpenVoiceOS has them."""
+    try:
+        return (_conf().get("utterance_transformers") or {}).get(PLUGIN) or {}
+    except ValueError:
+        return {}
+
+
 def shown() -> bool:
     """May an Emkay be told who is on the list?"""
-    try:
-        return bool(((_conf().get("utterance_transformers") or {}).get(PLUGIN) or {}).get("show_people", True))
-    except ValueError:
-        return True
+    return bool(_own().get("show_people", True))
+
+
+def newcomers() -> tuple:
+    """Is somebody new met, and must they wait for a yes – and are they asked how old they are?"""
+    own = _own()
+    return (own.get("new_people") if own.get("new_people") in NEW else "ask"), bool(own.get("ask_age", True))
 
 
 # --- what the house itself keeps ------------------------------------------------
@@ -95,17 +117,26 @@ def _save(st: dict) -> None:
     kept.write(FILE, json.dumps(st))
 
 
-def place(kind=None, show=None) -> bool:
-    """What kind of place it is; the switch goes where that kind starts. Or only the switch."""
+def place(kind=None, show=None, new=None, age=None) -> bool:
+    """What kind of place it is; the switches go where that kind starts. Or only the switches."""
+    if new is not None and new not in NEW:
+        return False
     if kind is not None:
         if kind not in KINDS:
             return False
         st = _saved()
-        if show is None and kind != st["kind"]:
-            show = KINDS[kind]
+        if kind != st["kind"]:
+            first = KINDS[kind]
+            show = first[0] if show is None else show
+            new = first[1] if new is None else new
+            age = first[2] if age is None else age
         _save({**st, "kind": kind})
-    if show is not None and bool(show) != shown():
-        ensure(show)
+    was_new, was_age = newcomers()
+    show = None if show is None or bool(show) == shown() else show
+    new = None if new is None or new == was_new else new
+    age = None if age is None or bool(age) == was_age else age
+    if show is not None or new is not None or age is not None:
+        ensure(show, new, age)
     return True
 
 
@@ -210,18 +241,31 @@ def everything(lang: str = "en-us") -> dict:
             here = _ask("ovos.people.here.get", {"device": device}) if people and e["here"] else {}
             now.append({"id": e["id"], "name": e["name"], "whose": whose.get(device) or "",
                         "now": here.get("id") or "", "level": here.get("level") or 0})
+    new, age = newcomers()
     return {"running": bool(got.get("ok")), "kind": st["kind"], "kinds": list(KINDS), "show": shown(), "cloud": settings.CLOUD,
+            "new": new, "news": list(NEW), "age": age, "year": time.localtime().tm_year, "oldest": OLDEST,
             "pictures": list(PICTURES), "people": sorted(people, key=lambda p: p["name"].casefold()), "emkays": now,
             "known": _known(st, people) if got.get("ok") else [], "aside": _aside(all_, lang)}
 
 
-def put(person: str = "", name=None, manages=None, picture=None) -> bool:
-    """Somebody new, or changed."""
+def put(person: str = "", name=None, manages=None, picture=None, born=None) -> bool:
+    """Somebody new, or changed. `born` is a year; "" is not known, and leaves one already given as it is: the plugin
+    can't take a year away again."""
     name = " ".join(str(name).split())[:40] if name is not None else None
     if picture and picture not in PICTURES:
         return False
-    data = {"id": person or None, "name": name, "manages": manages if isinstance(manages, bool) else None, "picture": picture}
+    born = None if born == "" else born
+    year = time.localtime().tm_year
+    if born is not None and (isinstance(born, bool) or not isinstance(born, int) or not year - OLDEST <= born <= year):
+        return False
+    data = {"id": person or None, "name": name, "manages": manages if isinstance(manages, bool) else None, "picture": picture,
+            "born": born}
     return _ok("ovos.people.set", **{k: v for k, v in data.items() if v is not None})
+
+
+def approve(person: str) -> bool:
+    """Yes to somebody who said "Hi, I'm Peter" and is waiting for it."""
+    return bool(person) and _ok("ovos.people.approve", id=person)
 
 
 def three(person: str, pictures) -> bool:
