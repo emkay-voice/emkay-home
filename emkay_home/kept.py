@@ -31,6 +31,7 @@ looked through beforehand (Core.look_through_store): what wouldn't fit isn't sho
     emkay-move-in/    another house's part of OVOS, to be put in place at the next start (move.py)
     emkay-here.json   {name: {"name", "version", "ids", "summary", "folder"}}: the skills that are installed
 """
+import importlib
 import json
 import logging
 import os
@@ -41,6 +42,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from importlib import metadata
 from pathlib import Path
 
 LOG = logging.getLogger("emkay-kept")
@@ -175,11 +177,36 @@ def seed(folder) -> None:
 
 # --- in ovos_core --------------------------------------------------------------------
 
-def installed() -> dict:
-    """{name: {"name", "version", "plugin", "needs", "url", "ids", "summary"}} of every package here."""
-    from importlib import metadata
+def stamp(paths) -> tuple:
+    """When each folder of packages was last changed, and each package in it: an install or a removal
+    changes the folder, and one done in place changes the package's .dist-info."""
+    out = []
+    for folder in paths:
+        try:
+            out.append((folder, os.stat(folder or ".").st_mtime_ns))
+            with os.scandir(folder or ".") as it:
+                out += sorted((e.name, e.stat().st_mtime_ns) for e in it
+                              if e.name.endswith((".dist-info", ".egg-info")))
+        except OSError:
+            out.append((folder, None))
+    return tuple(out)
+
+
+#: the last look at what is installed, and when the folders were as it found them
+_seen = (None, {})
+
+
+def installed(paths=None) -> dict:
+    """{name: {"name", "version", "plugin", "needs", "url", "ids", "summary"}} of every package here.
+    Read again only when the packages' folders changed: reading them all takes a core for seconds."""
+    global _seen
+    paths = list(sys.path if paths is None else paths)
+    now = stamp(paths)                  # before reading: what changes meanwhile is read at the next look
+    if _seen[0] == now:
+        return dict(_seen[1])
+    importlib.invalidate_caches()       # importlib.metadata's own list of a folder can be behind it
     out = {}
-    for d in metadata.distributions():
+    for d in metadata.distributions(path=paths):
         name = d.metadata["Name"]
         if not name or canon(name) in out:
             continue
@@ -192,7 +219,8 @@ def installed() -> dict:
             "ids": sorted({e.name for e in d.entry_points if e.group in SKILLS}),
             "plugin": any(e.group.startswith(GROUPS) for e in d.entry_points),
             "needs": {canon(m.group(0)) for r in d.requires or [] if (m := re.match(r"[A-Za-z0-9._-]+", r))}}
-    return out
+    _seen = (now, out)
+    return dict(out)
 
 
 def spec_of(p: dict):
