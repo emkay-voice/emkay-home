@@ -3,6 +3,7 @@
     python -m pytest tools/test_kept.py
 """
 import importlib.util
+import shutil
 from pathlib import Path
 
 import pytest
@@ -301,3 +302,54 @@ def test_installed_by_hand_it_comes_along_to_a_new_image(tmp_path):
     after.start()
     after.look()
     assert after.ran == [["ovos-skill-b"]] and names(after, "ok") == ["ovos-skill-b"]
+
+
+def dist(folder, name, version="1.0"):
+    info = folder / f"{name.replace('-', '_')}-{version}.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text(f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n")
+    (info / "entry_points.txt").write_text(f"[opm.skill]\n{name}.emkay = {name.replace('-', '_')}:Skill\n")
+
+
+@pytest.fixture
+def reads(tmp_path, monkeypatch):
+    """A folder of packages, and how often their metadata was read."""
+    monkeypatch.setattr(kept, "_seen", (None, {}))
+    count, real = [], kept.metadata.distributions
+
+    def distributions(**kw):
+        count.append(1)
+        return real(**kw)
+    monkeypatch.setattr(kept.metadata, "distributions", distributions)
+    site = tmp_path / "site-packages"
+    site.mkdir()
+    dist(site, "ovos-core", "3.0")
+    return site, count
+
+
+def test_with_nothing_installed_in_between_the_packages_are_read_once(reads):
+    site, count = reads
+    first = kept.installed([str(site)])
+    assert kept.installed([str(site)]) == first
+    assert set(first) == {"ovos-core"} and first["ovos-core"]["ids"] == ["ovos-core.emkay"]
+    assert len(count) == 1
+
+
+def test_a_new_package_is_seen(reads):
+    site, count = reads
+    kept.installed([str(site)])
+    dist(site, "ovos-skill-new")
+    assert set(kept.installed([str(site)])) == {"ovos-core", "ovos-skill-new"}
+    assert len(count) == 2
+
+
+def test_a_removed_or_updated_package_is_seen(reads):
+    site, count = reads
+    dist(site, "ovos-skill-gone")
+    assert "ovos-skill-gone" in kept.installed([str(site)])
+    shutil.rmtree(site / "ovos_skill_gone-1.0.dist-info")
+    assert "ovos-skill-gone" not in kept.installed([str(site)])
+    shutil.rmtree(site / "ovos_core-3.0.dist-info")
+    dist(site, "ovos-core", "3.1")
+    assert kept.installed([str(site)])["ovos-core"]["version"] == "3.1"
+    assert len(count) == 3
