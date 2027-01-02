@@ -1015,8 +1015,9 @@ class People(Base):
               "pictures": lambda: people.three(person, b.get("pictures")),
               "place": lambda: people.place(b.get("kind"), b.get("show"), b.get("new"), b.get("age")),
               "add": lambda: people.known(b.get("sources"), "add"),
-              "same": lambda: people.known(b.get("sources"), "same", person),
+              "link": lambda: people.known(b.get("sources"), "link", person),
               "no": lambda: people.known(b.get("sources"), "no"),
+              "unlink": lambda: people.unlink(person, str(b.get("source") or "")),
               "give": lambda: people.give(cid, person),
               "now": lambda: people.at(cid, person),
               "settle": lambda: people.settle(str(b.get("teacher") or ""), str(b.get("lesson") or ""), bool(b.get("counts")))}.get(b.get("do"))
