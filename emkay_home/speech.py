@@ -157,9 +157,11 @@ def voice_for(lang):
 
 def tts_config(lang):
     """phoonnx' settings for the speech container: the voice of every language for who speaks
-    (an Emkay may ask in another language than the house's), and Danish Miro a little slower."""
+    (an Emkay may ask in another language than the house's), and Danish Miro a little slower.
+    No "voice": it would speak every language with that one. phoonnx has one length_scale for
+    all voices, so a Danish house slows the odd sentence in another language too."""
     voices = voices_of(who())
-    conf = {"voice": voice_for(lang), "lang2voice": voices}
+    conf = {"lang2voice": voices}
     if voice_for(lang) in PACE:
         conf["length_scale"] = PACE[voice_for(lang)]
     speaker = SPEAKERS.get(voice_for(lang))
