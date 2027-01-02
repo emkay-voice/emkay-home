@@ -160,9 +160,9 @@ jobs:
       - name: Speech in the house
         run: |
           ip="$(hostname -I | awk '{print $1}')"
-          # a sentence Piper's Danish voice says clearly: its "klokken" comes
-          # out as "kloppen" now and then, which no model can help
-          python3 tools/speak.py "$ip" pairing.json --lang da-dk --voice da_DK-talesyntese-medium \
+          # the house's own voice, phoonnx' Miro; "klokken" came out as
+          # "kloppen" now and then with Piper, so a sentence without it
+          python3 tools/speak.py "$ip" pairing.json --lang da-dk \
             --say "sluk lyset i køkkenet" --expect køkkenet | tee speech-da.json
           python3 tools/speak.py "$ip" pairing.json | tee speech-en.json
           for f in speech-da.json speech-en.json; do
