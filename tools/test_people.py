@@ -1,4 +1,5 @@
-"""The people of the house (people.py): the plugin turned on, whose an Emkay is, and those the home knows."""
+"""The people of the house (people.py): the plugin turned on, whose an Emkay is, and those the home and the network
+scanner know."""
 import json
 import sys
 import threading
@@ -21,6 +22,17 @@ class Bus:
         self.connected_event = threading.Event()
         self.connected_event.set()
         self.people, self.devices, self.now, self.lessons = {}, {}, {}, [{"id": "k1", "name": "Emma", "teacher": "math", "at": 5, "where": f"emkay-{KITCHEN}", "right": 14, "total": 20}]
+        self.found, self.never, self.phones, self.silent = [], set(), [], set()      # what the sources know; said no to
+
+    def linked(self, source):
+        return next((i for i, p in self.people.items() if source in p.get("links", [])), None)
+
+    def link(self, person, sources):
+        if person not in self.people or any(self.linked(s) not in (None, person) for s in sources):
+            return {"ok": False, "error": "no"}
+        self.people[person]["links"] = list(dict.fromkeys([*self.people[person].get("links", []), *sources]))
+        self.never -= set(sources)
+        return {"ok": True}
 
     def on(self, name, ear):
         self.ears.setdefault(name, []).append(ear)
@@ -29,16 +41,47 @@ class Bus:
         self.ears[name].remove(ear)
 
     def answer(self, name, d):
+        if name in self.silent:
+            return None
         if name == "ovos.people.get":
-            return {"ok": True, "people": [{"id": i, "manages": False, "picture": "", "pictures": False, **p} for i, p in self.people.items()], "devices": self.devices}
+            return {"ok": True, "people": [{"id": i, "manages": False, "picture": "", "pictures": False, "links": [], **p} for i, p in self.people.items()], "devices": self.devices}
         if name == "ovos.people.set":
+            if any(self.linked(s) for s in d.get("sources") or []):
+                return {"ok": False}
             i = d.get("id") or f"p{len(self.people) + 1}"
-            self.people.setdefault(i, {}).update({k: v for k, v in d.items() if k != "id"})
-            return {"ok": True, "id": i}
+            self.people.setdefault(i, {}).update({k: v for k, v in d.items() if k not in ("id", "sources")})
+            return self.link(i, d["sources"]) and {"ok": True, "id": i} if d.get("sources") else {"ok": True, "id": i}
+        if name == "ovos.people.known.get":
+            here = [(i, p) for i, p in self.people.items() if not p.get("waiting")]
+            out = []
+            for k in self.found:
+                if any(s in self.never or self.linked(s) for s in k["sources"]):
+                    continue
+                same = [i for i, p in here if (p["name"].lower() in k["name"].lower() if k["kind"] == "phone" else p["name"].lower() == k["name"].lower()
+                                              and all(s.startswith("netscan:") for s in p.get("links", [])))]
+                out.append({"from": k["sources"][0].split(":")[0], "home": None, **k, "same": same[0] if len(same) == 1 else ""})
+            return {"ok": True, "known": out}
+        if name == "ovos.people.link":
+            return self.link(d["id"], d["sources"])
+        if name == "ovos.people.unlink":
+            if d["source"] not in self.people.get(d["id"], {}).get("links", []):
+                return {"ok": False}
+            self.people[d["id"]]["links"].remove(d["source"])
+            self.never.add(d["source"])
+            return {"ok": True}
+        if name == "ovos.people.known.ignore":
+            if any(self.linked(s) for s in d["sources"]):
+                return {"ok": False}
+            self.never |= set(d["sources"])
+            return {"ok": True}
+        if name == "ovos.netscan.presence.get":
+            return {"devices": self.phones}
         if name == "ovos.people.approve":
             return {"ok": self.people.get(d["id"], {}).pop("waiting", None) is True}
         if name == "ovos.people.remove":
-            return {"ok": self.people.pop(d["id"], None) is not None}
+            gone = self.people.pop(d["id"], None)
+            self.never |= set((gone or {}).get("links", []))
+            return {"ok": gone is not None}
         if name == "ovos.people.device.set":
             self.devices[d["device"]] = d.get("id")
             return {"ok": True}
@@ -186,19 +229,60 @@ def test_whose_an_emkay_is_and_who_is_at_it(the_house):
 def test_those_the_home_knows_are_offered_and_never_taken_for_somebody_else(the_house):
     anna, emma = ["homeassistant:person.anna"], ["homeassistant:person.emma"]
     the_house.there += [{"name": "Emma", "sources": emma}, {"name": "Anna", "sources": anna}]
+    the_house.bus.found += [{"sources": emma, "name": "Emma", "kind": "person"}, {"sources": anna, "name": "Anna", "kind": "person"}]
     people.put(name="emma")
     known = people.everything()["known"]
-    assert [(p["name"], p["hub"], p["same"]) for p in known] == [("Anna", "Home Assistant", ""), ("Emma", "Home Assistant", "p1")]
-    assert not people.known(anna, "same", "p1")                 # nobody here is called Anna
-    assert people.known(emma, "same", "p1") and people.known(anna, "add")
+    assert [(p["name"], p["kind"], p["hub"], p["same"]) for p in known] == [("Emma", "person", "Home Assistant", "p1"), ("Anna", "person", "Home Assistant", "")]
+    assert not people.known(anna, "link", "p9") and not people.known(["homey:1"], "add")     # nobody; nothing offered
+    assert people.known(emma, "link", "p1") and people.known(anna, "add")
     now = people.everything()
     assert not now["known"] and [p["name"] for p in now["people"]] == ["Anna", "emma"]
-    # another Emma moves in: the one here is somebody already
-    the_house.there.append({"name": "Emma", "sources": ["homey:7"]})
+    assert now["people"][1]["links"] == [{"source": emma[0], "kind": "person", "hub": "Home Assistant", "name": "Emma"}]
+    # another Emma moves in: somebody on the list with another name can be chosen, as "Mum" can be Anne
+    the_house.bus.found.append({"sources": ["homey:7"], "name": "Emma", "kind": "person"})
     assert people.everything()["known"][0]["same"] == ""
     assert people.known(["homey:7"], "no") and not people.everything()["known"]
-    # taken off the list isn't offered at once again
-    assert people.remove("p1") and not people.everything()["known"]
+    # taken off the list isn't offered at once again: the plugin sees to that
+    assert people.remove("p1") and not people.everything()["known"] and emma[0] in the_house.bus.never
+
+
+def test_a_phone_is_only_ever_somebody_on_the_list(the_house):
+    phone = ["netscan:a4c3f0e1b2d9"]
+    the_house.bus.found.append({"sources": phone, "name": "Emma's iPhone", "kind": "phone"})
+    the_house.bus.phones.append({"id": "a4c3f0e1b2d9", "name": "Emma's iPhone", "state": "home"})
+    assert not people.everything()["known"]                  # nobody it can be
+    people.put(name="Emma")
+    the_house.bus.people["p2"] = {"name": "Peter", "waiting": True}
+    assert [(k["name"], k["kind"], k["same"]) for k in people.everything()["known"]] == [("Emma's iPhone", "phone", "p1")]
+    assert not people.known(phone, "add")                    # never somebody new
+    assert not people.known(phone, "link", "p2")             # nor somebody still waiting for a yes
+    assert people.known(phone, "link", "p1") and not people.everything()["known"]
+    emma = people.everything()["people"][0]
+    assert emma["links"] == [{"source": phone[0], "kind": "phone", "hub": "", "name": "Emma's iPhone"}]
+    # not hers after all: not offered again, until somebody links it
+    assert not people.unlink("p1", "netscan:nope") and people.unlink("p1", phone[0])
+    assert people.everything()["people"][0]["links"] == [] and not people.everything()["known"]
+
+
+def test_a_link_the_scanner_no_longer_knows_is_named_by_its_source(the_house):
+    the_house.bus.people["p1"] = {"name": "Emma", "links": ["netscan:gone", "hubitat:4"]}
+    assert [(l["hub"], l["name"]) for l in people.everything()["people"][0]["links"]] == [("", "gone"), ("hubitat", "4")]
+
+
+def test_a_house_from_before_moves_its_links_into_the_plugin_once(the_house):
+    the_house.bus.people.update({"p1": {"name": "Emma"}, "p2": {"name": "Anna", "links": ["homey:2"]}})
+    people.FILE.parent.mkdir(parents=True)
+    people.FILE.write_text(json.dumps({"kind": "school", "from": {"homeassistant:person.emma": "p1", "netscan:x": "p1", "homey:2": "p1", "hubitat:1": "p9"},
+                                       "not": ["homey:9", "homey:2"]}))
+    the_house.bus.silent.add("ovos.people.link")             # the plugin is there, but doesn't know links yet
+    assert not people._move() and json.loads(people.FILE.read_text())["from"]
+    the_house.bus.silent.clear()
+    assert people.everything()["kind"] == "school"
+    assert json.loads(people.FILE.read_text()) == {"kind": "school"}
+    # what was hers is linked; what is Anna's stays Anna's; somebody gone is dropped
+    assert the_house.bus.people["p1"]["links"] == ["homeassistant:person.emma", "netscan:x"] and the_house.bus.people["p2"]["links"] == ["homey:2"]
+    assert the_house.bus.never == {"homey:9"}
+    assert people._move() and json.loads(people.FILE.read_text()) == {"kind": "school"}
 
 
 def test_lessons_kept_aside(the_house):

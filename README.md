@@ -405,8 +405,11 @@ One Emkay in the kitchen, and two children who both do maths with it. The house 
 *People* (under *Emkays*) is where you say who there is:
 
 - **The list**: a name, a year of birth, a picture, and whether they look after the place – a parent, a teacher, the office.
-  Those Home Assistant, Homey or Hubitat know are offered. You say yes, and whether it is the Emma who
-  is there already, as there can be two.
+  Those Home Assistant, Homey or Hubitat know are offered: you add them, or say who on the list they are. The phones
+  the network scanner follows are offered as somebody already on the list, never as somebody new. The one it may be
+  is chosen for you, and still needs your yes: there can be two Emmas. Each person's page shows what they are linked
+  to, where a link can be removed. A link only says whether they are home, never who is at an Emkay. The links are
+  kept by ovos-people-plugin (`ovos.people.link`), so they work on any OpenVoiceOS.
 - **Somebody new** says *"Hi, I'm Peter"* to an Emkay. The list shows his age and that he added himself. In a school
   he waits at the top of the page until you say *Yes* or *Delete*.
 - **What kind of place it is**: a home, a school, a company, or open to everybody. It chooses the words,

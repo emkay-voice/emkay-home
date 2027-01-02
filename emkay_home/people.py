@@ -6,8 +6,10 @@ sure that is, over whatever the Emkay says about itself. Here is only what the h
 - the plugin is turned on, also in a house from before it. With nobody on the list it does nothing
 - what kind of place it is: a home, a school, a company, or open to everybody. It chooses the words, and whether an
   Emkay may be told who is on the list; both can be changed
-- the people the home knows (Home Assistant, Homey, Hubitat) are offered, never added by themselves, and never taken
-  for somebody of the same name without asking: a class can have two Emmas
+- the people the home knows (Home Assistant, Homey, Hubitat) and the network scanner's phones are offered, never
+  added by themselves, and never taken for somebody of the same name without asking: a class can have two Emmas. The
+  plugin keeps who is linked to whom (`links`) and what not to ask about again; the page says yes. A phone is only
+  ever linked to somebody on the list. A link says who exists and maybe is home, never who stands at an Emkay
 - the lessons the teachers have kept aside, as nobody could say whose they were (ovos-teacher-core, docs/who.md)
 
 A person is not an Emkay: one can have none, or three. An Emkay that thinks for itself borrows the list (peers.py, as
@@ -16,7 +18,9 @@ A person is not an Emkay: one can have none, or three. An Emkay that thinks for 
 Somebody who said "Hi, I'm Peter" in a school waits on the page for a yes; whether that is asked at all, and how old
 they are, is the plugin's setting in mycroft.conf, set by the kind of place and changed on its own page.
 
-    DATA/people.json {"kind": "home", "from": {source: person id}, "not": [source]}
+    DATA/people.json {"kind": "home"}
+
+A house from before the plugin kept the links had `from` and `not` in it too: they are moved into the plugin once.
 """
 import json
 import logging
@@ -40,6 +44,9 @@ TOLD = ("ovos.people.here.changed", "ovos.people.which")
 _bus = {"bus": None}
 _one = threading.Lock()     # one question at a time: two answers of a kind look alike
 _teachers = {}      # teacher id -> its subject, by language
+_moving = threading.Lock()
+#: the network scanner's phones, as the plugin calls them; and how long it may take to ask the home and the scanner
+PHONE, NETSCAN, KNOWN = "netscan", "ovos.netscan.presence.get", 8
 
 
 # --- the plugin, in the house's OpenVoiceOS ------------------------------------
@@ -109,7 +116,7 @@ def _saved() -> dict:
         st = json.loads(FILE.read_text())
     except (OSError, ValueError):
         st = {}
-    return {"kind": st.get("kind") if st.get("kind") in KINDS else "home", "from": dict(st.get("from") or {}), "not": list(st.get("not") or [])}
+    return {"kind": st.get("kind") if st.get("kind") in KINDS else "home"}
 
 
 def _save(st: dict) -> None:
@@ -192,26 +199,89 @@ def _device(cid: str, numbers=None):
 
 
 
-def _known(st: dict, people: list) -> list:
-    """Those the home knows and this list doesn't. `same`: somebody here with that name, who isn't tied to anyone in
-    the home – it may be them, and it may not."""
+def _hubs() -> tuple:
+    """{a hub's name: what it is called}, and {a source: the name the home has for that person}."""
     plugin = home._home["plugin"]
     if plugin is None:
-        return []
+        return {}, {}
     with plugin.lock:
-        there = list((plugin.home.as_dict().get("people") or []))
         hubs = {b["name"]: b["display_name"] for b in plugin._brands_list()}
-    here = {p["id"] for p in people}
-    tied = {i for i in st["from"].values() if i in here}
+        there = list(plugin.home.as_dict().get("people") or [])
+    return hubs, {s: p.get("name") or "" for p in there for s in (p.get("sources") or [])}
+
+
+def _hub(sources, hubs: dict) -> str:
+    return ", ".join(dict.fromkeys(hubs.get(s.split(":", 1)[0], s.split(":", 1)[0]) for s in sources))
+
+
+def _phone(source: str) -> bool:
+    return source.startswith(PHONE + ":")
+
+
+def _offers(people: list) -> list:
+    """Those the home and the network scanner know, that nobody here is linked to or said no to (the plugin's
+    `ovos.people.known.get`). A phone is only offered when there is somebody on the list it can be."""
+    hubs, _ = _hubs()
+    anybody = any(not p.get("waiting") for p in people)
     out = []
-    for p in there:
-        sources = p.get("sources") or []
-        if not sources or any(s in st["not"] or st["from"].get(s) in here for s in sources):
+    for k in _ask("ovos.people.known.get", timeout=KNOWN).get("known") or []:
+        if not k.get("sources") or (k.get("kind") == "phone" and not anybody):
             continue
-        same = [q["id"] for q in people if q["name"].casefold() == p["name"].casefold() and q["id"] not in tied]
-        out.append({"sources": sources, "name": p["name"], "same": same[0] if len(same) == 1 else "",
-                    "hub": ", ".join(dict.fromkeys(hubs.get(s.split(":", 1)[0], s.split(":", 1)[0]) for s in sources))})
-    return sorted(out, key=lambda p: p["name"].casefold())
+        out.append({"sources": list(k["sources"]), "name": str(k.get("name") or ""), "kind": "phone" if k.get("kind") == "phone" else "person",
+                    "hub": "" if k.get("kind") == "phone" else _hub(k["sources"], hubs), "same": k.get("same") or ""})
+    return out
+
+
+def _links(people: list) -> list:
+    """Each person with what they are linked to, named as the hub or the network scanner names it."""
+    hubs, names = _hubs()
+    phones = {}
+    if any(_phone(s) for p in people for s in (p.get("links") or [])):
+        phones = {f"{PHONE}:{d['id']}": str(d.get("name") or d["id"]) for d in _ask(NETSCAN).get("devices") or [] if d.get("id")}
+    for p in people:
+        p["links"] = [{"source": s, "kind": "phone" if _phone(s) else "person", "hub": "" if _phone(s) else _hub([s], hubs),
+                       "name": (phones if _phone(s) else names).get(s) or s.split(":", 1)[-1]} for s in (p.get("links") or [])]
+    return people
+
+
+def _move() -> bool:
+    """A house from before: the links it kept itself go to the plugin, once. What the plugin says no to – a source
+    linked to somebody else by now, a person no longer on the list – is dropped; only what got no answer is kept, for
+    the next time. True when nothing is left to move."""
+    with _moving:
+        try:
+            st = json.loads(FILE.read_text())
+        except (OSError, ValueError):
+            return True
+        if not isinstance(st, dict) or ("from" not in st and "not" not in st):
+            return True
+        got = _ask("ovos.people.get")
+        if not got.get("ok"):
+            return False
+        here = {p["id"] for p in got.get("people") or []}
+        by, left_from, left_not = {}, {}, []
+        for source, person in dict(st.get("from") or {}).items():
+            if person in here:
+                by.setdefault(person, []).append(source)
+
+        def one_by_one(msg_type, sources, **data):
+            """All at once; if that is a no, each on its own: the rest still go. What got no answer."""
+            answer = _ask(msg_type, {**data, "sources": sources})
+            if answer.get("ok"):
+                return []
+            if not answer:
+                return sources
+            return [s for s in sources if len(sources) > 1 and not _ask(msg_type, {**data, "sources": [s]})]
+        for person, sources in by.items():
+            left_from.update(dict.fromkeys(one_by_one("ovos.people.link", sources, id=person), person))
+        nots = [s for s in (st.get("not") or []) if s not in left_from]
+        if nots:
+            left_not = one_by_one("ovos.people.known.ignore", nots)
+        _save({"kind": st.get("kind") if st.get("kind") in KINDS else "home", **({"from": left_from} if left_from else {}),
+               **({"not": left_not} if left_not else {})})
+        if not left_from and not left_not:
+            LOG.info("the people the home knows are linked in ovos-people-plugin now")
+        return not left_from and not left_not
 
 
 def _aside(emkays_: list, lang: str) -> list:
@@ -231,6 +301,8 @@ def everything(lang: str = "en-us") -> dict:
     """The page People, and what an Emkay's page needs of it. `running` is false until the plugin answers."""
     st = _saved()
     got = _ask("ovos.people.get")
+    if got.get("ok"):
+        _move()
     people, whose = got.get("people") or [], got.get("devices") or {}
     numbers = hive.devices()
     all_ = [e for e in emkays.everything()["emkays"] if e["how"] != "code"]
@@ -244,8 +316,8 @@ def everything(lang: str = "en-us") -> dict:
     new, age = newcomers()
     return {"running": bool(got.get("ok")), "kind": st["kind"], "kinds": list(KINDS), "show": shown(), "cloud": settings.CLOUD,
             "new": new, "news": list(NEW), "age": age, "year": time.localtime().tm_year, "oldest": OLDEST,
-            "pictures": list(PICTURES), "people": sorted(people, key=lambda p: p["name"].casefold()), "emkays": now,
-            "known": _known(st, people) if got.get("ok") else [], "aside": _aside(all_, lang)}
+            "pictures": list(PICTURES), "people": sorted(_links(people), key=lambda p: p["name"].casefold()), "emkays": now,
+            "known": _offers(people) if got.get("ok") else [], "aside": _aside(all_, lang)}
 
 
 def put(person: str = "", name=None, manages=None, picture=None, born=None) -> bool:
@@ -276,25 +348,25 @@ def three(person: str, pictures) -> bool:
 
 
 def known(sources, do: str, person: str = "") -> bool:
-    """Somebody the home knows: on the list (`add`), the one who is there already (`same`), or not to be asked about
-    again (`no`)."""
-    st = _saved()
-    p = next((p for p in _known(st, (_ask("ovos.people.get").get("people") or [])) if p["sources"] == sources), None)
-    if p is None:
+    """Somebody the home or the network scanner knows: linked to somebody on the list (`link`), on the list as somebody
+    new (`add`, not a phone), or not to be asked about again (`no`). Only one that is offered now."""
+    everybody = _ask("ovos.people.get").get("people") or []
+    k = next((k for k in _offers(everybody) if k["sources"] == sources), None)
+    if k is None:
         return False
     if do == "no":
-        _save({**st, "not": sorted({*st["not"], *sources})})
-        return True
-    if do == "same":
-        if person != p["same"]:
-            return False
-    elif do == "add":
-        got = _ask("ovos.people.set", {"name": p["name"]})
-        person = got.get("id") if got.get("ok") else ""
-    if not person:
-        return False
-    _save({**st, "from": {**st["from"], **dict.fromkeys(sources, person)}})
-    return True
+        return _ok("ovos.people.known.ignore", sources=k["sources"])
+    if do == "link":
+        return any(p["id"] == person and not p.get("waiting") for p in everybody) and \
+            _ok("ovos.people.link", id=person, sources=k["sources"])
+    if do == "add" and k["kind"] == "person":
+        return _ok("ovos.people.set", name=k["name"], sources=k["sources"])
+    return False
+
+
+def unlink(person: str, source: str) -> bool:
+    """Not them after all: it isn't offered again, until somebody links it."""
+    return bool(person and source) and _ok("ovos.people.unlink", id=person, source=source)
 
 
 def _called(name) -> str:
@@ -303,7 +375,7 @@ def _called(name) -> str:
 
 
 def remove(person: str, learned: bool = False) -> bool:
-    """Off the list. Somebody the home knows isn't offered again: they were just taken off. With `learned`, what the
+    """Off the list. What they were linked to isn't offered again: the plugin sees to that. With `learned`, what the
     teachers keep about them goes too – first, so that somebody still on the list can be asked about again when no
     teacher answers. The teachers know a learner by name: with two of the same name it would be the other's too."""
     if learned:
@@ -313,12 +385,7 @@ def remove(person: str, learned: bool = False) -> bool:
             return False
         if not _ask("ovos.teacher.learner.forget", {"name": name}, timeout=10).get("done"):
             return False
-    if not _ok("ovos.people.remove", id=person):
-        return False
-    st = _saved()
-    gone = [s for s, i in st["from"].items() if i == person]
-    _save({**st, "from": {s: i for s, i in st["from"].items() if i != person}, "not": sorted({*st["not"], *gone})})
-    return True
+    return _ok("ovos.people.remove", id=person)
 
 
 def give(cid: str, person: str = "") -> bool:
@@ -386,6 +453,10 @@ def _start_now() -> None:
     _bus["bus"] = bus
     bus.connected_event.wait()
     bus.emit(Message("ovos.teacher.pipeline.ping"))      # those that were there before us
+    for _ in range(60):     # the links a house from before kept, once ovos_core and the plugin are up
+        if _move():
+            break
+        time.sleep(10)
 
 
 def start() -> None:

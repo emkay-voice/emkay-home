@@ -37,7 +37,7 @@ emits:
     when: said once more, a moment after a skill said it, for when OCP missed it
     data: '{skill_id, again: true}'
   ovos.people.{name}:
-    when: 'the house page''s People, asking ovos-people-plugin: get, set, remove, pictures.set, device.set, vouch, here.get and here.set'
+    when: 'the house page''s People, asking ovos-people-plugin: get, set, remove, pictures.set, device.set, vouch, here.get, here.set, known.get, link, unlink and known.ignore. A house from before 0.1.0a8 moves the links it kept itself with link and known.ignore, once'
     data: 'see ovos-people-plugin''s docs/bus.yaml'
   ovos.people.here.get:
     when: 'the house page''s People, and its list of Emkays: who is at this one now'
@@ -48,6 +48,8 @@ emits:
   ovos.people.device.set:
     when: 'the house page says whose an Emkay is, and when one was removed: it is nobody''s'
     data: '{device, id}'
+  ovos.netscan.presence.get:
+    when: 'the house page''s People names the phones somebody is linked to, as the network scanner names them'
   intent.service.intent.get:
     when: 'the skills are loaded: asks what time it is, Model2Vec until it knows, so they are awake before somebody asks. No skill answers it'
     data: '{utterance, lang, exclude_pipeline}'

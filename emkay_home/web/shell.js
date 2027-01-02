@@ -488,13 +488,7 @@ async function openPeople() {
       text: personAbout(p).filter(Boolean).join(" · "),
       buttons: [[t("people.waiting.yes"), act({ do: "approve", person: p.id })], [t("people.waiting.no"), act({ do: "remove", person: p.id })]],
     })),
-    ...(now?.known ?? []).map((p) => askCard({
-      title: t("people.known", { hub: p.hub, name: p.name }),
-      buttons: p.same
-        ? [[t("people.known.same", { name: p.name }), act({ do: "same", sources: p.sources, person: p.same })],
-          [t("people.known.other", { name: p.name }), act({ do: "add", sources: p.sources })], [t("people.known.no"), act({ do: "no", sources: p.sources })]]
-        : [[t("people.add.go"), act({ do: "add", sources: p.sources })], [t("people.known.no"), act({ do: "no", sources: p.sources })]],
-    })),
+    ...(now?.known ?? []).map((k) => knownCard(k, now, act)),
     ...(now?.aside ?? []).map((a) => askCard({
       title: t("people.aside", { name: a.name }),
       text: [first(a.subject), a.total ? t("people.aside.right", { right: a.right, total: a.total }) : ""].filter(Boolean).join(" · "),
@@ -526,6 +520,56 @@ async function openPeople() {
   await fill();
   const timer = setInterval(() => { if (!document.hidden && page.isConnected) void look(); }, 6000);
   host.showPage(page, { id: "house-people", title: t("people.title"), closeLabel: t("shell.close"), backLabel: t("nav.back"), onBack: back, onClose: () => clearInterval(timer) });
+}
+
+/** Somebody the home or the network scanner knows, and nobody here is linked to: who is it? The one the plugin suggests
+ * is chosen, and still needs a yes; never put together by the name alone. A phone is only ever somebody on the list. */
+function knownCard(k, now, act) {
+  const phone = k.kind === "phone";
+  const list = now.people.filter((p) => !p.waiting);
+  const who = el("label", "house-who", t("people.known.who"));
+  const pick = el("select");
+  pick.replaceChildren(new Option(t("people.known.choose"), ""), ...list.map((p) => new Option(p.name, p.id)));
+  pick.value = list.some((p) => p.id === k.same) ? k.same : "";
+  who.append(pick);
+  const link = async () => {
+    if (!pick.value) return pick.focus();
+    await act({ do: "link", sources: k.sources, person: pick.value })();
+  };
+  const buttons = [
+    ...(list.length ? [[t("people.known.link"), link]] : []),
+    ...(phone ? [] : [[list.length ? t("people.known.other", { name: k.name }) : t("people.add.go"), act({ do: "add", sources: k.sources })]]),
+    [t(phone ? "people.known.never" : "people.known.no"), act({ do: "no", sources: k.sources })],
+  ];
+  const card = askCard({ title: phone ? t("people.phone", { name: k.name }) : t("people.known", { hub: k.hub, name: k.name }), buttons });
+  if (list.length) {
+    card.querySelector(".house-ask-text").append(who);
+    const yes = card.querySelector(".house-row button");
+    const ready = () => { yes.setAttribute("aria-disabled", String(!pick.value)); };
+    pick.addEventListener("change", ready);
+    ready();
+  }
+  return card;
+}
+
+/** What somebody is linked to: a hub's person, a phone. It says whether they are home, never who is at an Emkay. */
+function linksCard(p, run) {
+  const card = el("div", "card");
+  card.append(el("h2", "", t("people.links")));
+  for (const l of p.links) {
+    const row = el("div", "house-row house-link");
+    const away = Object.assign(el("button", "", t("people.unlink")), { type: "button" });
+    let sure = false;
+    away.addEventListener("click", async () => {
+      if (!sure) { sure = true; away.textContent = t("people.unlink.sure"); return; }
+      if (await run({ do: "unlink", source: l.source })) row.remove();
+      if (!card.querySelector(".house-link")) card.remove();
+    });
+    row.append(el("span", "", `${l.kind === "phone" ? t("people.links.phone") : l.hub} · ${l.name}`), away);
+    card.append(row);
+  }
+  card.append(el("p", "hint", t("people.links.hint", { name: p.name })));
+  return card;
 }
 
 /** Somebody's own page, or somebody new: a name, a picture, and whether they look after the place. */
@@ -597,6 +641,7 @@ function openPerson(p, house, back) {
   });
   page.append(form);
   if (p) {
+    if (p.links?.length) page.append(linksCard(p, run));
     page.append(threePictures(p, house, run));
     // what the teachers keep is known by the name: with two of the same name it is the other's too
     const plain = (s) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");

@@ -37,6 +37,11 @@ html, body { margin: 0; background: #05070a; color: #fff; }
 .house-ask p.house-bad { color: #ff6b6b; }
 .house-ask small { display: block; color: var(--muted); }
 #house .house-ask button.house-yes { background: #1478c8; border-color: #1478c8; color: #fff; }
+#house .house-ask button[aria-disabled="true"] { opacity: .5; }
+.house-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); }
+.house-who select { flex: 1 1 160px; max-width: 100%; }
+.house-link { width: 100%; box-sizing: border-box; align-items: center; justify-content: space-between; padding: 6px 0; }
+.house-link span { min-width: 0; overflow-wrap: anywhere; }
 /* a hub's own page (shell.js openHub) */
 .house-hub .card, .house-hub form { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .house-hub form, .house-hub label { width: 100%; box-sizing: border-box; }
