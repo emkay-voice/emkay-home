@@ -175,7 +175,7 @@ a device with Emkay                             the house (docker compose, host 
 | `ovos_messagebus`, `ovos_core` | [ovos-docker](https://github.com/OpenVoiceOS/ovos-docker)'s own (`smartgic/ovos-*:alpha`), `ovos_core` with the house's skills put in ([`core/`](core/Dockerfile)) | stock OpenVoiceOS, as ovos-docker's "server" compose runs it – no microphone or speaker in the house; the Emkays are the ears and the voice |
 | `emkay_home` | this repo ([`image/`](image/Dockerfile)) | **hivemind-core 5** (Noise), and **the house page** ([`emkay_home/`](emkay_home)) |
 | `emkay_home_panel` | this repo ([`panel/`](panel/Dockerfile)) | the stock [OpenVoiceOS control panel](https://github.com/OpenVoiceOS/ovos-control-panel) for the house's OVOS, on localhost |
-| `emkay_home_stt`, `emkay_home_tts` | this repo ([`speech/`](speech/Dockerfile)) | speech in the house, when chosen: the stock `ovos-stt-server` with OpenVoiceOS' onnx-asr plugin (a model per language) and `ovos-tts-server` with Piper. Until then they wait, doing nothing |
+| `emkay_home_stt`, `emkay_home_tts` | this repo ([`speech/`](speech/Dockerfile)) | speech in the house, when chosen: the stock `ovos-stt-server` with OpenVoiceOS' onnx-asr plugin (a model per language) and `ovos-tts-server` with OpenVoiceOS' phoonnx (Emkay's voices). Until then they wait, doing nothing |
 | `emkay_home_restarter` | `docker:cli` | restarts `ovos_core` (a new language) and the speech servers (a new choice) when the house page asks; the only thing with the Docker socket, and no network |
 | `emkay_home_ollama` | `ollama/ollama` – optional, [`compose/assistant.yml`](compose/assistant.yml) | the house's assistant's model, on localhost only; not there unless added |
 | `caddy` | `caddy:2` | one https address for everything, with the house's own certificate ([`caddy/Caddyfile`](caddy/Caddyfile)): the house page at `/`, hivemind-core at `/hivemind`, Emkay at `/emkay/`, Emkay Blocks at `/blocks/`, the control panel on port 8500 |
@@ -492,7 +492,11 @@ suggests which. Nobody picks plugins or models.
 In the house, OpenVoiceOS' own servers do the work: `ovos-stt-server` with
 [ovos-stt-plugin-onnx-asr](https://github.com/OpenVoiceOS/ovos-stt-plugin-onnx-asr)
 (no torch; a model made for each language, loaded the first time that
-language is heard) and `ovos-tts-server` with Piper. For Danish the house
+language is heard) and `ovos-tts-server` with
+[phoonnx](https://github.com/TigreGotico/phoonnx), with the same voices as
+Emkay: Emkay (Miro) or Emkayla (Dii), chosen on the house page, or a free
+voice. Miro and Dii are CC BY-NC-ND 4.0: free to use, but a business has to
+ask TigreGotico first; the house page shows each voice's licence. For Danish the house
 names NVIDIA's Danish Parakeet, which hears Danish best of everything
 measured, at a fifth of a second a command on four cores
 ([docs/danish-speech.md](docs/danish-speech.md)). They have their own

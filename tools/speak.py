@@ -4,7 +4,7 @@ on the house page, wait for it to hear and speak, then – as the paired Emkay
 from tools/smoke.py – have the house say something and hear it back.
 
     python tools/speak.py 192.168.1.10 pairing.json            # en-us
-    python tools/speak.py 192.168.1.10 pairing.json --lang da-dk --voice da_DK-talesyntese-medium \
+    python tools/speak.py 192.168.1.10 pairing.json --lang da-dk \
         --say "hvad er klokken" --expect klokken
 
 Prints how long the house took to speak and to hear. Standard library only.
@@ -29,8 +29,8 @@ def main():
     p.add_argument("--password", default="emkay-smoke")
     p.add_argument("--lang", default="en-us")
     p.add_argument("--say", default="what time is it")
-    p.add_argument("--voice", default="en_US-lessac-medium",
-                   help="the Piper voice, as Emkay asks for it (its voiceFor)")
+    p.add_argument("--voice", default="",
+                   help="a voice, as an Emkay may ask for one; without it the house's own (phoonnx: Miro)")
     p.add_argument("--expect", default="time", help="a word the house must hear back")
     p.add_argument("--timeout", type=int, default=900, help="seconds to wait for the models")
     p.add_argument("--ha", action="store_true", help="with Home Assistant's Whisper and Piper, which must be found")
@@ -86,7 +86,7 @@ def main():
     assert info and info["stt"] and info["tts"], info
 
     step("a stranger is turned away")
-    tts_url = info["tts"] + "/v2/synthesize?" + urllib.parse.urlencode({"utterance": a.say, "lang": a.lang, "voice": a.voice})
+    tts_url = info["tts"] + "/v2/synthesize?" + urllib.parse.urlencode({"utterance": a.say, "lang": a.lang, **({"voice": a.voice} if a.voice else {})})
     try:
         phone.open(tts_url, timeout=15)
         raise AssertionError("speech answered without a key")

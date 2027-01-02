@@ -32,11 +32,11 @@ LABEL org.opencontainers.image.title="Emkay Home – Home Assistant add-on" \
       io.hass.type="addon" \
       io.hass.name="Emkay Home"
 
-# s6-overlay keeps the services running; espeak-ng for Piper; xz for s6;
+# s6-overlay keeps the services running; xz for s6;
 # ffmpeg for the house's music to a Snapcast server (emkay_home/speakers.py);
 # iproute2 for the neighbour table, for who is home (emkay_home/netscan.py)
 RUN apt-get update \
- && apt-get install -y --no-install-recommends xz-utils espeak-ng ffmpeg iproute2 \
+ && apt-get install -y --no-install-recommends xz-utils ffmpeg iproute2 \
  && rm -rf /var/lib/apt/lists/* \
  && case "$TARGETARCH" in amd64) a=x86_64 ;; arm64) a=aarch64 ;; *) echo "no s6 for $TARGETARCH" >&2; exit 1 ;; esac \
  && for t in noarch "$a"; do \
@@ -63,7 +63,6 @@ RUN python /src/tools/fetch_gui_web.py /src/emkay_home/web/gui-web \
  && python /src/tools/fetch_xterm.py /src/emkay_home/web/xterm \
  && python -m venv /opt/emkay \
  && /opt/emkay/bin/pip install --no-cache-dir -r /tmp/emkay-requirements.txt \
- && /opt/emkay/bin/pip install --no-cache-dir --no-deps --pre ovos-tts-plugin-piper \
  && /opt/emkay/bin/pip install --no-cache-dir --no-deps /src
 
 # the control panel (panel/Dockerfile), with emkay_home for its page (the
@@ -85,7 +84,7 @@ RUN python -m venv /opt/panel \
 COPY speech/run.sh /opt/emkay/speech.sh
 RUN python -m venv /opt/speech \
  && /opt/speech/bin/pip install --no-cache-dir --pre ovos-stt-http-server ovos-tts-server "opentelemetry-api<1.46" \
-      ovos-stt-plugin-onnx-asr "onnx-asr[hub]<0.13" ovos-tts-plugin-piper \
+      ovos-stt-plugin-onnx-asr "onnx-asr[hub]<0.13" "phoonnx[espeak]" \
       "ovos-stt-plugin-wyoming>=0.1.0a2" \
       "ovos-tts-plugin-wyoming>=0.1.0a2" -c /tmp/constraints.txt \
  && rm -f /tmp/constraints.txt /tmp/emkay-requirements.txt

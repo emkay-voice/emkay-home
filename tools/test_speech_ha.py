@@ -31,7 +31,7 @@ def a_house(tmp_path, monkeypatch):
 
 
 def test_the_houses_own_until_someone_says_otherwise(a_house):
-    assert a_house()["stt"]["module"] == speech.STT_PLUGIN and a_house()["tts"]["module"] == "ovos-tts-plugin-piper"
+    assert a_house()["stt"]["module"] == speech.STT_PLUGIN and a_house()["tts"]["module"] == speech.TTS_PLUGIN
     assert speech.current()["ha"] == {"hears": True, "speaks": True}
 
 
@@ -44,7 +44,7 @@ def test_each_by_itself(a_house):
     assert a_house()["stt"]["ovos-stt-plugin-wyoming"] == {"host": "core-whisper", "port": 10300}
     assert speech.current()["hears"] == "Whisper small-int8"
     speech.choose_by("speaks", "own")
-    assert a_house()["tts"]["module"] == "ovos-tts-plugin-piper"
+    assert a_house()["tts"]["module"] == speech.TTS_PLUGIN
 
 
 def test_what_is_measured_is_said_and_nothing_else(a_house, monkeypatch):
@@ -71,7 +71,7 @@ def test_moved_out_of_home_assistant_it_is_the_houses_own_again(a_house, monkeyp
     speech.choose_by("speaks", "ha")
     monkeypatch.setattr(settings, "HA_PIPER", "")
     speech.apply()
-    assert a_house()["tts"]["module"] == "ovos-tts-plugin-piper" and speech.for_emkay("home.local")
+    assert a_house()["tts"]["module"] == speech.TTS_PLUGIN and speech.for_emkay("home.local")
 
 
 def test_one_that_is_starting_is_looked_for_again(monkeypatch):

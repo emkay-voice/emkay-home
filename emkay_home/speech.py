@@ -5,7 +5,8 @@ Every Emkay can do speech itself, in the browser. On a strong machine the
 house can do it for all of them instead – better and faster than a phone –
 with OpenVoiceOS' own servers (the emkay_home_stt and emkay_home_tts
 containers, image speech/). OpenVoiceOS' ovos-stt-plugin-onnx-asr hears,
-with a model of its own for each language; Piper speaks. Caddy serves them
+with a model of its own for each language; OpenVoiceOS' phoonnx speaks, with
+the same voices as Emkay: Emkay (Miro), Emkayla (Dii) or a free voice. Caddy serves them
 at /speech/stt/ and /speech/tts/, for the paired Emkays only (SpeechAuth in
 app.py: their HiveMind key).
 
@@ -53,13 +54,53 @@ MODEL_NAMES = {
 #: the house's own, and Whisper's models
 WRONG = {"da": {"own": 11, "small": 34, "medium": 20, "large-v3-turbo": 13, "turbo": 13}}
 
-#: The house's voice, when speech is in the house: one voice for the whole
-#: house, chosen on the house page. Until then Emkay's own choice for the
-#: language – the same voice the devices speak with themselves
-#: (emkay-voice/emkay, web/brains/hivemind-brain.js VOICES). Named here, as
-#: Piper's own default can be wrong (for Danish it picks a Norwegian voice).
-VOICES = {
-    "en-us": "en_US-lessac-medium", "en-gb": "en_GB-alba-medium", "da-dk": "da_DK-talesyntese-medium",
+#: The house's voice, when speech is in the house: who speaks, chosen on the
+#: house page for the whole house - Emkay, Emkayla or a free voice - as in
+#: Emkay itself (emkay-voice/emkay, py/emkay_mobile/phoonnx_voices.py; keep
+#: the two the same). Emkay is Miro and Emkayla is Dii, OpenVoiceOS' own man
+#: and woman, CC BY-NC-ND 4.0: free to use, but a business has to ask
+#: TigreGotico. Where one of them has no voice, the free voice speaks.
+TTS_PLUGIN = "ovos-tts-plugin-phoonnx"
+WHO = {
+    "emkay": {
+        "da": "OpenVoiceOS/phoonnx_da-DK_miro_espeak", "en": "OpenVoiceOS/pipertts_en-GB_miro",
+        "en-us": "OpenVoiceOS/pipertts_en-US_miro", "de": "OpenVoiceOS/pipertts_de-DE_miro",
+        "es": "OpenVoiceOS/pipertts_es-ES_miro", "fr": "OpenVoiceOS/pipertts_fr-FR_miro",
+        "it": "OpenVoiceOS/pipertts_it-IT_miro", "nl": "OpenVoiceOS/pipertts_nl-NL_miro",
+        "pt": "OpenVoiceOS/pipertts_pt-PT_miro", "pt-br": "OpenVoiceOS/pipertts_pt-BR_miro",
+        "ca": "OpenVoiceOS/phoonnx_ca_miro_espeak", "eu": "OpenVoiceOS/phoonnx_eu-ES_miro_espeak",
+        "gl": "OpenVoiceOS/phoonnx_gl-ES_miro_unicode", "sv": "OpenVoiceOS/phoonnx_sv-SE_miro_espeak",
+    },
+    "emkayla": {
+        "en": "OpenVoiceOS/pipertts_en-GB_dii", "en-us": "OpenVoiceOS/pipertts_en-GB_dii",
+        "de": "OpenVoiceOS/pipertts_de-DE_dii", "es": "OpenVoiceOS/phoonnx_es-ES_dii_espeak",
+        "it": "OpenVoiceOS/pipertts_it-IT_dii", "nl": "OpenVoiceOS/pipertts_nl-NL_dii",
+        "pt": "OpenVoiceOS/pipertts_pt-PT_dii", "pt-br": "OpenVoiceOS/pipertts_pt-BR_dii",
+        "eu": "OpenVoiceOS/phoonnx_eu-ES_dii_espeak",
+    },
+}
+#: the free voices, with their licences (the voices' own model cards)
+FREE = {
+    "da": ("piper/da_DK-talesyntese-medium", "CC0"), "en": ("piper/en_US-joe-medium-v2", "CC0"),
+    "de": ("piper/de_DE-thorsten-medium-v2", "CC0"), "es": ("piper/es_ES-davefx-medium-v2", "CC0"),
+    "fr": ("piper/fr_FR-upmc-medium", "CC BY-SA 4.0"), "it": ("piper_community/kirys79/it-IT_Giorgio", "CC BY 4.0"),
+    "nl": ("piper/nl_NL-pim-medium-v2", "CC0"), "pt": ("piper/pt_PT-tugão-medium-v2", "CC0"),
+    "pt-br": ("piper/pt_BR-faber-medium-v2", "CC0"), "ca": ("hitz/ca_pau-vits", "Apache-2.0"),
+    "eu": ("piper_community/itzune/eu-antton-medium-v2", "CC BY 4.0"), "gl": ("proxectonos/brais", "MIT"),
+    "sv": ("piper/sv_SE-nst-medium", "CC0"), "no": ("piper/no_NO-talesyntese-medium-v2", "CC0"),
+    "nb": ("piper/no_NO-talesyntese-medium-v2", "CC0"),
+}
+#: who speaks, in a voice with more than one
+SPEAKERS = {"piper/fr_FR-upmc-medium": "pierre"}
+#: Danish Miro talks too fast: each sound 1.3 times as long, as in Emkay
+PACE = {"OpenVoiceOS/phoonnx_da-DK_miro_espeak": 1.3}
+NAMES = {"emkay": "Emkay: Miro", "emkayla": "Emkayla: Dii"}
+NC_ND = "CC BY-NC-ND 4.0"
+
+#: Home Assistant's Piper (Wyoming) has Piper's own voices, not phoonnx': the
+#: one for the house's language when it speaks for the house
+HA_VOICES = {
+    "en-us": "en_US-joe-medium", "en-gb": "en_US-joe-medium", "da-dk": "da_DK-talesyntese-medium",
     "de-de": "de_DE-thorsten-medium", "es-es": "es_ES-davefx-medium", "fr-fr": "fr_FR-siwis-medium",
     "it-it": "it_IT-paola-medium", "nl-nl": "nl_NL-pim-medium", "pt-pt": "pt_PT-tugão-medium",
     "pt-br": "pt_BR-faber-medium", "ca-es": "ca_ES-upc_ona-medium", "eu-es": "eu_ES-antton-medium",
@@ -67,40 +108,64 @@ VOICES = {
 }
 
 
-def _piper_voices():
-    """Piper's own list of voices (voices.json of ovos-tts-plugin-piper),
-    without importing the plugin."""
-    import importlib.util
-    try:
-        spec = importlib.util.find_spec("ovos_tts_plugin_piper")
-        path = Path(next(iter(spec.submodule_search_locations))) / "voices.json"
-        return json.loads(path.read_text())
-    except Exception:  # noqa: BLE001 - then only the default voice is offered
-        return {}
+def _lookup(table, lang):
+    lang = (lang or "en-us").lower().replace("_", "-")
+    return table.get(lang) or table.get(lang.split("-")[0])
+
+
+def voices_of(who):
+    """{language: voice} for who speaks: Emkay speaks where Emkayla has no voice, the free voice where neither has."""
+    free = {k: v for k, (v, _) in FREE.items()}
+    return free if who == "free" else {**free, **WHO["emkay"], **WHO.get(who, {})}
+
+
+def licence(voice):
+    if voice.startswith("OpenVoiceOS/"):
+        return NC_ND
+    return next((lic for v, lic in FREE.values() if v == voice), "")
+
+
+def who():
+    """Who speaks for the house: "emkay", "emkayla" or "free"."""
+    chosen = (house.load_state().get("speech") or {}).get("who")
+    return chosen if chosen in ("emkay", "emkayla", "free") else "emkay"
 
 
 def voices(lang):
-    """The Piper voices for a language: [{"id", "name"}], the default first."""
-    lang = (lang or "en-us").lower()
-    code = lang.replace("-", "_")
+    """Who can speak the house's language, for the house page: [{"id", "name"}], who speaks now first.
+    The name carries the voice and its licence."""
     out = []
-    for key, v in _piper_voices().items():
-        lc = v.get("language", {}).get("code", "").lower()
-        if lc == code:
-            out.append({"id": key, "name": f"{v.get('name', key)} ({v.get('quality', '')})".replace(" ()", "")})
-    default = VOICES.get(lang)
-    if default and default not in [v["id"] for v in out]:
-        out.insert(0, {"id": default, "name": default.split("-", 1)[-1]})
-    out.sort(key=lambda v: (v["id"] != default, v["name"]))
+    for name in ("emkay", "emkayla", "free"):
+        if name == "emkayla" and not _lookup(WHO["emkayla"], lang):
+            continue
+        voice = _lookup(voices_of(name), lang)
+        if not voice:
+            continue
+        short = voice.split("/")[-1]
+        label = f"{NAMES[name]} ({licence(voice)})" if name in NAMES and voice.startswith("OpenVoiceOS/") \
+            else f"{short} ({licence(voice)})"
+        out.append({"id": name, "name": label})
+    now = who()
+    out.sort(key=lambda v: v["id"] != now)
     return out
 
 
 def voice_for(lang):
-    """The house's voice for a language: the one chosen on the house page,
-    else Emkay's own."""
-    lang = (lang or "en-us").lower()
-    chosen = ((house.load_state().get("speech") or {}).get("voices") or {}).get(lang)
-    return chosen or VOICES.get(lang)
+    """The house's voice for a language: who was chosen on the house page, in that language."""
+    return _lookup(voices_of(who()), lang)
+
+
+def tts_config(lang):
+    """phoonnx' settings for the speech container: the voice of every language for who speaks
+    (an Emkay may ask in another language than the house's), and Danish Miro a little slower."""
+    voices = voices_of(who())
+    conf = {"voice": voice_for(lang), "lang2voice": voices}
+    if voice_for(lang) in PACE:
+        conf["length_scale"] = PACE[voice_for(lang)]
+    speaker = SPEAKERS.get(voice_for(lang))
+    if speaker:
+        conf["speaker"] = speaker
+    return conf
 
 
 # --- the machine ----------------------------------------------------------------
@@ -218,14 +283,14 @@ def current():
     lang = st.get("lang") or "en-us"
     return {"where": sp.get("where", "phones"), "suggested": preset(hw), "hardware": hw,
             "hears": f"Whisper {ha_model()}".strip() if by_ha("hears") else hears(lang),
-            "voice": voice_for(lang), "voices": voices(lang),
+            "voice": who(), "speaks_with": voice_for(lang), "voices": voices(lang),
             "ha": {w: bool(_ha[w]) for w in _ha}, "by_ha": {w: by_ha(w) for w in _ha}}
 
 
 def choose(where, model=None, voice=None):
-    """where: phones (on the devices) or house; voice: the house's voice for
-    its language (a Piper voice id). model: no longer chosen here (the
-    plugin picks one per language); taken and ignored, for older pages."""
+    """where: phones (on the devices) or house; voice: who speaks for the
+    house, "emkay", "emkayla" or "free" (voices()). model: no longer chosen
+    here (the plugin picks one per language); taken and ignored, for older pages."""
     if where not in ("phones", "house"):
         raise ValueError("where: phones or house")
     st = house.load_state()
@@ -235,8 +300,9 @@ def choose(where, model=None, voice=None):
     sp = st.get("speech") or {}
     sp["where"] = where
     sp.pop("model", None)
+    sp.pop("voices", None)          # Piper voices, chosen per language before phoonnx
     if voice:
-        sp.setdefault("voices", {})[lang] = voice
+        sp["who"] = voice
     st["speech"] = sp
     house.save_state(st)
     apply()
@@ -268,7 +334,7 @@ def apply(restart=True):
         "stt": {"module": STT_PLUGIN, STT_PLUGIN: {"quantization": "int8", "cpu_models_only": True,
                                                    "lang2model": LANG2MODEL}},
         # the house's voice, for an Emkay that asks for none
-        "tts": {"module": "ovos-tts-plugin-piper", "ovos-tts-plugin-piper": {"voice": voice_for(lang)}},
+        "tts": {"module": TTS_PLUGIN, TTS_PLUGIN: tts_config(lang)},
     }
     # Home Assistant's instead: the same servers, asking it
     if by_ha("hears"):
@@ -276,7 +342,7 @@ def apply(restart=True):
         conf["stt"] = {"module": STT_WYOMING, STT_WYOMING: {"host": host, "port": port}}
     if by_ha("speaks"):
         host, port = _at(settings.HA_PIPER)
-        conf["tts"] = {"module": TTS_WYOMING, TTS_WYOMING: {"host": host, "port": port, "voice": voice_for(lang)}}
+        conf["tts"] = {"module": TTS_WYOMING, TTS_WYOMING: {"host": host, "port": port, "voice": _lookup(HA_VOICES, lang)}}
     d = settings.SPEECH_CONFIG
     text = json.dumps(conf, indent=2)
     flag = d / "in-the-house"
@@ -309,7 +375,7 @@ def apply(restart=True):
 
 
 def lang_changed():
-    """The house's language is Piper's default voice: restart the servers."""
+    """The house's language is its voice's: restart the servers."""
     if in_house():
         apply()
 
