@@ -495,8 +495,9 @@ In the house, OpenVoiceOS' own servers do the work: `ovos-stt-server` with
 language is heard) and `ovos-tts-server` with
 [phoonnx](https://github.com/TigreGotico/phoonnx), with the same voices as
 Emkay: Emkay (Miro) or Emkayla (Dii), chosen on the house page, or a free
-voice. Miro and Dii are CC BY-NC-ND 4.0: free to use, but a business has to
-ask TigreGotico first; the house page shows each voice's licence. For Danish the house
+voice. Miro and Dii are CC BY-NC-ND 4.0: free for private use, and for
+schools and clubs that don't charge; anyone who charges for it asks
+TigreGotico first. The house page shows each voice's licence. For Danish the house
 names NVIDIA's Danish Parakeet, which hears Danish best of everything
 measured, at a fifth of a second a command on four cores
 ([docs/danish-speech.md](docs/danish-speech.md)). They have their own

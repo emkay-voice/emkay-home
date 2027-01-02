@@ -61,7 +61,7 @@
  "emkay-home.speech.phones_lead": "Cada Emkay ouve e fala por si. Funciona em todo o lado, também sem a casa.",
  "emkay-home.speech.house_lead": "A casa ouve e fala por todos os Emkay. O primeiro arranque transfere um modelo – alguns minutos.",
  "emkay-home.speech.voice": "Voz",
- "emkay-home.speech.voice_lead": "A voz da casa: os Emkay falam com ela quando a voz está na casa. O Emkay é o Miro e a Emkayla é a Dii, as vozes do OpenVoiceOS: podem ser usadas gratuitamente, mas não por uma empresa sem perguntar à TigreGotico, que as criou. As vozes livres podem ser usadas por todos.",
+ "emkay-home.speech.voice_lead": "A voz da casa: os Emkay falam com ela quando a voz está na casa. O Miro e a Dii são gratuitos para uso privado e para escolas e clubes que não cobram. Quem cobrar ou vender, pergunta primeiro à TigreGotico, que os criou. As vozes livres podem ser usadas por todos.",
  "emkay-home.speech.state.ready": "Pronto – os Emkay usam a casa para a voz.",
  "emkay-home.speech.state.starting": "A arrancar – a carregar o modelo (da primeira vez é transferido, alguns minutos)…",
  "emkay-home.speech.state.off": "Os Emkay tratam da voz sozinhos.",

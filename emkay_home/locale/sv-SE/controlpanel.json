@@ -61,7 +61,7 @@
  "emkay-home.speech.phones_lead": "Varje Emkay hör och talar själv. Fungerar överallt, även utan huset.",
  "emkay-home.speech.house_lead": "Huset hör och talar för alla Emkays. Första starten hämtar en modell – några minuter.",
  "emkay-home.speech.voice": "Röst",
- "emkay-home.speech.voice_lead": "Husets röst: Emkays talar med den när talet sker i huset. Emkay är Miro och Emkayla är Dii, OpenVoiceOS egna röster: de får användas gratis, men inte av ett företag utan att fråga TigreGotico, som har gjort dem. De fria rösterna får alla använda.",
+ "emkay-home.speech.voice_lead": "Husets röst: Emkays talar med den när talet sker i huset. Miro och Dii är gratis för privat bruk och för skolor och klubbar som inte tar betalt. Den som tar betalt eller säljer det frågar först TigreGotico, som har gjort dem. De fria rösterna får alla använda.",
  "emkay-home.speech.state.ready": "Klar – Emkays använder huset för tal.",
  "emkay-home.speech.state.starting": "Startar – läser in modellen (första gången hämtas den, några minuter)…",
  "emkay-home.speech.state.off": "Emkays sköter talet själva.",

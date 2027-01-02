@@ -61,7 +61,7 @@
  "emkay-home.speech.phones_lead": "Emkay bakoitzak berak entzuten eta hitz egiten du. Edonon dabil, etxerik gabe ere.",
  "emkay-home.speech.house_lead": "Etxeak entzuten eta hitz egiten du Emkay guztien ordez. Lehen abioak eredu bat deskargatzen du – minutu batzuk.",
  "emkay-home.speech.voice": "Ahotsa",
- "emkay-home.speech.voice_lead": "Etxearen ahotsa: Emkayek harekin hitz egiten dute ahotsa etxean dagoenean. Emkay Miro da eta Emkayla Dii, OpenVoiceOS-en ahotsak: doan erabil daitezke, baina enpresa batek ezin ditu erabili TigreGotico-ri galdetu gabe, haiek sortu baititu. Ahots libreak edonork erabil ditzake.",
+ "emkay-home.speech.voice_lead": "Etxearen ahotsa: Emkayek harekin hitz egiten dute ahotsa etxean dagoenean. Miro eta Dii doakoak dira erabilera pribaturako, eta kobratzen ez duten eskola eta klubentzat. Kobratzen edo saltzen duenak TigreGotico-ri galdetu behar dio lehenik, haiek sortu baititu. Ahots libreak edonork erabil ditzake.",
  "emkay-home.speech.state.ready": "Prest – Emkayek etxea erabiltzen dute ahotserako.",
  "emkay-home.speech.state.starting": "Abiatzen – eredua kargatzen (lehen aldian deskargatzen da, minutu batzuk)…",
  "emkay-home.speech.state.off": "Emkayek beraiek egiten dute ahotsarena.",
