@@ -1,5 +1,10 @@
 # What is new in Emkay Home
 
+## 2027.1.2
+
+- People: somebody new waits for a yes, an age, and who may say hello ([#175](https://github.com/emkay-voice/emkay-home/pull/175))
+- kept.py: read the packages again only when site-packages changed ([#177](https://github.com/emkay-voice/emkay-home/pull/177))
+
 ## 2026.12.30
 
 - People: what the teachers keep about somebody can go with them ([#174](https://github.com/emkay-voice/emkay-home/pull/174))
